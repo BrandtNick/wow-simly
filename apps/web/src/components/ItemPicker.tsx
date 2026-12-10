@@ -15,7 +15,7 @@ const ItemChip = ({ item, active, onClick }: { item: GearItem; active: boolean; 
   >
     <span className="tabular-nums text-accent">{item.itemLevel}</span>
     <span>{item.name}</span>
-    {item.source === 'vault' && <span className="text-xs text-muted">vault</span>}
+    {item.source !== 'bag' && <span className="text-xs text-muted">{item.source}</span>}
   </button>
 )
 
