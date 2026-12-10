@@ -8,6 +8,8 @@ import type {
   ItemLevels,
   Job,
   ParseResult,
+  Session,
+  SessionBody,
   Settings,
 } from 'shared'
 
@@ -37,6 +39,10 @@ export const cancelJob = (id: string) => fetchJson<null>(`/api/jobs/${id}`, { me
 export const jobEventsUrl = (id: string) => `/api/jobs/${id}/events`
 
 export const reportUrl = (id: string) => `/api/jobs/${id}/report`
+
+export const getSession = () => fetchJson<Session>('/api/session')
+
+export const startSession = (body: SessionBody) => post<null>('/api/session', body)
 
 export const importCharacter = (body: ImportBody) => post<ImportResult>('/api/import', body)
 

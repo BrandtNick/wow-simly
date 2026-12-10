@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Link, Outlet } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { getHealth } from './api.ts'
+import { AccessGate } from './components/AccessGate.tsx'
 import { Home } from './pages/Home.tsx'
 import { Settings } from './pages/Settings.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
@@ -34,7 +35,9 @@ const rootRoute = createRootRoute({
         </div>
       </header>
       <main className="flex-1">
-        <Outlet />
+        <AccessGate>
+          <Outlet />
+        </AccessGate>
       </main>
       <Footer />
     </div>
