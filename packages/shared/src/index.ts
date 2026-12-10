@@ -1,19 +1,13 @@
 import { z } from 'zod'
+import { defaultSimOptions, fightStyles } from './options.ts'
 
-export const fightStyles = [
-  'Patchwerk',
-  'CastingPatchwerk',
-  'LightMovement',
-  'HeavyMovement',
-  'HecticAddCleave',
-  'DungeonSlice',
-] as const
+export * from './options.ts'
 
 export const SimOptions = z.object({
-  fightStyle: z.enum(fightStyles).default('Patchwerk'),
-  maxTime: z.number().int().min(30).max(900).default(300),
-  targets: z.number().int().min(1).max(20).default(1),
-  targetError: z.number().min(0.05).max(2).default(0.2),
+  fightStyle: z.enum(fightStyles).default(defaultSimOptions.fightStyle),
+  maxTime: z.number().int().min(30).max(900).default(defaultSimOptions.maxTime),
+  targets: z.number().int().min(1).max(20).default(defaultSimOptions.targets),
+  targetError: z.number().min(0.05).max(2).default(defaultSimOptions.targetError),
 })
 export type SimOptions = z.infer<typeof SimOptions>
 
