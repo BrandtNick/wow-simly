@@ -1,0 +1,88 @@
+import { z } from 'zod'
+
+export const fightStyles = [
+  'Patchwerk',
+  'CastingPatchwerk',
+  'LightMovement',
+  'HeavyMovement',
+  'HecticAddCleave',
+  'DungeonSlice',
+] as const
+
+export const SimOptions = z.object({
+  fightStyle: z.enum(fightStyles).default('Patchwerk'),
+  maxTime: z.number().int().min(30).max(900).default(300),
+  targets: z.number().int().min(1).max(20).default(1),
+  targetError: z.number().min(0.05).max(2).default(0.2),
+})
+export type SimOptions = z.infer<typeof SimOptions>
+
+export const SimcText = z.string().trim().min(1, 'Paste your /simc export').max(100_000)
+
+export const ParseBody = z.object({ text: SimcText })
+
+export const CreateJobBody = z.object({
+  type: z.literal('quick'),
+  text: SimcText,
+  options: SimOptions,
+})
+export type CreateJobBody = z.infer<typeof CreateJobBody>
+
+export type Character = {
+  className: string
+  name: string
+  spec: string
+  level: number
+  race: string
+  // Allowlisted non-gear lines (key -> value), e.g. talents, region, server.
+  fields: Record<string, string>
+  // Slot -> item string, e.g. "head" -> ",id=271456,bonus_id=12854".
+  gear: Record<string, string>
+}
+
+export type ParseResult = { character: Character; warnings: string[] }
+
+export type Ability = { name: string; label: string; school: string; dps: number; share: number }
+export type BuffUptime = { name: string; label: string; uptime: number }
+
+export type QuickSimResult = {
+  player: { name: string; spec: string; race: string; level: number; itemLevel: number }
+  dps: number
+  dpsError: number
+  fightLength: number
+  iterations: number
+  abilities: Ability[]
+  buffs: BuffUptime[]
+  timeline: number[]
+  simc: { version: string; gitRevision: string }
+}
+
+export type JobStatus = 'queued' | 'running' | 'done' | 'failed'
+
+export type Job = {
+  id: string
+  type: 'quick'
+  status: JobStatus
+  character: Character
+  options: SimOptions
+  progress: number
+  stage?: string
+  error?: string
+  result?: QuickSimResult
+  simcTag: string
+  createdAt: string
+  startedAt?: string
+  finishedAt?: string
+}
+
+export type JobEvent =
+  | { type: 'progress'; progress: number; stage: string }
+  | { type: 'done'; status: 'done' | 'failed' }
+
+export type Health = {
+  status: 'ok' | 'degraded'
+  mongo: 'ok' | 'down'
+  simc: { simc: string; game: string; tag: string } | null
+}
+
+export type ApiError = { error: { code: string; message: string; details?: unknown } }
