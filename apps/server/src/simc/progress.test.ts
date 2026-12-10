@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest'
+import { parseProgress } from './progress.ts'
+
+describe('parseProgress', () => {
+  it('reads the last progress line in a chunk', () => {
+    const chunk =
+      'Generating Baseline: 1/1 [>...................] 17/500 180.132\r' +
+      'Generating Baseline: 1/1 [=====>..............] 125/500 306.378\r'
+    expect(parseProgress(chunk)).toEqual({ progress: 25, stage: 'Generating Baseline 1/1' })
+  })
+
+  it('spreads progress across stages', () => {
+    expect(parseProgress('Generating Haste: 3/4 [==========>.........] 50/100 1.0')).toEqual({
+      progress: 62,
+      stage: 'Generating Haste 3/4',
+    })
+  })
+
+  it('returns null without a progress line', () => {
+    expect(parseProgress('Simulating... ( iterations=500 )\n')).toBeNull()
+  })
+})
