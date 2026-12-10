@@ -16,6 +16,13 @@ describe('parseProgress', () => {
     })
   })
 
+  it('reads profilesets run one by one', () => {
+    expect(parseProgress('Generating Profileset: c12 6/11 [=========>..........] 250/500 1.0')).toEqual({
+      progress: 50,
+      stage: 'Generating Profileset 6/11',
+    })
+  })
+
   it('counts finished profilesets against the real total', () => {
     const line = 'Profilesets (16*1): 36/81 [========>...........] avg=108.446ms done=5s left=5s     '
     expect(parseProgress(line, 200)).toEqual({ progress: 18, stage: 'Profilesets 36/200' })

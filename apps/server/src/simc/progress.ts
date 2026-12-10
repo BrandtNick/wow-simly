@@ -1,7 +1,8 @@
 export type Progress = { progress: number; stage: string }
 
 // e.g. "Generating Baseline: 1/1 [==>.................] 65/500 266.125"
-const progressPattern = /([A-Za-z][A-Za-z ]*?): (\d+)\/(\d+) \[[=>.]*\] (\d+)\/(\d+)/
+// or "Generating Profileset: c12 6/11 [==>...] 65/500 266.125"
+const progressPattern = /([A-Za-z][A-Za-z ]*?): (?:[\w-]+ )?(\d+)\/(\d+) \[[=>.]*\] (\d+)\/(\d+)/
 
 // e.g. "Profilesets (16*1): 36/81 [========>...] avg=108ms". The total grows
 // while simc queues work, so callers pass the real profileset count.
