@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { ArmorType, DropItem, Encounter, Instance, InstanceKind, PrimaryStat } from 'shared'
+import { mapLimit } from '../limit.ts'
 import type { Blizzard } from './client.ts'
 
 const Ref = z.object({ id: z.number(), name: z.string() })
@@ -48,17 +49,6 @@ export const toDropItem = (item: Item): DropItem | null => {
 // Mythic+ dungeons, old ones included. Fall back to the newest expansion.
 export const pickTier = (tiers: z.infer<typeof Ref>[]) =>
   tiers.find((tier) => /current season/i.test(tier.name)) ?? tiers.reduce((a, b) => (b.id > a.id ? b : a))
-
-// Runs fn over list with at most `limit` calls in flight (Blizzard allows 100/s).
-const mapLimit = async <T, R>(list: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> => {
-  const results: R[] = []
-  let next = 0
-  const worker = async () => {
-    for (let i = next++; i < list.length; i = next++) results[i] = await fn(list[i]!)
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, list.length) }, worker))
-  return results
-}
 
 const CONCURRENCY = 4
 
