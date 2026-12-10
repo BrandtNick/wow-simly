@@ -49,6 +49,9 @@ const CancelButton = ({ jobId }: { jobId: string }) => {
   )
 }
 
+const queueText = (ahead: number) =>
+  ahead === 0 ? 'Starting soon' : `Waiting in queue: ${ahead} ${ahead === 1 ? 'sim' : 'sims'} ahead`
+
 const Progress = ({ job }: { job: JobData }) => (
   <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
     <p>
@@ -61,7 +64,7 @@ const Progress = ({ job }: { job: JobData }) => (
       />
     </div>
     <p className="text-muted">
-      {job.status === 'queued' ? 'Waiting in queue' : (job.stage ?? 'Starting')} · {job.progress}%
+      {job.status === 'queued' ? queueText(job.ahead ?? 0) : `${job.stage ?? 'Starting'} · ${job.progress}%`}
     </p>
     <CancelButton jobId={job.id} />
   </div>
@@ -88,7 +91,12 @@ const Failed = ({ job }: { job: JobData }) => (
 
 export const Job = () => {
   const { jobId } = useParams({ from: '/jobs/$jobId' })
-  const { data: job, error } = useQuery({ queryKey: ['job', jobId], queryFn: () => getJob(jobId) })
+  const { data: job, error } = useQuery({
+    queryKey: ['job', jobId],
+    queryFn: () => getJob(jobId),
+    // No events arrive while queued, so the queue position is polled.
+    refetchInterval: (query) => (query.state.data?.status === 'queued' ? 5000 : false),
+  })
   useJobEvents(jobId, isActive(job))
 
   if (error) return <p className="text-red-400">{error.message}</p>
