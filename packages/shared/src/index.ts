@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defaultSimOptions, fightStyles, jobTypes, type JobType } from './options.ts'
+import { defaultSimOptions, difficulties, fightStyles, jobTypes, type Difficulty, type JobType } from './options.ts'
 
 import type { GearItem } from './gear.ts'
 
@@ -24,6 +24,8 @@ export const CreateJobBody = z.object({
   options: SimOptions,
   // Top Gear: keys of the bag and vault items to try (equipped items are always in).
   items: z.array(z.string().max(32)).max(300).default([]),
+  // Droptimizer: which raid or dungeon, and on which difficulty.
+  drops: z.object({ instanceId: z.number().int().positive(), difficulty: z.enum(difficulties) }).optional(),
 })
 // What clients send; defaults fill in the rest on the server.
 export type CreateJobBody = z.input<typeof CreateJobBody>
@@ -91,7 +93,39 @@ export type QuickSimResult = {
   simc: { version: string; gitRevision: string }
   statWeights?: StatWeights
   topGear?: TopGear
+  droptimizer?: Droptimizer
 }
+
+export type PrimaryStat = 'strength' | 'agility' | 'intellect'
+export type ArmorType = 'cloth' | 'leather' | 'mail' | 'plate'
+
+// A boss drop, normalized from the Blizzard API by the server's game data sync.
+export type DropItem = {
+  id: number
+  name: string
+  inventoryType: string // Blizzard's, e.g. "HEAD", "FINGER", "TWOHWEAPON"
+  armor?: ArmorType // armor slots only
+  primary: PrimaryStat[] // empty when it has none (jewelry, many trinkets)
+}
+
+export type Encounter = { id: number; name: string; items: DropItem[] }
+export type InstanceKind = 'raid' | 'dungeon'
+export type Instance = { id: number; name: string; kind: InstanceKind; encounters: Encounter[] }
+export type InstanceSummary = Omit<Instance, 'encounters'>
+
+// One drop to try in one slot; twoHand also empties the off hand.
+export type DropCandidate = { itemId: number; name: string; encounter: string; slot: string; twoHand: boolean }
+
+export type DroptimizerRequest = {
+  instance: string
+  difficulty: Difficulty
+  itemLevel: number
+  candidates: DropCandidate[]
+}
+
+export type DropResult = Omit<DropCandidate, 'twoHand'> & { dps: number; dpsError: number }
+
+export type Droptimizer = Omit<DroptimizerRequest, 'candidates'> & { drops: DropResult[] } // best first
 
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed'
 
@@ -102,6 +136,7 @@ export type Job = {
   character: Character
   options: SimOptions
   items: string[] // Top Gear: selected bag and vault item keys
+  drops?: DroptimizerRequest // Droptimizer: what to try, resolved when the job is created
   progress: number
   stage?: string
   error?: string
