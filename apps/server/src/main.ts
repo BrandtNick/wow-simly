@@ -12,6 +12,7 @@ import { ensureIndexes, requeueRunning, type JobDoc } from './jobs.ts'
 import { startRunner } from './runner.ts'
 import { readSimcVersion } from './simc/version.ts'
 import { apiError, errorHandler } from './routes/errors.ts'
+import { armoryRoutes } from './routes/armory.ts'
 import { gamedataRoutes } from './routes/gamedata.ts'
 import { healthRoutes } from './routes/health.ts'
 import { jobRoutes } from './routes/jobs.ts'
@@ -40,6 +41,10 @@ await requeueRunning(jobs)
 await app.register(healthRoutes({ db, simc, simcTag: config.SIMC_TAG }))
 await app.register(settingsRoutes({ settings }))
 await app.register(gamedataRoutes({ instances }))
+
+const { BLIZZARD_CLIENT_ID: clientId, BLIZZARD_CLIENT_SECRET: clientSecret, BLIZZARD_REGION: region } = config
+const apiKey = clientId && clientSecret ? `${clientId}:${clientSecret}` : null
+await app.register(armoryRoutes({ simcPath: config.SIMC_PATH, apiKey }))
 await app.register(jobRoutes({ jobs, instances, settings, events, simcTag: config.SIMC_TAG, reportsDir: config.REPORTS_DIR }))
 
 // In dev the Vite server serves the web app, so there is no build to serve.
@@ -62,7 +67,6 @@ process.once('SIGINT', shutdown)
 await app.listen({ host: '0.0.0.0', port: config.PORT })
 startRunner({ jobs, events, config, log: app.log })
 
-const { BLIZZARD_CLIENT_ID: clientId, BLIZZARD_CLIENT_SECRET: clientSecret, BLIZZARD_REGION: region } = config
 if (clientId && clientSecret) {
   const blizzard = createBlizzard({ clientId, clientSecret, region })
   startGameDataSync({ instances, fetchInstances: () => fetchInstances(blizzard), log: app.log })
