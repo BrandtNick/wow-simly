@@ -5,7 +5,9 @@ import Fastify from 'fastify'
 import fastifyStatic from '@fastify/static'
 import { MongoClient } from 'mongodb'
 import { parseConfig } from './config.ts'
-import type { Instances } from './gamedata.ts'
+import { createBlizzard } from './blizzard/client.ts'
+import { fetchInstances } from './blizzard/sync.ts'
+import { startGameDataSync, type Instances } from './gamedata.ts'
 import { ensureIndexes, requeueRunning, type JobDoc } from './jobs.ts'
 import { startRunner } from './runner.ts'
 import { readSimcVersion } from './simc/version.ts'
@@ -59,3 +61,11 @@ process.once('SIGINT', shutdown)
 
 await app.listen({ host: '0.0.0.0', port: config.PORT })
 startRunner({ jobs, events, config, log: app.log })
+
+const { BLIZZARD_CLIENT_ID: clientId, BLIZZARD_CLIENT_SECRET: clientSecret, BLIZZARD_REGION: region } = config
+if (clientId && clientSecret) {
+  const blizzard = createBlizzard({ clientId, clientSecret, region })
+  startGameDataSync({ instances, fetchInstances: () => fetchInstances(blizzard), log: app.log })
+} else {
+  app.log.warn('BLIZZARD_CLIENT_ID / BLIZZARD_CLIENT_SECRET not set: Droptimizer has no raids or dungeons')
+}
