@@ -21,6 +21,16 @@ describe('parseAddonString', () => {
     expect(warnings).toEqual([])
   })
 
+  it('parses a real export without warnings', () => {
+    const real = readFileSync(new URL('./fixtures/devourer.addon.txt', import.meta.url), 'utf8')
+    const { character, warnings } = parseOk(real)
+    expect(character).toMatchObject({ className: 'demonhunter', name: 'Zirr', spec: 'devourer', race: 'night_elf' })
+    expect(Object.keys(character.gear)).toHaveLength(17)
+    expect(character.gear.neck).toContain('content_tuning=6015')
+    expect(character.gear.waist).toContain('crafted_stats=49/40,crafting_quality=5')
+    expect(warnings).toEqual([])
+  })
+
   it('ignores bag items, which are comments', () => {
     expect(parseOk(fixture).character.gear.head).toContain('271456')
   })

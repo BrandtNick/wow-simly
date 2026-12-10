@@ -11,6 +11,7 @@ const classNames = new Set([
 const gearSlots = new Set([
   'head', 'neck', 'shoulder', 'shoulders', 'back', 'chest', 'wrist', 'wrists', 'hands',
   'waist', 'legs', 'feet', 'finger1', 'finger2', 'trinket1', 'trinket2', 'main_hand', 'off_hand',
+  'shirt', 'tabard',
 ])
 
 const fieldPatterns = new Map<string, RegExp>([
@@ -27,7 +28,7 @@ const fieldPatterns = new Map<string, RegExp>([
 
 const itemOptions = new Set([
   'id', 'bonus_id', 'enchant_id', 'gem_id', 'crafted_stats', 'crafting_quality',
-  'context', 'drop_level', 'ilevel', 'redirected_base_stats',
+  'context', 'drop_level', 'ilevel', 'redirected_base_stats', 'content_tuning',
 ])
 
 const namePattern = /^[\p{L}\p{N} _'-]{1,64}$/u

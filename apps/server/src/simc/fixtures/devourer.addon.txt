@@ -1,0 +1,121 @@
+# Zirr - Devourer - 2026-12-10 18:38 - EU/Ragnaros
+# SimC Addon 12.1.7-01
+# WoW 12.1.7.71401, TOC 120107
+# Requires SimulationCraft 1000-01 or newer
+
+demonhunter="Zirr"
+level=90
+race=night_elf
+region=eu
+server=ragnaros
+role=spell
+professions=herbalism=100/mining=100
+spec=devourer
+# loot_spec=devourer
+
+talents=CgcBvaDi4uyGvRjRjFbhHwBCvAAWMmZmZmZmxwMAAAAAAALPwY2GMDAAAAAAAAzYwMzMzMzMzMMziZMWkFmZmZ2aZmZGADDABegxMMmB
+
+# Saved Loadout: Raid 1
+# talents=CgcBvaDi4uyGvRjRjFbhHwBCvAAWMmZmZmZmxwMAAAAAAALPwY2GMDAAAAAAAAzYwMzMzMzMzMMziZMWwCzMzMbWmZmBwwAAwMGMMA
+# Saved Loadout: world
+# talents=CgcBvaDi4uyGvRjRjFbhHwBCvAAWMmZmZmZmxwMAAAAAAALzYMYGAAAAAAAAmxgZmZmZmZmZYmNzYsgFmZmZ2sMzMDghBAgZMYMD
+# Saved Loadout: VS m+
+# talents=CgcBvaDi4uyGvRjRjFbhHwBCvAAWmxMzMzMzMGmBAAAAAAgxsNYGAAAAAAAAmxMMmZmZmZmZYmtZGjNsBAADwMmZmlZmxsMz2MzYMzA
+# Saved Loadout: M+ 1
+# talents=CgcBvaDi4uyGvRjRjFbhHwBCvAAWmxMzMzMzMGmBAAAAAAYxY2GMDAAAAAAAAzYwMzMzMzMzMMzmZMWwCzMzMbWmZmBwwAAwMGMmB
+
+# Abyssal Doomhound's Relentless Stare (305)
+head=,id=271537,enchant_id=8017,bonus_id=13692/6652/13696/13698/12841
+# Whispering Periapt (305)
+neck=,id=272228,gem_id=240888,bonus_id=12841/6652/13668,content_tuning=6015
+# Preyhunter's Sleek Shoulderpads (292)
+shoulder=,id=275518,enchant_id=8031,bonus_id=12833/6652/13662,content_tuning=5236
+# Preyhunter's Sleek Capelet (308)
+back=,id=275523,bonus_id=6652/13662/12838,content_tuning=5236
+# Abyssal Doomhound's Coreguard (311)
+chest=,id=271540,enchant_id=7987,bonus_id=13334/6652/13690/13698/12843,redirected_base_stats=268235
+# Court of Harvesters Tabard (14)
+tabard=,id=179282,content_tuning=2060
+# Frenzyroot Cuffs (289)
+wrist=,id=193714,gem_id=240892,bonus_id=13440/40/13577/12699/12806/13534
+# Abyssal Doomhound's Studded Gauntlets (308)
+hands=,id=271538,bonus_id=41/13691/13697/12838,redirected_base_stats=272241
+# Silvermoon Agent's Utility Belt (285)
+waist=,id=244573,bonus_id=12214/13667/12497/12066/8960/12384/8793/13622/12667,content_tuning=3615,crafted_stats=49/40,crafting_quality=5
+# Abyssal Doomhound's Legwraps (321)
+legs=,id=271536,enchant_id=7935,bonus_id=13693/6652/13698/12846
+# Fetid Reliquary Treads (292)
+feet=,id=280039,enchant_id=7993,bonus_id=12833/6652/13662,content_tuning=6772
+# Vile Alchemist's Band (321)
+finger1=,id=268249,enchant_id=8021,gem_id=240892,bonus_id=6652/13668/13334/12846,content_tuning=4240
+# Colubrine Band (321)
+finger2=,id=272147,enchant_id=8021,gem_id=240892,bonus_id=6652/13668/12846,content_tuning=6014
+# Glorious Crusader's Keepsake (308)
+trinket1=,id=251792,bonus_id=40/12842
+# Gaze of the Alnseer (298)
+trinket2=,id=249343,bonus_id=6652/13335/13654
+# Baleful Hexblade (321)
+main_hand=,id=268211,enchant_id=8041,bonus_id=6652/13333/13696/12846
+# Polished Lightwood Channeler (308)
+off_hand=,id=273778,enchant_id=8041,bonus_id=13439/6652/12701/12838
+
+### Gear from Bags
+#
+# Miststalker's Cowl (295)
+# head=,id=272242,bonus_id=12834/6652/13696/13662,content_tuning=6015
+#
+# Masterwork Sin'dorei Amulet (285)
+# neck=,id=240950,gem_id=240892,bonus_id=12214/13667/12497/12066/8793/13622,content_tuning=3615,crafted_stats=49/36,crafting_quality=5
+#
+# Reshii Wraps (170)
+# back=,id=235499,enchant_id=7403,gem_id=238044,bonus_id=12401/9893/12257,content_tuning=3008
+#
+# Abyssal Doomhound's Coreguard (308)
+# chest=,id=271540,enchant_id=7987,bonus_id=40/13333/13690/13698/12838,redirected_base_stats=268235
+#
+# Miststalker's Wristbands (295)
+# wrist=,id=272246,bonus_id=12834/6652/13695/13662,content_tuning=6014
+#
+# Gloves of Threadless Control (201)
+# hands=,id=264290,bonus_id=13573,drop_level=90,content_tuning=3321
+#
+# Miststalker's Cinch (295)
+# waist=,id=272245,bonus_id=12834/6652/13696/13662,content_tuning=6011
+#
+# Verdant Tracker's Buckle (279)
+# waist=,id=257019,bonus_id=12825/6652/13696/13662,content_tuning=3321
+#
+# Devouring Reaver's Soul Flatteners (289)
+# feet=,id=250035,enchant_id=7963,bonus_id=6652/13440/12806
+#
+# Repurposed Farstrider Boots (201)
+# feet=,id=264404,bonus_id=13573,drop_level=90,content_tuning=3321
+#
+# Crucible of Erratic Energies (279)
+# trinket1=,id=264507,bonus_id=12825,content_tuning=4240
+#
+# Emberwing Feather (298)
+# trinket1=,id=250144,bonus_id=13440/41/12699/13654
+#
+# Spear of Nothingness (266)
+# main_hand=,id=264628,bonus_id=12817/6652/11311,content_tuning=3321
+#
+# Spire of Flowing Void (266)
+# main_hand=,id=264634,bonus_id=12817/6652/11311,content_tuning=3321
+#
+# Spirit-Reaver (305)
+# main_hand=,id=272277,bonus_id=12841/40,content_tuning=6013
+
+### Additional Character Info
+#
+# catalyst_currencies=2813:8/3269:8/3116:8/3378:8/3465:6
+#
+# upgrade_currencies=c:1792:5397/c:2122:7/c:1931:15946/c:3442:27/c:3445:19/c:3443:200/c:1813:802/c:3444:3/c:3446:40/i:256608:9/i:210233:1/i:228338:2/i:228339:1/i:224072:3/i:274476:19/i:230287:9/i:232875:5/i:230936:1/i:231769:1/i:211296:1
+#
+# slot_high_watermarks=0:305:305/1:305:305/2:292:292/3:311:311/4:295:295/5:321:321/6:292:292/7:295:295/8:308:308/9:321:321/10:298:298/11:308:308/12:0:139/13:13:250/14:321:321/15:308:308/16:220:220
+#
+# upgrade_achievements=19326/19397/19398/19577/19578/19579/40107/40115/40118/40942/40943/40944/40945/41886/41887/41888/41892/42767/42768/42769/42770/61809/62410
+#
+# bonus_roll_currencies=3418:0/3511:0
+
+# Checksum: 7e1001ca
