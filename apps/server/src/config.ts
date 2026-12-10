@@ -12,6 +12,8 @@ const schema = z.object({
   SIMC_TIMEOUT_SEC: z.coerce.number().int().positive().default(900),
   REPORTS_DIR: z.string().default('data/reports'),
   RESULTS_TTL_DAYS: z.coerce.number().int().positive().default(30),
+  // Optional: if set, the web app asks for it once (see access.ts).
+  ACCESS_TOKEN: z.string().min(12, 'ACCESS_TOKEN must be at least 12 characters').optional(),
   // Optional: Droptimizer needs them (develop.battle.net, client credentials).
   BLIZZARD_CLIENT_ID: z.string().min(1).optional(),
   BLIZZARD_CLIENT_SECRET: z.string().min(1).optional(),

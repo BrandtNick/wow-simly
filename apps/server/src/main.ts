@@ -4,9 +4,11 @@ import { mkdir } from 'node:fs/promises'
 import Fastify from 'fastify'
 import fastifyStatic from '@fastify/static'
 import { MongoClient } from 'mongodb'
+import { setupAccess } from './access.ts'
 import { parseConfig } from './config.ts'
 import { createBlizzard } from './blizzard/client.ts'
 import { fetchInstances } from './blizzard/sync.ts'
+import { startCleanup } from './cleanup.ts'
 import { startGameDataSync, type Instances } from './gamedata.ts'
 import { ensureIndexes, requeueRunning, type JobDoc } from './jobs.ts'
 import { startRunner } from './runner.ts'
@@ -14,14 +16,14 @@ import { readSimcVersion } from './simc/version.ts'
 import { apiError, errorHandler } from './routes/errors.ts'
 import { armoryRoutes } from './routes/armory.ts'
 import { gamedataRoutes } from './routes/gamedata.ts'
-import { startCleanup } from './cleanup.ts'
 import { healthRoutes } from './routes/health.ts'
 import { jobRoutes } from './routes/jobs.ts'
 import { settingsRoutes } from './routes/settings.ts'
 import type { SettingsCollection } from './settings.ts'
 
 const config = parseConfig(process.env)
-const app = Fastify({ logger: true })
+// trustProxy: behind nginx-proxy, so request.protocol reflects HTTPS.
+const app = Fastify({ logger: true, trustProxy: true })
 app.setErrorHandler(errorHandler)
 
 const mongo = new MongoClient(config.MONGO_URL, { serverSelectionTimeoutMS: 3000 })
@@ -39,6 +41,7 @@ await mkdir(config.REPORTS_DIR, { recursive: true })
 await ensureIndexes(jobs)
 await requeueRunning(jobs)
 
+await setupAccess(app, config.ACCESS_TOKEN ?? null)
 await app.register(healthRoutes({ db, jobs, simc, simcTag: config.SIMC_TAG }))
 await app.register(settingsRoutes({ settings }))
 await app.register(gamedataRoutes({ instances }))

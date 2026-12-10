@@ -44,6 +44,12 @@ export type ItemLevels = z.infer<typeof ItemLevels>
 
 export const SettingsBody = z.object({ itemLevels: ItemLevels })
 
+export const SessionBody = z.object({ token: z.string().min(1, 'Enter the access token').max(200) })
+export type SessionBody = z.infer<typeof SessionBody>
+
+// required: the server has an ACCESS_TOKEN. authorized: this browser may use the API.
+export type Session = { required: boolean; authorized: boolean }
+
 export const ImportBody = z.object({
   region: z.enum(regions),
   realm: z.string().trim().min(1, 'Enter a realm').max(64),

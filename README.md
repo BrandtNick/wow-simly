@@ -45,6 +45,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 | `BLIZZARD_CLIENT_SECRET` | none                    | Droptimizer: Blizzard Game Data API             |
 | `BLIZZARD_REGION`        | `us`                    | API host: `us`, `eu`, `kr` or `tw`              |
 | `RESULTS_TTL_DAYS`       | `30`                    | Finished sims and reports older than this go    |
+| `ACCESS_TOKEN`           | none (open)             | Shared guild token; `openssl rand -hex 16`      |
 
 Blizzard keys: create a client at develop.battle.net (API Access). The app
 uses the client credentials flow, so the redirect URL is never called; any
