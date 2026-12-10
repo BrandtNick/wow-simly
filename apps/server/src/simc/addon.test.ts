@@ -62,6 +62,16 @@ describe('parseAddonString', () => {
     ])
   })
 
+  it('keeps stats, enchants and gems from armory profiles', () => {
+    const line =
+      'neck=whispering_periapt,id=272228,bonus_id=6652/12841/13668,stats=1572sta_141vers_199mastery,gems=17haste,enchant=enchant_neck__x_2'
+    const { character, warnings } = parseOk(`demonhunter="Zirr"\nspec=devourer\n${line}\n`)
+    expect(character.gear.neck).toBe(
+      'whispering_periapt,id=272228,bonus_id=6652/12841/13668,stats=1572sta_141vers_199mastery,gems=17haste,enchant=enchant_neck__x_2',
+    )
+    expect(warnings).toEqual([])
+  })
+
   it('ignores commented items outside item sections', () => {
     expect(parseOk('warrior="X"\nspec=arms\n# head=,id=5\n').character.items).toEqual([])
   })

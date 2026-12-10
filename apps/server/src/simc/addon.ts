@@ -29,6 +29,8 @@ const fieldPatterns = new Map<string, RegExp>([
 const itemOptions = new Set([
   'id', 'bonus_id', 'enchant_id', 'gem_id', 'crafted_stats', 'crafting_quality',
   'context', 'drop_level', 'ilevel', 'redirected_base_stats', 'content_tuning',
+  // Armory profiles (see armory.ts) give stats, enchants and gems by value.
+  'stats', 'enchant', 'gems',
 ])
 
 const namePattern = /^[\p{L}\p{N} _'-]{1,64}$/u
