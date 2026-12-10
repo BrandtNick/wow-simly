@@ -67,7 +67,7 @@ export const parseQuickSimResult = (json: unknown): QuickSimResult => {
       const abilityDps = stat.compound_amount / fightLength
       return {
         name: stat.name,
-        label: stat.spell_name ?? stat.name,
+        label: stat.spell_name || stat.name,
         school: stat.school ?? '',
         dps: abilityDps,
         share: abilityDps / dps.mean,
@@ -98,7 +98,7 @@ export const parseQuickSimResult = (json: unknown): QuickSimResult => {
       .filter((buff) => buff.uptime > 0)
       .sort((a, b) => b.uptime - a.uptime)
       .slice(0, MAX_BUFFS)
-      .map((buff) => ({ name: buff.name, label: buff.spell_name ?? buff.name, uptime: buff.uptime })),
+      .map((buff) => ({ name: buff.name, label: buff.spell_name || buff.name, uptime: buff.uptime })),
     timeline: timeline_dmg.data.map(Math.round),
     simc: { version: report.version, gitRevision: report.git_revision },
   }

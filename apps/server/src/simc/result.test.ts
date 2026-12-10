@@ -19,6 +19,8 @@ describe('parseQuickSimResult', () => {
     expect(result.abilities[0]!.dps).toBeGreaterThan(result.abilities.at(-1)!.dps)
     const share = result.abilities.reduce((sum, ability) => sum + ability.share, 0)
     expect(share).toBeCloseTo(1, 1)
+    // Auto attacks have an empty spell_name in json2.
+    expect(result.abilities.every((ability) => ability.label.length > 0)).toBe(true)
   })
 
   it('keeps the top buffs and the damage timeline', () => {
