@@ -23,7 +23,8 @@ import type { SettingsCollection } from './settings.ts'
 
 const config = parseConfig(process.env)
 // trustProxy: behind nginx-proxy, so request.protocol reflects HTTPS.
-const app = Fastify({ logger: true, trustProxy: true })
+// forceCloseConnections: open progress streams must not hold up a shutdown.
+const app = Fastify({ logger: true, trustProxy: true, forceCloseConnections: true })
 app.setErrorHandler(errorHandler)
 
 const mongo = new MongoClient(config.MONGO_URL, { serverSelectionTimeoutMS: 3000 })
@@ -61,15 +62,17 @@ if (existsSync(config.WEB_DIST)) {
   )
 }
 
+await app.listen({ host: '0.0.0.0', port: config.PORT })
+const runner = startRunner({ jobs, events, config, log: app.log })
+
+// The runner stops first, while Mongo is still connected.
 const shutdown = async () => {
+  await runner.stop()
   await app.close()
   await mongo.close()
 }
 process.once('SIGTERM', shutdown)
 process.once('SIGINT', shutdown)
-
-await app.listen({ host: '0.0.0.0', port: config.PORT })
-startRunner({ jobs, events, config, log: app.log })
 startCleanup({ jobs, reportsDir: config.REPORTS_DIR, days: config.RESULTS_TTL_DAYS, log: app.log })
 
 if (clientId && clientSecret) {

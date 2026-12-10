@@ -14,6 +14,8 @@ import { simulate, type CheckAll, type Sim, type Stage } from './simulate.ts'
 type Deps = { jobs: Jobs; events: EventEmitter; config: Config; log: FastifyBaseLogger }
 
 const SAVE_PROGRESS_EVERY_MS = 1000
+// Abort reason when the server stops: the job stays running and is requeued on start.
+const SHUTDOWN = 'shutdown'
 
 export const reportPath = (reportsDir: string, jobId: string) => join(reportsDir, `${jobId}.html`)
 
@@ -48,7 +50,8 @@ const runJob = async ({ jobs, events, config }: Deps, job: JobDoc, signal: Abort
     emit({ type: 'progress', ...progress })
     if (Date.now() - savedAt > SAVE_PROGRESS_EVERY_MS) {
       savedAt = Date.now()
-      void saveProgress(jobs, job._id, progress)
+      // Best effort: a lost save only delays the progress shown after a reload.
+      saveProgress(jobs, job._id, progress).catch(() => {})
     }
   }
 
@@ -92,6 +95,7 @@ const runJob = async ({ jobs, events, config }: Deps, job: JobDoc, signal: Abort
     await copyFile(join(dir, 'report.html'), reportPath(config.REPORTS_DIR, job._id))
     if (await finishJob(jobs, job._id, result)) emit({ type: 'done', status: 'done' })
   } catch (error) {
+    if (signal.reason === SHUTDOWN) return
     // A cancelled job is already marked and announced by the cancel route.
     if (await failJob(jobs, job._id, errorMessage(error))) emit({ type: 'done', status: 'failed' })
   } finally {
@@ -101,16 +105,17 @@ const runJob = async ({ jobs, events, config }: Deps, job: JobDoc, signal: Abort
 
 // Runs one sim at a time: simc already uses every thread it is given.
 export const startRunner = (deps: Deps) => {
-  let busy = false
+  let running: Promise<void> | null = null
+  let stopped = false
   let current: { id: string; controller: AbortController } | null = null
   deps.events.on('cancel', (id: string) => {
     if (current?.id === id) current.controller.abort()
   })
-  const runQueued = async () => {
-    if (busy) return
-    busy = true
+
+  const next = () => (stopped ? null : claimNextJob(deps.jobs))
+  const loop = async () => {
     try {
-      for (let job = await claimNextJob(deps.jobs); job; job = await claimNextJob(deps.jobs)) {
+      for (let job = await next(); job; job = await next()) {
         deps.log.info({ jobId: job._id }, 'sim started')
         current = { id: job._id, controller: new AbortController() }
         await runJob(deps, job, current.controller.signal)
@@ -119,10 +124,21 @@ export const startRunner = (deps: Deps) => {
       }
     } catch (error) {
       deps.log.error(error, 'runner failed')
-    } finally {
-      busy = false
     }
   }
+  const runQueued = () => {
+    running ??= loop().finally(() => {
+      running = null
+    })
+  }
   deps.events.on('queued', runQueued)
-  void runQueued()
+  runQueued()
+
+  // Kills the running sim and waits for it to unwind.
+  const stop = async () => {
+    stopped = true
+    current?.controller.abort(SHUTDOWN)
+    await running
+  }
+  return { stop }
 }
