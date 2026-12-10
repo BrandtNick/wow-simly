@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { ParseResult, SimOptions } from 'shared'
-import { defaultSimOptions, fightStyles, type FightStyle } from 'shared/options'
+import { defaultSimOptions, fightStyles, type FightStyle, type JobType } from 'shared/options'
 import { createJob, parseSimc } from '../api.ts'
 import { titleCase } from '../format.ts'
 
@@ -39,7 +39,13 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
   </label>
 )
 
+const simTypes: { type: JobType; label: string; hint: string }[] = [
+  { type: 'quick', label: 'Quick Sim', hint: 'Your DPS with the gear you wear.' },
+  { type: 'statweights', label: 'Stat Weights', hint: 'How much DPS each stat point is worth. About 6× slower.' },
+]
+
 export const Home = () => {
+  const [simType, setSimType] = useState(simTypes[0]!)
   const [text, setText] = useState('')
   const [options, setOptions] = useState<SimOptions>(defaultSimOptions)
   const navigate = useNavigate()
@@ -54,16 +60,30 @@ export const Home = () => {
   })
 
   const run = useMutation({
-    mutationFn: () => createJob({ type: 'quick', text, options }),
+    mutationFn: () => createJob({ type: simType.type, text, options }),
     onSuccess: ({ id }) => navigate({ to: '/jobs/$jobId', params: { jobId: id } }),
   })
 
   return (
     <div className="flex flex-col gap-6">
+      <nav className="flex gap-2">
+        {simTypes.map((item) => (
+          <button
+            key={item.type}
+            type="button"
+            onClick={() => setSimType(item)}
+            className={`rounded-full border px-4 py-1.5 ${
+              item === simType ? 'border-accent text-accent' : 'border-border text-muted hover:text-text'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
       <section className="flex flex-col gap-2">
-        <h1 className="text-lg font-semibold">Quick Sim</h1>
         <p className="text-muted">
-          In game, type <code className="text-accent">/simc</code> and paste the export below.
+          {simType.hint} In game, type <code className="text-accent">/simc</code> and paste the export below.
         </p>
         <textarea
           value={text}
@@ -131,7 +151,7 @@ export const Home = () => {
           onClick={() => run.mutate()}
           className="rounded-md bg-accent px-5 py-2 font-semibold text-bg shadow-[0_0_16px_var(--glow)] disabled:opacity-40"
         >
-          {run.isPending ? 'Starting…' : 'Run Quick Sim'}
+          {run.isPending ? 'Starting…' : `Run ${simType.label}`}
         </button>
         {run.isError && <p className="text-red-400">{run.error.message}</p>}
       </div>
