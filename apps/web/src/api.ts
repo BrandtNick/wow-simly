@@ -32,6 +32,8 @@ export const createJob = (body: CreateJobBody) => post<{ id: string }>('/api/job
 
 export const getJob = (id: string) => fetchJson<Job>(`/api/jobs/${id}`)
 
+export const cancelJob = (id: string) => fetchJson<null>(`/api/jobs/${id}`, { method: 'DELETE' })
+
 export const jobEventsUrl = (id: string) => `/api/jobs/${id}/events`
 
 export const reportUrl = (id: string) => `/api/jobs/${id}/report`

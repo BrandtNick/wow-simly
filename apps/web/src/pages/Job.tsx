@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
 import type { Job as JobData, JobEvent } from 'shared'
-import { getJob, jobEventsUrl } from '../api.ts'
+import { cancelJob, getJob, jobEventsUrl } from '../api.ts'
 import { QuickSimResult } from '../components/QuickSimResult.tsx'
 
 const isActive = (job?: JobData) => job?.status === 'queued' || job?.status === 'running'
@@ -28,6 +28,27 @@ const useJobEvents = (jobId: string, active: boolean) => {
   }, [jobId, active, queryClient])
 }
 
+const CancelButton = ({ jobId }: { jobId: string }) => {
+  const queryClient = useQueryClient()
+  const cancel = useMutation({
+    mutationFn: () => cancelJob(jobId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['job', jobId] }),
+  })
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        disabled={cancel.isPending}
+        onClick={() => cancel.mutate()}
+        className="rounded-md border border-border px-4 py-2 text-muted hover:border-red-400 hover:text-red-400 disabled:opacity-40"
+      >
+        {cancel.isPending ? 'Cancelling…' : 'Cancel'}
+      </button>
+      {cancel.isError && <p className="text-red-400">{cancel.error.message}</p>}
+    </div>
+  )
+}
+
 const Progress = ({ job }: { job: JobData }) => (
   <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
     <p>
@@ -42,6 +63,16 @@ const Progress = ({ job }: { job: JobData }) => (
     <p className="text-muted">
       {job.status === 'queued' ? 'Waiting in queue' : (job.stage ?? 'Starting')} · {job.progress}%
     </p>
+    <CancelButton jobId={job.id} />
+  </div>
+)
+
+const Cancelled = () => (
+  <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
+    <p className="font-semibold">The sim was cancelled</p>
+    <Link to="/" className="text-accent">
+      Back to Quick Sim
+    </Link>
   </div>
 )
 
@@ -63,6 +94,7 @@ export const Job = () => {
   if (error) return <p className="text-red-400">{error.message}</p>
   if (!job) return <p className="text-muted">Loading…</p>
   if (job.status === 'failed') return <Failed job={job} />
+  if (job.status === 'cancelled') return <Cancelled />
   if (job.status === 'done' && job.result) return <QuickSimResult job={job} result={job.result} />
   return <Progress job={job} />
 }
