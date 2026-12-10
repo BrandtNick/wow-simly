@@ -2,6 +2,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import type { Job, QuickSimResult as Result } from 'shared'
 import { reportUrl } from '../api.ts'
 import { formatCompact, formatNumber, formatPercent } from '../format.ts'
+import { StatWeights } from './StatWeights.tsx'
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
@@ -62,6 +63,8 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
           Full SimC report
         </a>
       </p>
+
+      {result.statWeights && <StatWeights {...result.statWeights} />}
 
       <Card title="DPS over time">
         <DpsChart timeline={result.timeline} />
