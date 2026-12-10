@@ -11,6 +11,8 @@ import { readSimcVersion } from './simc/version.ts'
 import { apiError, errorHandler } from './routes/errors.ts'
 import { healthRoutes } from './routes/health.ts'
 import { jobRoutes } from './routes/jobs.ts'
+import { settingsRoutes } from './routes/settings.ts'
+import type { SettingsCollection } from './settings.ts'
 
 const config = parseConfig(process.env)
 const app = Fastify({ logger: true })
@@ -19,6 +21,7 @@ app.setErrorHandler(errorHandler)
 const mongo = new MongoClient(config.MONGO_URL, { serverSelectionTimeoutMS: 3000 })
 const db = mongo.db()
 const jobs = db.collection<JobDoc>('jobs')
+const settings: SettingsCollection = db.collection('settings')
 // One listener per open progress stream, plus the runner.
 const events = new EventEmitter().setMaxListeners(0)
 
@@ -30,6 +33,7 @@ await ensureIndexes(jobs)
 await requeueRunning(jobs)
 
 await app.register(healthRoutes({ db, simc, simcTag: config.SIMC_TAG }))
+await app.register(settingsRoutes({ settings }))
 await app.register(jobRoutes({ jobs, events, simcTag: config.SIMC_TAG, reportsDir: config.REPORTS_DIR }))
 
 // In dev the Vite server serves the web app, so there is no build to serve.

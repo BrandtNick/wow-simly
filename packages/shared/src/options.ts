@@ -15,6 +15,22 @@ export const jobTypes = ['quick', 'statweights', 'topgear'] as const
 
 export type JobType = (typeof jobTypes)[number]
 
+// Droptimizer: where an item drops sets its item level (see Settings).
+export const raidDifficulties = ['lfr', 'normal', 'heroic', 'mythic'] as const
+export const dungeonDifficulties = ['mythicPlus', 'vault'] as const
+export const difficulties = [...raidDifficulties, ...dungeonDifficulties] as const
+
+export type Difficulty = (typeof difficulties)[number]
+
+export const difficultyLabels: Record<Difficulty, string> = {
+  lfr: 'Raid Finder',
+  normal: 'Normal',
+  heroic: 'Heroic',
+  mythic: 'Mythic',
+  mythicPlus: 'Mythic+ end of run',
+  vault: 'Mythic+ Great Vault',
+}
+
 export const defaultSimOptions = {
   fightStyle: 'Patchwerk' as FightStyle,
   maxTime: 300,

@@ -28,6 +28,23 @@ export const CreateJobBody = z.object({
 // What clients send; defaults fill in the rest on the server.
 export type CreateJobBody = z.input<typeof CreateJobBody>
 
+const itemLevel = z.number().int().min(1).max(1000)
+
+export const ItemLevels = z.object({
+  lfr: itemLevel,
+  normal: itemLevel,
+  heroic: itemLevel,
+  mythic: itemLevel,
+  mythicPlus: itemLevel,
+  vault: itemLevel,
+})
+export type ItemLevels = z.infer<typeof ItemLevels>
+
+export const SettingsBody = z.object({ itemLevels: ItemLevels })
+
+// saved: false until someone confirms the defaults on the Settings page.
+export type Settings = { itemLevels: ItemLevels; saved: boolean }
+
 export type Character = {
   className: string
   name: string
