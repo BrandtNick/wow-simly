@@ -1,0 +1,63 @@
+# Synthetic export in SimC addon format, built from simc's MID2_Warrior_Arms profile.
+# Replace with real exports as they become available.
+# Testwarrior - Arms - 2026-12-10 18:00 - EU/Ravencrest
+# SimC Addon 12.1.5-01
+# WoW 12.1.5.70529, TOC 120105
+# Requires SimulationCraft 1210-01 or newer
+
+warrior="Testwarrior"
+level=90
+race=dwarf
+region=eu
+server=ravencrest
+role=attack
+professions=blacksmithing=100/mining=100
+spec=arms
+
+talents=CcEAAAAAAAAAAAAAAAAAAAAAAAzMzsMzMmZGAAAghphxYmxyMzMzgxMDAAAAgZWmZAhxyyALgBMDTIzgNwMjtx2ALzsMAzMAYGGA
+
+# Saved Loadout: Raid
+# talents=CcEAAAAAAAAAAAAAAAAAAAAAAAzMzsMzMmZGAAAghphxYmxyMzMzgxMDAAAAgZWmZAhxyyALgBMDTIzgNwMjtx2ALzsMAzMAYGGA
+
+# Tempered Horns of the Jade Warlord (334)
+head=,id=271456,bonus_id=12854/13335/13750,gem_id=240967,enchant_id=7961
+# Aqirbane Reliquary (344)
+neck=,id=268265,bonus_id=13335/13848/13987,gem_id=240914/240906
+# Raging Pauldrons of the Jade Warlord (334)
+shoulder=,id=271454,bonus_id=12854/13335,enchant_id=8001
+# Silken Voodoo Drape (344)
+back=,id=268253,bonus_id=13335/13848
+# Cuirass of the Jade Warlord (344)
+chest=,id=271459,bonus_id=13335/13848,enchant_id=7987
+# Spellbreaker's Bracers (340)
+wrist=,id=237834,bonus_id=8790/8960/12384/13750/13751/13836/12497,gem_id=240898
+# Jeweled Gauntlets of the Jade Warlord (334)
+hands=,id=271457,bonus_id=12854/13335
+# Girdle of Toxic Regret (344)
+waist=,id=268259,bonus_id=13335/13750/13848,gem_id=240890
+# Chausses of Unbound Rancor (344)
+legs=,id=271878,bonus_id=13335/13708/13848,enchant_id=8163
+# Spellbreaker's March (340)
+feet=,id=237828,bonus_id=8790/8960/12384/13751/13836/12497,enchant_id=7963
+# Band of the Amani Warlord (334)
+finger1=,id=273792,bonus_id=12854/12854/13440,gem_id=240906,enchant_id=7967
+# Sickening Signet of Atroxus (334)
+finger2=,id=252258,bonus_id=12854/12854/13440,gem_id=240906,enchant_id=7967
+# Voracious Heart of Ulatek (344)
+trinket1=,id=270175,bonus_id=13335/13848
+# Zul'jin's Guillotine Technique (344)
+trinket2=,id=270173,bonus_id=13335/13848
+# Mazeroa Warlord's Fury (344)
+main_hand=,id=268213,bonus_id=13335/13848,enchant_id=8689
+
+### Gear from Bags
+#
+# Spellbreaker's Helm (330)
+# head=,id=237830,bonus_id=8790/8960/12384
+#
+
+### Additional Character Info
+#
+# upgrade_currencies=c:3008:1200
+
+checksum=0123abcd
