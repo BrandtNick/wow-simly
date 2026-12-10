@@ -9,6 +9,7 @@ const character = {
   race: 'dwarf',
   fields: { talents: 'CcEA' },
   gear: { head: ',id=1,bonus_id=2' },
+  items: [],
 }
 const options = { fightStyle: 'Patchwerk', maxTime: 300, targets: 1, targetError: 0.2 } as const
 

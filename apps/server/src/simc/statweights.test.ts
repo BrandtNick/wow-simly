@@ -10,6 +10,7 @@ const zirr: Character = {
   race: 'night_elf',
   fields: {},
   gear: {},
+  items: [],
 }
 
 // scale_factors from a real simc run of the devourer.addon.txt fixture.

@@ -1,4 +1,4 @@
-import type { Character } from 'shared'
+import type { Character, GearItem, ItemSource } from 'shared'
 
 // Only these keys and values ever reach simc. Everything else in the pasted
 // text is dropped, so a paste cannot set file or network options (PLAN 4.3).
@@ -57,16 +57,56 @@ export type ParseOutcome =
   | { ok: true; character: Character; warnings: string[] }
   | { ok: false; error: string }
 
+// "# Abyssal Doomhound's Legwraps (321)" names the item on the next line.
+const labelPattern = /^#\s*(.+?)\s*\((\d+)\)$/
+// "### Gear from Bags" starts a section of commented-out items.
+const sectionPattern = /^###\s*(.+)$/
+const commentedItemPattern = /^#\s*([a-z0-9_]+)=(.*)$/
+
+const sectionSource = (title: string): ItemSource | null =>
+  /bags/i.test(title) ? 'bag' : /weekly reward|vault/i.test(title) ? 'vault' : null
+
+type Label = { name: string; itemLevel: number }
+
 export const parseAddonString = (text: string): ParseOutcome => {
   let className = ''
   let name = ''
   const fields: Record<string, string> = {}
   const gear: Record<string, string> = {}
+  const items: GearItem[] = []
   const warnings: string[] = []
+  let label: Label | null = null
+  let section: ItemSource | null = null
+
+  const addItem = (slot: string, value: string, source: ItemSource) => {
+    const { item, warnings: itemWarnings } = parseItem(slot, value)
+    warnings.push(...itemWarnings)
+    if (!item) return null
+    const count = items.filter((existing) => existing.source === source).length
+    items.push({
+      key: source === 'equipped' ? `equipped:${slot}` : `${source}:${count}`,
+      slot,
+      item,
+      name: label?.name ?? slot,
+      itemLevel: label?.itemLevel ?? 0,
+      source,
+    })
+    label = null
+    return item
+  }
 
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim()
-    if (line === '' || line.startsWith('#')) continue
+    if (line.startsWith('#')) {
+      const sectionMatch = line.match(sectionPattern)
+      const labelMatch = line.match(labelPattern)
+      const itemMatch = line.match(commentedItemPattern)
+      if (sectionMatch) section = sectionSource(sectionMatch[1]!)
+      else if (labelMatch) label = { name: labelMatch[1]!, itemLevel: Number(labelMatch[2]) }
+      else if (itemMatch && section && gearSlots.has(itemMatch[1]!)) addItem(itemMatch[1]!, itemMatch[2]!, section)
+      continue
+    }
+    if (line === '') continue
 
     const match = line.match(linePattern)
     if (!match) {
@@ -85,8 +125,7 @@ export const parseAddonString = (text: string): ParseOutcome => {
       className = key
       name = unquoted
     } else if (gearSlots.has(key)) {
-      const { item, warnings: itemWarnings } = parseItem(key, value)
-      warnings.push(...itemWarnings)
+      const item = addItem(key, value, 'equipped')
       if (item) gear[key] = item
     } else if (fieldPatterns.has(key)) {
       if (fieldPatterns.get(key)?.test(value)) fields[key] = value
@@ -102,7 +141,7 @@ export const parseAddonString = (text: string): ParseOutcome => {
 
   return {
     ok: true,
-    character: { className, name, spec, level: Number(level ?? 0), race: race ?? '', fields: rest, gear },
+    character: { className, name, spec, level: Number(level ?? 0), race: race ?? '', fields: rest, gear, items },
     warnings,
   }
 }

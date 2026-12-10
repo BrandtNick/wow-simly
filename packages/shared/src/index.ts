@@ -1,7 +1,10 @@
 import { z } from 'zod'
 import { defaultSimOptions, fightStyles, jobTypes, type JobType } from './options.ts'
 
+import type { GearItem } from './gear.ts'
+
 export * from './options.ts'
+export type { GearItem, ItemSource } from './gear.ts'
 
 export const SimOptions = z.object({
   fightStyle: z.enum(fightStyles).default(defaultSimOptions.fightStyle),
@@ -19,8 +22,11 @@ export const CreateJobBody = z.object({
   type: z.enum(jobTypes),
   text: SimcText,
   options: SimOptions,
+  // Top Gear: keys of the bag and vault items to try (equipped items are always in).
+  items: z.array(z.string().max(32)).max(300).default([]),
 })
-export type CreateJobBody = z.infer<typeof CreateJobBody>
+// What clients send; defaults fill in the rest on the server.
+export type CreateJobBody = z.input<typeof CreateJobBody>
 
 export type Character = {
   className: string
@@ -32,6 +38,8 @@ export type Character = {
   fields: Record<string, string>
   // Slot -> item string, e.g. "head" -> ",id=271456,bonus_id=12854".
   gear: Record<string, string>
+  // Equipped, bag and vault items with names, for Top Gear.
+  items: GearItem[]
 }
 
 export type ParseResult = { character: Character; warnings: string[] }
@@ -46,6 +54,14 @@ export type StatWeight = { stat: Stat; value: number; normalized: number }
 
 export type StatWeights = { weights: StatWeight[]; pawn: string }
 
+// changes: slot and item key for each item that differs from the equipped gear.
+export type TopGearCombo = { dps: number; dpsError: number; changes: { slot: string; key: string }[] }
+
+export type TopGear = {
+  combos: TopGearCombo[] // finalists, best first; changes = [] is the equipped gear
+  tried: number // combinations in stage 1
+}
+
 export type QuickSimResult = {
   player: { name: string; spec: string; race: string; level: number; itemLevel: number }
   dps: number
@@ -57,6 +73,7 @@ export type QuickSimResult = {
   timeline: number[]
   simc: { version: string; gitRevision: string }
   statWeights?: StatWeights
+  topGear?: TopGear
 }
 
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed'

@@ -31,8 +31,39 @@ describe('parseAddonString', () => {
     expect(warnings).toEqual([])
   })
 
-  it('ignores bag items, which are comments', () => {
+  it('keeps bag items out of the equipped gear', () => {
     expect(parseOk(fixture).character.gear.head).toContain('271456')
+  })
+
+  it('lists equipped and bag items with names and item levels', () => {
+    const real = readFileSync(new URL('./fixtures/devourer.addon.txt', import.meta.url), 'utf8')
+    const { items } = parseOk(real).character
+    expect(items.filter((item) => item.source === 'equipped')).toHaveLength(17)
+    expect(items.filter((item) => item.source === 'bag')).toHaveLength(15)
+    expect(items[0]).toEqual({
+      key: 'equipped:head',
+      slot: 'head',
+      item: ',id=271537,enchant_id=8017,bonus_id=13692/6652/13696/13698/12841',
+      name: "Abyssal Doomhound's Relentless Stare",
+      itemLevel: 305,
+      source: 'equipped',
+    })
+    expect(items.find((item) => item.key === 'bag:0')).toMatchObject({
+      slot: 'head',
+      name: "Miststalker's Cowl",
+      itemLevel: 295,
+    })
+  })
+
+  it('reads weekly reward choices as vault items', () => {
+    const text = 'warrior="X"\nspec=arms\n### Weekly Reward Choices\n# Big Sword (330)\n# main_hand=,id=5,bonus_id=1\n'
+    expect(parseOk(text).character.items).toEqual([
+      { key: 'vault:0', slot: 'main_hand', item: ',id=5,bonus_id=1', name: 'Big Sword', itemLevel: 330, source: 'vault' },
+    ])
+  })
+
+  it('ignores commented items outside item sections', () => {
+    expect(parseOk('warrior="X"\nspec=arms\n# head=,id=5\n').character.items).toEqual([])
   })
 
   it('drops file, network and unknown options', () => {

@@ -11,7 +11,7 @@ export const fightStyles = [
 
 export type FightStyle = (typeof fightStyles)[number]
 
-export const jobTypes = ['quick', 'statweights'] as const
+export const jobTypes = ['quick', 'statweights', 'topgear'] as const
 
 export type JobType = (typeof jobTypes)[number]
 
