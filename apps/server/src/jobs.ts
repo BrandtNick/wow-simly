@@ -12,7 +12,7 @@ export type JobDoc = Omit<Job, 'id' | 'createdAt' | 'startedAt' | 'finishedAt'> 
 
 export type Jobs = Collection<JobDoc>
 
-type NewJob = { type: JobType; character: Character; options: SimOptions; simcTag: string }
+type NewJob = { type: JobType; character: Character; options: SimOptions; items: string[]; simcTag: string }
 
 export const toJob = ({ _id, createdAt, startedAt, finishedAt, ...rest }: JobDoc): Job => ({
   id: _id,

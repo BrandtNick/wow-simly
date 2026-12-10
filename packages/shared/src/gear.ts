@@ -12,6 +12,9 @@ export type GearItem = {
   source: ItemSource
 }
 
+// Stage 1 runs every combination at low precision; this keeps it to a few minutes.
+export const maxCombos = 1000
+
 export type GearGroup = { id: string; label: string; slots: string[] }
 
 // Main hand is not swapped yet: telling two-handers apart needs item data (Phase 4).

@@ -2,7 +2,8 @@ import type { EventEmitter } from 'node:events'
 import { createReadStream } from 'node:fs'
 import { access } from 'node:fs/promises'
 import type { FastifyInstance } from 'fastify'
-import { CreateJobBody, ParseBody, type JobEvent, type ParseResult } from 'shared'
+import { CreateJobBody, ParseBody, type Character, type JobEvent, type ParseResult } from 'shared'
+import { countCombos, maxCombos } from 'shared/gear'
 import { z } from 'zod'
 import { createJob, findJob, toJob, type Jobs } from '../jobs.ts'
 import { reportPath } from '../runner.ts'
@@ -17,6 +18,13 @@ const PING_EVERY_MS = 20_000
 
 const notFound = apiError('NOT_FOUND', 'Sim not found')
 
+const topGearError = (character: Character, items: string[]) => {
+  const combos = countCombos(character.items, new Set(items))
+  if (combos < 2) return 'Pick at least one item from your bags or vault'
+  if (combos > maxCombos) return `${combos} combinations is too many (max ${maxCombos}). Pick fewer items.`
+  return null
+}
+
 export const jobRoutes = ({ jobs, events, simcTag, reportsDir }: Deps) => async (app: FastifyInstance) => {
   app.post('/api/parse', async (request, reply) => {
     const outcome = parseAddonString(ParseBody.parse(request.body).text)
@@ -28,7 +36,11 @@ export const jobRoutes = ({ jobs, events, simcTag, reportsDir }: Deps) => async 
     const body = CreateJobBody.parse(request.body)
     const outcome = parseAddonString(body.text)
     if (!outcome.ok) return reply.code(400).send(apiError('INVALID_SIMC', outcome.error))
-    const id = await createJob(jobs, { type: body.type, character: outcome.character, options: body.options, simcTag })
+    const { character } = outcome
+    const items = body.type === 'topgear' ? body.items : []
+    const selectionError = body.type === 'topgear' && topGearError(character, items)
+    if (selectionError) return reply.code(400).send(apiError('INVALID_SELECTION', selectionError))
+    const id = await createJob(jobs, { type: body.type, character, options: body.options, items, simcTag })
     events.emit('queued')
     return reply.code(201).send({ id })
   })

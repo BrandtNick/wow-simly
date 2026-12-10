@@ -84,6 +84,7 @@ export type Job = {
   status: JobStatus
   character: Character
   options: SimOptions
+  items: string[] // Top Gear: selected bag and vault item keys
   progress: number
   stage?: string
   error?: string

@@ -14,10 +14,8 @@ const character = {
 const options = { fightStyle: 'Patchwerk', maxTime: 300, targets: 1, targetError: 0.2 } as const
 
 describe('buildProfile', () => {
-  it('adds scale factor lines for stat weights', () => {
-    expect(buildProfile(character, options, 'statweights')).toContain(
-      'calculate_scale_factors=1\nscale_only=strength,crit,haste,mastery,versatility\n',
-    )
+  it('appends extra lines at the end', () => {
+    expect(buildProfile(character, options, ['calculate_scale_factors=1'])).toMatch(/target_error=0.2\ncalculate_scale_factors=1\n$/)
   })
 
   it('writes character, gear and options', () => {
