@@ -1,6 +1,7 @@
-import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Link, Outlet } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { getHealth } from './api.ts'
+import { Home } from './pages/Home.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
 
 const Footer = () => {
@@ -34,17 +35,17 @@ const rootRoute = createRootRoute({
   ),
 })
 
-const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/',
-  component: () => (
-    <section className="rounded-lg border border-border bg-surface p-6">
-      Paste your /simc export here (Phase 1).
-    </section>
-  ),
-})
+const routeTree = rootRoute.addChildren([
+  createRoute({ getParentRoute: () => rootRoute, path: '/', component: Home }),
+  // Lazy, so the chart library loads only when a sim is opened.
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/jobs/$jobId',
+    component: lazyRouteComponent(() => import('./pages/Job.tsx'), 'Job'),
+  }),
+])
 
-export const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute]) })
+export const router = createRouter({ routeTree })
 
 declare module '@tanstack/react-router' {
   interface Register {
