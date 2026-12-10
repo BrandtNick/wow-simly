@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defaultSimOptions, fightStyles } from './options.ts'
+import { defaultSimOptions, fightStyles, jobTypes, type JobType } from './options.ts'
 
 export * from './options.ts'
 
@@ -16,7 +16,7 @@ export const SimcText = z.string().trim().min(1, 'Paste your /simc export').max(
 export const ParseBody = z.object({ text: SimcText })
 
 export const CreateJobBody = z.object({
-  type: z.literal('quick'),
+  type: z.enum(jobTypes),
   text: SimcText,
   options: SimOptions,
 })
@@ -39,6 +39,13 @@ export type ParseResult = { character: Character; warnings: string[] }
 export type Ability = { name: string; label: string; school: string; dps: number; share: number }
 export type BuffUptime = { name: string; label: string; uptime: number }
 
+export type Stat = 'Strength' | 'Agility' | 'Intellect' | 'Crit' | 'Haste' | 'Mastery' | 'Versatility'
+
+// value: DPS per point of the stat. normalized: relative to the primary stat (= 1).
+export type StatWeight = { stat: Stat; value: number; normalized: number }
+
+export type StatWeights = { weights: StatWeight[]; pawn: string }
+
 export type QuickSimResult = {
   player: { name: string; spec: string; race: string; level: number; itemLevel: number }
   dps: number
@@ -49,13 +56,14 @@ export type QuickSimResult = {
   buffs: BuffUptime[]
   timeline: number[]
   simc: { version: string; gitRevision: string }
+  statWeights?: StatWeights
 }
 
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed'
 
 export type Job = {
   id: string
-  type: 'quick'
+  type: JobType
   status: JobStatus
   character: Character
   options: SimOptions

@@ -11,6 +11,10 @@ export const fightStyles = [
 
 export type FightStyle = (typeof fightStyles)[number]
 
+export const jobTypes = ['quick', 'statweights'] as const
+
+export type JobType = (typeof jobTypes)[number]
+
 export const defaultSimOptions = {
   fightStyle: 'Patchwerk' as FightStyle,
   maxTime: 300,
