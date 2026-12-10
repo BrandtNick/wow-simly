@@ -3,9 +3,18 @@ export type Progress = { progress: number; stage: string }
 // e.g. "Generating Baseline: 1/1 [==>.................] 65/500 266.125"
 const progressPattern = /([A-Za-z][A-Za-z ]*?): (\d+)\/(\d+) \[[=>.]*\] (\d+)\/(\d+)/
 
-export const parseProgress = (output: string): Progress | null => {
+// e.g. "Profilesets (16*1): 36/81 [========>...] avg=108ms". The total grows
+// while simc queues work, so callers pass the real profileset count.
+const profilesetPattern = /Profilesets \([^)]*\): (\d+)\/\d+ \[/
+
+export const parseProgress = (output: string, profilesets = 0): Progress | null => {
   const lines = output.split(/[\r\n]+/)
   for (let i = lines.length - 1; i >= 0; i--) {
+    const sets = profilesets > 0 && lines[i]!.match(profilesetPattern)
+    if (sets) {
+      const done = Math.min(Number(sets[1]), profilesets)
+      return { progress: Math.floor((done / profilesets) * 100), stage: `Profilesets ${done}/${profilesets}` }
+    }
     const match = lines[i]!.match(progressPattern)
     if (!match) continue
     const [, stage, step, steps, done, total] = match

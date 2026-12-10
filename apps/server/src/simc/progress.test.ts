@@ -16,6 +16,11 @@ describe('parseProgress', () => {
     })
   })
 
+  it('counts finished profilesets against the real total', () => {
+    const line = 'Profilesets (16*1): 36/81 [========>...........] avg=108.446ms done=5s left=5s     '
+    expect(parseProgress(line, 200)).toEqual({ progress: 18, stage: 'Profilesets 36/200' })
+  })
+
   it('returns null without a progress line', () => {
     expect(parseProgress('Simulating... ( iterations=500 )\n')).toBeNull()
   })
