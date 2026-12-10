@@ -19,6 +19,13 @@ export const jobTypes = ['quick', 'statweights', 'topgear', 'droptimizer'] as co
 
 export type JobType = (typeof jobTypes)[number]
 
+export const jobTypeLabels: Record<JobType, string> = {
+  quick: 'Quick Sim',
+  statweights: 'Stat Weights',
+  topgear: 'Top Gear',
+  droptimizer: 'Droptimizer',
+}
+
 // Droptimizer: where an item drops sets its item level (see Settings).
 export const raidDifficulties = ['lfr', 'normal', 'heroic', 'mythic'] as const
 export const dungeonDifficulties = ['mythicPlus', 'vault'] as const

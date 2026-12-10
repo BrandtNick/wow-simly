@@ -3,12 +3,13 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { ParseResult, SimOptions } from 'shared'
 import { countCombos, maxCombos } from 'shared/gear'
-import { defaultSimOptions, fightStyles, type FightStyle, type JobType } from 'shared/options'
+import { defaultSimOptions, fightStyles, jobTypeLabels, type FightStyle, type JobType } from 'shared/options'
 import { createJob, parseSimc } from '../api.ts'
 import { ArmoryImport } from '../components/ArmoryImport.tsx'
 import { DropPicker, type DropChoice } from '../components/DropPicker.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
 import { titleCase } from '../format.ts'
+import { addToHistory } from '../history.ts'
 
 const precisions = [
   { label: 'Fast', value: 0.5 },
@@ -44,10 +45,10 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 )
 
 const simTypes: { type: JobType; label: string; hint: string }[] = [
-  { type: 'quick', label: 'Quick Sim', hint: 'Your DPS with the gear you wear.' },
-  { type: 'statweights', label: 'Stat Weights', hint: 'How much DPS each stat point is worth. About 6× slower.' },
-  { type: 'topgear', label: 'Top Gear', hint: 'The best mix of your equipped, bag and vault items.' },
-  { type: 'droptimizer', label: 'Droptimizer', hint: 'Which drops from a raid or dungeon are upgrades for you.' },
+  { type: 'quick', label: jobTypeLabels.quick, hint: 'Your DPS with the gear you wear.' },
+  { type: 'statweights', label: jobTypeLabels.statweights, hint: 'How much DPS each stat point is worth. About 6× slower.' },
+  { type: 'topgear', label: jobTypeLabels.topgear, hint: 'The best mix of your equipped, bag and vault items.' },
+  { type: 'droptimizer', label: jobTypeLabels.droptimizer, hint: 'Which drops from a raid or dungeon are upgrades for you.' },
 ]
 
 export const Home = () => {
@@ -80,7 +81,11 @@ export const Home = () => {
 
   const run = useMutation({
     mutationFn: () => createJob({ type: simType.type, text, options, items: [...selected], drops: drops ?? undefined }),
-    onSuccess: ({ id }) => navigate({ to: '/jobs/$jobId', params: { jobId: id } }),
+    onSuccess: ({ id }) => {
+      const name = parsed.data?.character.name ?? 'Unknown'
+      addToHistory({ id, type: simType.type, name, createdAt: new Date().toISOString() })
+      return navigate({ to: '/jobs/$jobId', params: { jobId: id } })
+    },
   })
 
   const combos = parsed.data ? countCombos(parsed.data.character.items, selected) : 0
