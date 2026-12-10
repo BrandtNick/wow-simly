@@ -1,4 +1,4 @@
-import type { ApiError, CreateJobBody, Health, Job, ParseResult } from 'shared'
+import type { ApiError, CreateJobBody, Health, ItemLevels, Job, ParseResult, Settings } from 'shared'
 
 const fetchJson = async <T>(url: string, init?: RequestInit): Promise<T> => {
   const res = await fetch(url, init)
@@ -7,8 +7,10 @@ const fetchJson = async <T>(url: string, init?: RequestInit): Promise<T> => {
   return body as T
 }
 
-const post = <T>(url: string, body: unknown) =>
-  fetchJson<T>(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+const send = <T>(method: 'POST' | 'PUT', url: string, body: unknown) =>
+  fetchJson<T>(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+
+const post = <T>(url: string, body: unknown) => send<T>('POST', url, body)
 
 // Health answers 503 with a body when degraded, so the body is read either way.
 export const getHealth = (): Promise<Health> => fetch('/api/health').then((res) => res.json())
@@ -22,3 +24,7 @@ export const getJob = (id: string) => fetchJson<Job>(`/api/jobs/${id}`)
 export const jobEventsUrl = (id: string) => `/api/jobs/${id}/events`
 
 export const reportUrl = (id: string) => `/api/jobs/${id}/report`
+
+export const getSettings = () => fetchJson<Settings>('/api/settings')
+
+export const saveSettings = (itemLevels: ItemLevels) => send<Settings>('PUT', '/api/settings', { itemLevels })

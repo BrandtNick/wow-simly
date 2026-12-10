@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Link, O
 import { useQuery } from '@tanstack/react-query'
 import { getHealth } from './api.ts'
 import { Home } from './pages/Home.tsx'
+import { Settings } from './pages/Settings.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
 
 const Footer = () => {
@@ -25,7 +26,12 @@ const rootRoute = createRootRoute({
         <Link to="/" className="text-lg font-semibold tracking-wide text-accent">
           wow-sim
         </Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-4">
+          <Link to="/settings" className="text-muted hover:text-text [&.active]:text-accent">
+            Settings
+          </Link>
+          <ThemeToggle />
+        </div>
       </header>
       <main className="flex-1">
         <Outlet />
@@ -37,6 +43,7 @@ const rootRoute = createRootRoute({
 
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/', component: Home }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/settings', component: Settings }),
   // Lazy, so the chart library loads only when a sim is opened.
   createRoute({
     getParentRoute: () => rootRoute,
