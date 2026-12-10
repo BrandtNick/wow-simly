@@ -60,6 +60,19 @@ describe('createBlizzard', () => {
     await expect(blizzard.get('/a', Instance)).resolves.toMatchObject({ id: 1302 })
   })
 
+  it('waits and retries when rate limited', async () => {
+    let limited = 2
+    const waits: number[] = []
+    const { fetch } = fakeFetch({
+      'https://oauth.battle.net/token': token,
+      'https://us.api.blizzard.com': () => (limited-- > 0 ? new Response('', { status: 429 }) : instance()),
+    })
+    const sleep = async (ms: number) => void waits.push(ms)
+    const blizzard = createBlizzard({ clientId: 'id', clientSecret: 's', region: 'us', fetch, sleep })
+    await expect(blizzard.get('/a', Instance)).resolves.toMatchObject({ id: 1302 })
+    expect(waits).toEqual([1000, 2000])
+  })
+
   it('reports a failed request with its path', async () => {
     const { fetch } = fakeFetch({ 'https://oauth.battle.net/token': token })
     const blizzard = createBlizzard({ clientId: 'id', clientSecret: 's', region: 'us', fetch })

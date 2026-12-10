@@ -5,6 +5,9 @@ import { z } from 'zod'
 const TOKEN_URL = 'https://oauth.battle.net/token'
 // Renew a little before Blizzard expires the token (it lasts 24 h).
 const RENEW_EARLY_MS = 60_000
+// Blizzard allows 100 requests a second; over that it answers 429.
+const MAX_RETRIES = 5
+const RETRY_AFTER_MS = 1000
 
 export const regions = ['us', 'eu', 'kr', 'tw'] as const
 export type Region = (typeof regions)[number]
@@ -15,6 +18,7 @@ type Options = {
   region: Region
   fetch?: typeof fetch
   now?: () => number
+  sleep?: (ms: number) => Promise<void>
 }
 
 const Token = z.object({ access_token: z.string(), expires_in: z.number() })
@@ -24,7 +28,16 @@ export type Blizzard = {
   get: <T>(path: string, schema: z.ZodType<T>) => Promise<T>
 }
 
-export const createBlizzard = ({ clientId, clientSecret, region, fetch = globalThis.fetch, now = Date.now }: Options): Blizzard => {
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+export const createBlizzard = ({
+  clientId,
+  clientSecret,
+  region,
+  fetch = globalThis.fetch,
+  now = Date.now,
+  sleep = wait,
+}: Options): Blizzard => {
   let token: Promise<{ value: string; expiresAt: number }> | null = null
 
   const requestToken = async () => {
@@ -53,9 +66,15 @@ export const createBlizzard = ({ clientId, clientSecret, region, fetch = globalT
     const url = new URL(path, `https://${region}.api.blizzard.com`)
     url.searchParams.set('namespace', `static-${region}`)
     url.searchParams.set('locale', 'en_US')
-    const response = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken()}` } })
-    if (!response.ok) throw new Error(`Blizzard API ${path} failed (${response.status})`)
-    return schema.parse(await response.json())
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken()}` } })
+      if (response.status === 429 && attempt <= MAX_RETRIES) {
+        await sleep(Number(response.headers.get('Retry-After')) * 1000 || RETRY_AFTER_MS * attempt)
+        continue
+      }
+      if (!response.ok) throw new Error(`Blizzard API ${path} failed (${response.status})`)
+      return schema.parse(await response.json())
+    }
   }
 
   return { get }
