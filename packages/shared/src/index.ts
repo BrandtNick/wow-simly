@@ -125,7 +125,8 @@ export type DroptimizerRequest = {
 
 export type DropResult = Omit<DropCandidate, 'twoHand'> & { dps: number; dpsError: number }
 
-export type Droptimizer = Omit<DroptimizerRequest, 'candidates'> & { drops: DropResult[] } // best first
+// drops: best first. skipped: names of drops simc crashed on (see simulate.ts).
+export type Droptimizer = Omit<DroptimizerRequest, 'candidates'> & { drops: DropResult[]; skipped: string[] }
 
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed'
 

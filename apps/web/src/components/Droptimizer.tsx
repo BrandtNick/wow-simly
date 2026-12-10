@@ -17,7 +17,7 @@ const byEncounter = (drops: DropResult[]) =>
     drops: drops.filter((drop) => drop.encounter === encounter),
   }))
 
-export const Droptimizer = ({ instance, difficulty, itemLevel, drops, baseline }: Props) => {
+export const Droptimizer = ({ instance, difficulty, itemLevel, drops, skipped = [], baseline }: Props) => {
   const best = bestPerItem(drops) // drops come sorted best first
   const upgrades = best.filter((drop) => drop.dps > baseline).length
   return (
@@ -51,6 +51,11 @@ export const Droptimizer = ({ instance, difficulty, itemLevel, drops, baseline }
           </ul>
         </div>
       ))}
+      {skipped.length > 0 && (
+        <p className="border-t border-border pt-3 text-xs text-amber-400">
+          Not simmed, SimC crashed on: {skipped.join(', ')}. These are likely newer than this SimC build.
+        </p>
+      )}
     </section>
   )
 }

@@ -20,12 +20,17 @@ export type Stage = {
 // Runs simc on a profile and returns its json2 report.
 export type Sim = (profile: string, stage: Stage) => Promise<unknown>
 
+// Runs each profile for one iteration; true where simc did not fail.
+export type CheckAll = (profiles: string[]) => Promise<boolean[]>
+
+export type Simc = { sim: Sim; checkAll: CheckAll }
+
 // Top Gear: every combination at low precision, then the best at the chosen one.
 const FINALISTS = 10
 const SCREENING_TARGET_ERROR = 1
 const SCREENING_SHARE = 60
 
-const topGear = async ({ character, options, items }: JobDoc, sim: Sim) => {
+const topGear = async ({ character, options, items }: JobDoc, { sim }: Simc) => {
   const combos = buildCombos(character.items, new Set(items))
   const run = (list: Combo[], targetError: number, stage: Stage) => {
     const lines = [...(stage.parallel ? [PARALLEL_PROFILESETS] : []), ...profilesetLines(list)]
@@ -47,21 +52,31 @@ const topGear = async ({ character, options, items }: JobDoc, sim: Sim) => {
 }
 
 // Droptimizer: every fitting drop at the chosen precision, in one run.
-const droptimizer = async ({ character, options, drops }: JobDoc, sim: Sim) => {
+// Items newer than the simc build can crash it, which would end the whole
+// run, so each item is tried alone first and the ones that crash are left out.
+const droptimizer = async ({ character, options, drops }: JobDoc, { sim, checkAll }: Simc) => {
   if (!drops) throw new Error('Droptimizer job has no drops to try')
-  const lines = [PARALLEL_PROFILESETS, ...dropProfilesetLines(drops)]
+  const items = drops.candidates.filter((drop, i, all) => all.findIndex((other) => other.itemId === drop.itemId) === i)
+  const ok = await checkAll(
+    items.map((drop) => buildProfile(character, options, dropProfilesetLines({ ...drops, candidates: [drop] }))),
+  )
+  const crashed = items.filter((_, i) => !ok[i])
+  const runnable = { ...drops, candidates: drops.candidates.filter((drop) => !crashed.some((bad) => bad.itemId === drop.itemId)) }
+
+  const lines = [PARALLEL_PROFILESETS, ...dropProfilesetLines(runnable)]
   const json = await sim(buildProfile(character, options, lines), {
-    profilesets: drops.candidates.length,
+    profilesets: runnable.candidates.length,
     parallel: true,
     html: true,
   })
-  return { json, droptimizer: parseDroptimizer(json, drops) }
+  return { json, droptimizer: { ...parseDroptimizer(json, runnable), skipped: crashed.map((drop) => drop.name) } }
 }
 
-const simulateType = async (job: JobDoc, sim: Sim) => {
+const simulateType = async (job: JobDoc, simc: Simc) => {
   const { type, character, options } = job
-  if (type === 'topgear') return topGear(job, sim)
-  if (type === 'droptimizer') return droptimizer(job, sim)
+  const { sim } = simc
+  if (type === 'topgear') return topGear(job, simc)
+  if (type === 'droptimizer') return droptimizer(job, simc)
   if (type === 'statweights') {
     const json = await sim(buildProfile(character, options, statWeightLines(character)), { html: true })
     return { json, statWeights: parseStatWeights(json, character) }
@@ -69,7 +84,7 @@ const simulateType = async (job: JobDoc, sim: Sim) => {
   return { json: await sim(buildProfile(character, options), { html: true }) }
 }
 
-export const simulate = async (job: JobDoc, sim: Sim): Promise<QuickSimResult> => {
-  const { json, ...extra } = await simulateType(job, sim)
+export const simulate = async (job: JobDoc, simc: Simc): Promise<QuickSimResult> => {
+  const { json, ...extra } = await simulateType(job, simc)
   return { ...parseQuickSimResult(json), ...extra }
 }

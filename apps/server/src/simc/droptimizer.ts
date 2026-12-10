@@ -70,7 +70,10 @@ export const dropProfilesetLines = ({ candidates, itemLevel }: DroptimizerReques
     ...(twoHand ? [`profileset."d${i}"+=off_hand=`] : []),
   ])
 
-export const parseDroptimizer = (json: unknown, { candidates, ...request }: DroptimizerRequest): Droptimizer => {
+export const parseDroptimizer = (
+  json: unknown,
+  { candidates, ...request }: DroptimizerRequest,
+): Omit<Droptimizer, 'skipped'> => {
   const drops = readProfilesets(json)
     .sets.flatMap(({ name, ...dps }) => {
       const candidate = name.startsWith('d') ? candidates[Number(name.slice(1))] : undefined

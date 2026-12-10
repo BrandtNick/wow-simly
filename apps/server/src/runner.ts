@@ -8,7 +8,8 @@ import type { Config } from './config.ts'
 import { claimNextJob, failJob, finishJob, saveProgress, type JobDoc, type Jobs } from './jobs.ts'
 import { parseProgress, type Progress } from './simc/progress.ts'
 import { runSimc } from './simc/run.ts'
-import { simulate, type Sim, type Stage } from './simulate.ts'
+import { mapLimit } from './limit.ts'
+import { simulate, type CheckAll, type Sim, type Stage } from './simulate.ts'
 
 type Deps = { jobs: Jobs; events: EventEmitter; config: Config; log: FastifyBaseLogger }
 
@@ -67,8 +68,25 @@ const runJob = async ({ jobs, events, config }: Deps, job: JobDoc) => {
     return JSON.parse(await readFile(join(dir, 'out.json'), 'utf8')) as unknown
   }
 
+  const checkAll: CheckAll = (profiles) =>
+    mapLimit(
+      profiles.map((profile, i) => ({ profile, file: `check-${i}.simc` })),
+      config.SIMC_THREADS,
+      async ({ profile, file }) => {
+        await writeFile(join(dir, file), profile)
+        const outcome = await runSimc({
+          simcPath: config.SIMC_PATH,
+          cwd: dir,
+          args: [file, 'iterations=1', 'threads=1'],
+          timeoutMs: config.SIMC_TIMEOUT_SEC * 1000,
+          onOutput: () => {},
+        })
+        return outcome.ok
+      },
+    )
+
   try {
-    const result = await simulate(job, sim)
+    const result = await simulate(job, { sim, checkAll })
     await copyFile(join(dir, 'report.html'), reportPath(config.REPORTS_DIR, job._id))
     await finishJob(jobs, job._id, result)
     emit({ type: 'done', status: 'done' })
