@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { ParseResult, SimOptions } from 'shared'
+import { countCombos, maxCombos } from 'shared/gear'
 import { defaultSimOptions, fightStyles, type FightStyle, type JobType } from 'shared/options'
 import { createJob, parseSimc } from '../api.ts'
+import { ItemPicker } from '../components/ItemPicker.tsx'
 import { titleCase } from '../format.ts'
 
 const precisions = [
@@ -42,14 +44,22 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 const simTypes: { type: JobType; label: string; hint: string }[] = [
   { type: 'quick', label: 'Quick Sim', hint: 'Your DPS with the gear you wear.' },
   { type: 'statweights', label: 'Stat Weights', hint: 'How much DPS each stat point is worth. About 6× slower.' },
+  { type: 'topgear', label: 'Top Gear', hint: 'The best mix of your equipped, bag and vault items.' },
 ]
 
 export const Home = () => {
   const [simType, setSimType] = useState(simTypes[0]!)
   const [text, setText] = useState('')
   const [options, setOptions] = useState<SimOptions>(defaultSimOptions)
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const navigate = useNavigate()
   const setOption = (patch: Partial<SimOptions>) => setOptions((current) => ({ ...current, ...patch }))
+  const toggleItem = (key: string) =>
+    setSelected((current) => {
+      const next = new Set(current)
+      if (!next.delete(key)) next.add(key)
+      return next
+    })
 
   const parsed = useQuery({
     queryKey: ['parse', text],
@@ -60,9 +70,13 @@ export const Home = () => {
   })
 
   const run = useMutation({
-    mutationFn: () => createJob({ type: simType.type, text, options }),
+    mutationFn: () => createJob({ type: simType.type, text, options, items: [...selected] }),
     onSuccess: ({ id }) => navigate({ to: '/jobs/$jobId', params: { jobId: id } }),
   })
+
+  const isTopGear = simType.type === 'topgear'
+  const combos = parsed.data ? countCombos(parsed.data.character.items, selected) : 0
+  const canRun = parsed.data && !run.isPending && (!isTopGear || (combos > 1 && combos <= maxCombos))
 
   return (
     <div className="flex flex-col gap-6">
@@ -87,7 +101,10 @@ export const Home = () => {
         </p>
         <textarea
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value)
+            setSelected(new Set())
+          }}
           placeholder='warrior="Name" ...'
           spellCheck={false}
           className={`${fieldClass} h-48 font-mono text-xs`}
@@ -96,6 +113,9 @@ export const Home = () => {
 
       {parsed.isError && <p className="text-red-400">{parsed.error.message}</p>}
       {parsed.data && <CharacterCard {...parsed.data} />}
+      {parsed.data && isTopGear && (
+        <ItemPicker items={parsed.data.character.items} selected={selected} onToggle={toggleItem} />
+      )}
 
       <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Field label="Fight style">
@@ -147,7 +167,7 @@ export const Home = () => {
       <div className="flex items-center gap-4">
         <button
           type="button"
-          disabled={!parsed.data || run.isPending}
+          disabled={!canRun}
           onClick={() => run.mutate()}
           className="rounded-md bg-accent px-5 py-2 font-semibold text-bg shadow-[0_0_16px_var(--glow)] disabled:opacity-40"
         >
