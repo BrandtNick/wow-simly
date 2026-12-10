@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defaultSimOptions, difficulties, fightStyles, jobTypes, type Difficulty, type JobType } from './options.ts'
+import { defaultSimOptions, difficulties, fightStyles, jobTypes, regions, type Difficulty, type JobType } from './options.ts'
 
 import type { GearItem } from './gear.ts'
 
@@ -43,6 +43,19 @@ export const ItemLevels = z.object({
 export type ItemLevels = z.infer<typeof ItemLevels>
 
 export const SettingsBody = z.object({ itemLevels: ItemLevels })
+
+export const ImportBody = z.object({
+  region: z.enum(regions),
+  realm: z.string().trim().min(1, 'Enter a realm').max(64),
+  name: z
+    .string()
+    .trim()
+    .regex(/^\p{L}{2,12}$/u, 'Character names are 2 to 12 letters'),
+})
+export type ImportBody = z.infer<typeof ImportBody>
+
+// text: the character as a /simc export, ready for the paste box.
+export type ImportResult = { text: string }
 
 // saved: false until someone confirms the defaults on the Settings page.
 export type Settings = { itemLevels: ItemLevels; saved: boolean }
