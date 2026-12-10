@@ -3,7 +3,7 @@ import Fastify from 'fastify'
 import fastifyStatic from '@fastify/static'
 import { MongoClient } from 'mongodb'
 import { parseConfig } from './config.ts'
-import { readSimcVersion } from './simc.ts'
+import { readSimcVersion } from './simc/version.ts'
 import { healthRoutes } from './routes/health.ts'
 
 const config = parseConfig(process.env)

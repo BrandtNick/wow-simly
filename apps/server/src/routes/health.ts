@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { Db } from 'mongodb'
-import type { SimcVersion } from '../simc.ts'
+import type { SimcVersion } from '../simc/version.ts'
 
 type Deps = { db: Db; simc: SimcVersion | null; simcTag: string }
 
