@@ -4,7 +4,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./options": "./src/options.ts"
+    "./options": "./src/options.ts",
+    "./gear": "./src/gear.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."
