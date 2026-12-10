@@ -1,1 +1,43 @@
 @import 'tailwindcss';
+
+:root,
+[data-theme='fel'] {
+  --bg: #050805;
+  --surface: #0b130b;
+  --border: #1c2e1b;
+  --text: #e3f5df;
+  --muted: #8aa585;
+  --accent: #6cff3a;
+  --glow: rgb(108 255 58 / 0.13);
+  --nebula: rgb(108 255 58 / 0.05);
+}
+
+[data-theme='void'] {
+  --bg: #04050e;
+  --surface: #0a0d20;
+  --border: #1d2448;
+  --text: #e2e7ff;
+  --muted: #8d95c2;
+  --accent: #5e8fff;
+  --glow: rgb(94 143 255 / 0.16);
+  --nebula: rgb(150 90 255 / 0.12);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+}
+
+body {
+  min-height: 100vh;
+  color-scheme: dark;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse 90% 45% at 50% -10%, var(--glow), transparent),
+    radial-gradient(ellipse 60% 50% at 100% 110%, var(--nebula), transparent),
+    var(--bg);
+}
