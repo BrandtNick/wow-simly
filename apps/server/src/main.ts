@@ -1,4 +1,6 @@
+import { existsSync } from 'node:fs'
 import Fastify from 'fastify'
+import fastifyStatic from '@fastify/static'
 import { MongoClient } from 'mongodb'
 import { parseConfig } from './config.ts'
 import { readSimcVersion } from './simc.ts'
@@ -13,6 +15,16 @@ const simc = await readSimcVersion(config.SIMC_PATH)
 if (!simc) app.log.warn(`simc not runnable at "${config.SIMC_PATH}"`)
 
 await app.register(healthRoutes({ db: mongo.db(), simc, simcTag: config.SIMC_TAG }))
+
+// In dev the Vite server serves the web app, so there is no build to serve.
+if (existsSync(config.WEB_DIST)) {
+  await app.register(fastifyStatic, { root: config.WEB_DIST })
+  app.setNotFoundHandler((request, reply) =>
+    request.url.startsWith('/api/')
+      ? reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found' } })
+      : reply.sendFile('index.html'),
+  )
+}
 
 const shutdown = async () => {
   await app.close()

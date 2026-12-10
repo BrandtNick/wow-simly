@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 
 const schema = z.object({
@@ -5,6 +6,7 @@ const schema = z.object({
   MONGO_URL: z.string().default('mongodb://localhost:27017/wowsim'),
   SIMC_PATH: z.string().default('simc'),
   SIMC_TAG: z.string().default('unknown'),
+  WEB_DIST: z.string().default(fileURLToPath(new URL('../../web/dist', import.meta.url))),
 })
 
 export type Config = Readonly<z.infer<typeof schema>>
