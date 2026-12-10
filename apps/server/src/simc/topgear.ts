@@ -9,6 +9,10 @@ export const profilesetLines = (combos: Combo[]): string[] =>
     comboChanges(combo).map(({ slot, item }) => `profileset."c${i}"+=${slot}=${item.item}`),
   )
 
+// One thread per profileset, many at once. About twice as fast for many
+// short profilesets; few long ones are faster one by one on every thread.
+export const PARALLEL_PROFILESETS = 'profileset_work_threads=1'
+
 export const profilesetCount = (combos: Combo[]) => combos.filter((combo) => comboChanges(combo).length > 0).length
 
 const Profilesets = z.object({
