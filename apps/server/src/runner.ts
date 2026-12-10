@@ -10,6 +10,7 @@ import { buildProfile } from './simc/profile.ts'
 import { parseProgress } from './simc/progress.ts'
 import { parseQuickSimResult } from './simc/result.ts'
 import { runSimc } from './simc/run.ts'
+import { parseStatWeights } from './simc/statweights.ts'
 
 type Deps = { jobs: Jobs; events: EventEmitter; config: Config; log: FastifyBaseLogger }
 
@@ -37,7 +38,7 @@ const runJob = async ({ jobs, events, config }: Deps, job: JobDoc) => {
   }
 
   try {
-    await writeFile(join(dir, 'input.simc'), buildProfile(job.character, job.options))
+    await writeFile(join(dir, 'input.simc'), buildProfile(job.character, job.options, job.type))
     const outcome = await runSimc({
       simcPath: config.SIMC_PATH,
       cwd: dir,
@@ -47,7 +48,11 @@ const runJob = async ({ jobs, events, config }: Deps, job: JobDoc) => {
     })
     if (!outcome.ok) throw new Error(outcome.error)
 
-    const result = parseQuickSimResult(JSON.parse(await readFile(join(dir, 'out.json'), 'utf8')))
+    const json2: unknown = JSON.parse(await readFile(join(dir, 'out.json'), 'utf8'))
+    const result = {
+      ...parseQuickSimResult(json2),
+      ...(job.type === 'statweights' && { statWeights: parseStatWeights(json2, job.character) }),
+    }
     await copyFile(join(dir, 'report.html'), reportPath(config.REPORTS_DIR, job._id))
     await finishJob(jobs, job._id, result)
     emit({ type: 'done', status: 'done' })

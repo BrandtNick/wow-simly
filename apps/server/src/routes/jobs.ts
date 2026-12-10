@@ -28,7 +28,7 @@ export const jobRoutes = ({ jobs, events, simcTag, reportsDir }: Deps) => async 
     const body = CreateJobBody.parse(request.body)
     const outcome = parseAddonString(body.text)
     if (!outcome.ok) return reply.code(400).send(apiError('INVALID_SIMC', outcome.error))
-    const id = await createJob(jobs, { character: outcome.character, options: body.options, simcTag })
+    const id = await createJob(jobs, { type: body.type, character: outcome.character, options: body.options, simcTag })
     events.emit('queued')
     return reply.code(201).send({ id })
   })

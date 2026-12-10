@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Collection } from 'mongodb'
-import type { Character, Job, QuickSimResult, SimOptions } from 'shared'
+import type { Character, Job, JobType, QuickSimResult, SimOptions } from 'shared'
 import type { Progress } from './simc/progress.ts'
 
 export type JobDoc = Omit<Job, 'id' | 'createdAt' | 'startedAt' | 'finishedAt'> & {
@@ -12,7 +12,7 @@ export type JobDoc = Omit<Job, 'id' | 'createdAt' | 'startedAt' | 'finishedAt'> 
 
 export type Jobs = Collection<JobDoc>
 
-type NewJob = { character: Character; options: SimOptions; simcTag: string }
+type NewJob = { type: JobType; character: Character; options: SimOptions; simcTag: string }
 
 export const toJob = ({ _id, createdAt, startedAt, finishedAt, ...rest }: JobDoc): Job => ({
   id: _id,
@@ -26,7 +26,7 @@ export const ensureIndexes = (jobs: Jobs) => jobs.createIndex({ status: 1, creat
 
 export const createJob = async (jobs: Jobs, job: NewJob): Promise<string> => {
   const _id = randomUUID()
-  await jobs.insertOne({ _id, type: 'quick', status: 'queued', progress: 0, createdAt: new Date(), ...job })
+  await jobs.insertOne({ _id, status: 'queued', progress: 0, createdAt: new Date(), ...job })
   return _id
 }
 

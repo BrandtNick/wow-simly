@@ -1,8 +1,9 @@
-import type { Character, SimOptions } from 'shared'
+import type { Character, JobType, SimOptions } from 'shared'
+import { statWeightLines } from './statweights.ts'
 
 // Builds the .simc input from validated data only (see addon.ts).
 // Output options (json2, html, threads) are passed as arguments by the runner.
-export const buildProfile = (character: Character, options: SimOptions): string =>
+export const buildProfile = (character: Character, options: SimOptions, type: JobType = 'quick'): string =>
   [
     `${character.className}="${character.name}"`,
     `spec=${character.spec}`,
@@ -14,6 +15,7 @@ export const buildProfile = (character: Character, options: SimOptions): string 
     `max_time=${options.maxTime}`,
     `desired_targets=${options.targets}`,
     `target_error=${options.targetError}`,
+    ...(type === 'statweights' ? statWeightLines(character) : []),
   ]
     .filter(Boolean)
     .join('\n') + '\n'
