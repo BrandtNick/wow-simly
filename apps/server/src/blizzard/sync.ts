@@ -60,7 +60,7 @@ const mapLimit = async <T, R>(list: T[], limit: number, fn: (item: T) => Promise
   return results
 }
 
-const CONCURRENCY = 8
+const CONCURRENCY = 4
 
 export const fetchInstances = async (blizzard: Blizzard): Promise<Instance[]> => {
   const { tiers } = await blizzard.get('/data/wow/journal-expansion/index', ExpansionIndex)
@@ -77,13 +77,15 @@ export const fetchInstances = async (blizzard: Blizzard): Promise<Instance[]> =>
     return items.get(id)!
   }
 
-  return mapLimit(refs, 2, async ({ id, kind }) => {
+  const fetched = await mapLimit(refs, 2, async ({ id, kind }): Promise<Instance> => {
     const instance = await blizzard.get(`/data/wow/journal-instance/${id}`, JournalInstance)
     const encounters = await mapLimit(instance.encounters, 2, async (ref): Promise<Encounter> => {
       const encounter = await blizzard.get(`/data/wow/journal-encounter/${ref.id}`, JournalEncounter)
       const drops = await mapLimit(encounter.items, CONCURRENCY, ({ item }) => dropItem(item.id))
       return { id: encounter.id, name: encounter.name, items: drops.filter((drop) => drop !== null) }
     })
-    return { id: instance.id, name: instance.name, kind, encounters }
+    return { id: instance.id, name: instance.name, kind, encounters: encounters.filter((e) => e.items.length > 0) }
   })
+  // The guide also lists entries without gear, e.g. a "Keystone Dungeons" overview.
+  return fetched.filter((instance) => instance.encounters.length > 0)
 }

@@ -21,8 +21,10 @@ const responses: Record<string, unknown> = {
   },
   '/data/wow/journal-expansion/505': {
     raids: [{ id: 1, name: 'The Raid' }],
-    dungeons: [{ id: 2, name: 'The Dungeon' }],
+    dungeons: [{ id: 2, name: 'The Dungeon' }, { id: 3, name: 'Keystone Dungeons' }],
   },
+  '/data/wow/journal-instance/3': { id: 3, name: 'Keystone Dungeons', encounters: [{ id: 30, name: 'Overview' }] },
+  '/data/wow/journal-encounter/30': { id: 30, name: 'Overview', items: [] },
   '/data/wow/journal-instance/1': { id: 1, name: 'The Raid', encounters: [{ id: 10, name: 'Boss' }] },
   '/data/wow/journal-instance/2': { id: 2, name: 'The Dungeon', encounters: [{ id: 20, name: 'Last Boss' }] },
   '/data/wow/journal-encounter/10': {
