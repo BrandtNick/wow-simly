@@ -12,11 +12,12 @@ export type RunOutcome = { ok: true } | { ok: false; error: string }
 
 const TAIL_LENGTH = 4000
 
-// simc reports input problems on lines containing "Error".
+// simc reports input problems on lines containing "Error". Progress lines
+// contain "Error=0.19%" (the current precision), which is not one.
 export const findSimcError = (output: string): string | null => {
   const errors = output
     .split(/[\r\n]+/)
-    .filter((line) => /error/i.test(line))
+    .filter((line) => /error(?!=)/i.test(line))
     .slice(-3)
   return errors.length ? errors.join('\n') : null
 }
@@ -42,6 +43,7 @@ export const runSimc = ({ simcPath, cwd, args, timeoutMs, onOutput }: RunOptions
       clearTimeout(timer)
       if (code === 0) return resolve({ ok: true })
       if (signal === 'SIGKILL') return resolve({ ok: false, error: `Sim timed out after ${timeoutMs / 1000} s` })
+      if (signal) return resolve({ ok: false, error: `simc crashed (${signal})` })
       resolve({ ok: false, error: findSimcError(tail) ?? `simc exited with code ${code}` })
     })
   })
