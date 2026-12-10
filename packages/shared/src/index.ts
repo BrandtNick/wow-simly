@@ -153,6 +153,7 @@ export type Job = {
   drops?: DroptimizerRequest // Droptimizer: what to try, resolved when the job is created
   progress: number
   stage?: string
+  ahead?: number // queued jobs: sims that run before this one
   error?: string
   result?: QuickSimResult
   simcTag: string
@@ -169,6 +170,7 @@ export type Health = {
   status: 'ok' | 'degraded'
   mongo: 'ok' | 'down'
   simc: { simc: string; game: string; tag: string } | null
+  queue: number // sims waiting, not counting the one running
 }
 
 export type ApiError = { error: { code: string; message: string; details?: unknown } }

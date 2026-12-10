@@ -17,7 +17,7 @@ import {
 import { countCombos, maxCombos } from 'shared/gear'
 import { z } from 'zod'
 import { findInstance, type Instances } from '../gamedata.ts'
-import { cancelJob, createJob, findJob, toJob, type Jobs } from '../jobs.ts'
+import { cancelJob, countAhead, createJob, findJob, toJob, type Jobs } from '../jobs.ts'
 import { reportPath } from '../runner.ts'
 import { parseAddonString } from '../simc/addon.ts'
 import { dropCandidates } from '../simc/droptimizer.ts'
@@ -92,7 +92,8 @@ export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsD
 
   app.get('/api/jobs/:id', async (request, reply) => {
     const job = await findJob(jobs, JobParams.parse(request.params).id)
-    return job ? toJob(job) : reply.code(404).send(notFound)
+    if (!job) return reply.code(404).send(notFound)
+    return job.status === 'queued' ? { ...toJob(job), ahead: await countAhead(jobs, job) } : toJob(job)
   })
 
   // Server-Sent Events: progress while the sim runs, then one "done" event.

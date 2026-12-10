@@ -38,7 +38,7 @@ await mkdir(config.REPORTS_DIR, { recursive: true })
 await ensureIndexes(jobs)
 await requeueRunning(jobs)
 
-await app.register(healthRoutes({ db, simc, simcTag: config.SIMC_TAG }))
+await app.register(healthRoutes({ db, jobs, simc, simcTag: config.SIMC_TAG }))
 await app.register(settingsRoutes({ settings }))
 await app.register(gamedataRoutes({ instances }))
 

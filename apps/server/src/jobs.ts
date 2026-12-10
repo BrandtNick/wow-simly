@@ -39,6 +39,12 @@ export const createJob = async (jobs: Jobs, job: NewJob): Promise<string> => {
 
 export const findJob = (jobs: Jobs, id: string) => jobs.findOne({ _id: id })
 
+// The running sim plus the sims queued before this one.
+export const countAhead = (jobs: Jobs, job: JobDoc) =>
+  jobs.countDocuments({ $or: [{ status: 'running' }, { status: 'queued', createdAt: { $lt: job.createdAt } }] })
+
+export const countQueued = (jobs: Jobs) => jobs.countDocuments({ status: 'queued' })
+
 export const claimNextJob = (jobs: Jobs) =>
   jobs.findOneAndUpdate(
     { status: 'queued' },
