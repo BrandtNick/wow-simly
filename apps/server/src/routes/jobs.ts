@@ -17,7 +17,7 @@ import {
 import { countCombos, maxCombos } from 'shared/gear'
 import { z } from 'zod'
 import { findInstance, type Instances } from '../gamedata.ts'
-import { createJob, findJob, toJob, type Jobs } from '../jobs.ts'
+import { cancelJob, createJob, findJob, toJob, type Jobs } from '../jobs.ts'
 import { reportPath } from '../runner.ts'
 import { parseAddonString } from '../simc/addon.ts'
 import { dropCandidates } from '../simc/droptimizer.ts'
@@ -124,10 +124,22 @@ export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsD
     // Subscribe first, then read the current state, so no update falls in between.
     events.on(channel, onEvent)
     const job = await findJob(jobs, id)
-    if (!job || job.status === 'done' || job.status === 'failed') {
-      return onEvent({ type: 'done', status: job?.status === 'done' ? 'done' : 'failed' })
+    const status = job?.status ?? 'failed'
+    if (status !== 'queued' && status !== 'running') return onEvent({ type: 'done', status })
+    send({ type: 'progress', progress: job?.progress ?? 0, stage: job?.stage ?? 'Queued' })
+  })
+
+  // Cancels a queued or running sim; the runner kills simc if it is running.
+  app.delete('/api/jobs/:id', async (request, reply) => {
+    const { id } = JobParams.parse(request.params)
+    if (!(await cancelJob(jobs, id))) {
+      return (await findJob(jobs, id))
+        ? reply.code(409).send(apiError('CONFLICT', 'The sim has already finished'))
+        : reply.code(404).send(notFound)
     }
-    send({ type: 'progress', progress: job.progress, stage: job.stage ?? 'Queued' })
+    events.emit('cancel', id)
+    events.emit(`job:${id}`, { type: 'done', status: 'cancelled' } satisfies JobEvent)
+    return reply.code(204).send()
   })
 
   app.get('/api/jobs/:id/report', async (request, reply) => {

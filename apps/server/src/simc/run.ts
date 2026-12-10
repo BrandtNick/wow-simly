@@ -6,6 +6,7 @@ type RunOptions = {
   args: string[]
   timeoutMs: number
   onOutput: (text: string) => void
+  signal?: AbortSignal // aborting kills simc (cancelled sims)
 }
 
 export type RunOutcome = { ok: true } | { ok: false; error: string }
@@ -22,9 +23,12 @@ export const findSimcError = (output: string): string | null => {
   return errors.length ? errors.join('\n') : null
 }
 
-export const runSimc = ({ simcPath, cwd, args, timeoutMs, onOutput }: RunOptions): Promise<RunOutcome> =>
+export const runSimc = ({ simcPath, cwd, args, timeoutMs, onOutput, signal }: RunOptions): Promise<RunOutcome> =>
   new Promise((resolve) => {
+    if (signal?.aborted) return resolve({ ok: false, error: 'Cancelled' })
     const child = spawn(simcPath, args, { cwd })
+    const kill = () => child.kill('SIGKILL')
+    signal?.addEventListener('abort', kill, { once: true })
     let tail = ''
     const onData = (data: Buffer) => {
       const text = data.toString()
@@ -39,11 +43,13 @@ export const runSimc = ({ simcPath, cwd, args, timeoutMs, onOutput }: RunOptions
       clearTimeout(timer)
       resolve({ ok: false, error: `Could not start simc: ${error.message}` })
     })
-    child.on('close', (code, signal) => {
+    child.on('close', (code, exitSignal) => {
       clearTimeout(timer)
+      signal?.removeEventListener('abort', kill)
       if (code === 0) return resolve({ ok: true })
-      if (signal === 'SIGKILL') return resolve({ ok: false, error: `Sim timed out after ${timeoutMs / 1000} s` })
-      if (signal) return resolve({ ok: false, error: `simc crashed (${signal})` })
+      if (signal?.aborted) return resolve({ ok: false, error: 'Cancelled' })
+      if (exitSignal === 'SIGKILL') return resolve({ ok: false, error: `Sim timed out after ${timeoutMs / 1000} s` })
+      if (exitSignal) return resolve({ ok: false, error: `simc crashed (${exitSignal})` })
       resolve({ ok: false, error: findSimcError(tail) ?? `simc exited with code ${code}` })
     })
   })

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Collection } from 'mongodb'
-import type { Character, DroptimizerRequest, Job, JobType, QuickSimResult, SimOptions } from 'shared'
+import type { Character, DroptimizerRequest, Job, JobStatus, JobType, QuickSimResult, SimOptions } from 'shared'
 import type { Progress } from './simc/progress.ts'
 
 export type JobDoc = Omit<Job, 'id' | 'createdAt' | 'startedAt' | 'finishedAt'> & {
@@ -53,8 +53,19 @@ export const requeueRunning = (jobs: Jobs) =>
 export const saveProgress = (jobs: Jobs, id: string, { progress, stage }: Progress) =>
   jobs.updateOne({ _id: id }, { $set: { progress, stage } })
 
-export const finishJob = (jobs: Jobs, id: string, result: QuickSimResult) =>
-  jobs.updateOne({ _id: id }, { $set: { status: 'done', progress: 100, result, finishedAt: new Date() }, $unset: { stage: '' } })
+// finish, fail and cancel change only jobs still in progress, so a cancel is
+// never overwritten. Each returns whether it changed the job.
+const end = async (jobs: Jobs, id: string, statuses: JobStatus[], set: Partial<JobDoc>) =>
+  (
+    await jobs.updateOne(
+      { _id: id, status: { $in: statuses } },
+      { $set: { ...set, finishedAt: new Date() }, $unset: { stage: '' } },
+    )
+  ).modifiedCount > 0
 
-export const failJob = (jobs: Jobs, id: string, error: string) =>
-  jobs.updateOne({ _id: id }, { $set: { status: 'failed', error, finishedAt: new Date() }, $unset: { stage: '' } })
+export const finishJob = (jobs: Jobs, id: string, result: QuickSimResult) =>
+  end(jobs, id, ['running'], { status: 'done', progress: 100, result })
+
+export const failJob = (jobs: Jobs, id: string, error: string) => end(jobs, id, ['running'], { status: 'failed', error })
+
+export const cancelJob = (jobs: Jobs, id: string) => end(jobs, id, ['queued', 'running'], { status: 'cancelled' })

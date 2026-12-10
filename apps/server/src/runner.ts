@@ -36,7 +36,7 @@ const toJobProgress = (progress: Progress, { label, from = 0, to = 100, parallel
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 500)
 
-const runJob = async ({ jobs, events, config }: Deps, job: JobDoc) => {
+const runJob = async ({ jobs, events, config }: Deps, job: JobDoc, signal: AbortSignal) => {
   const emit = (event: JobEvent) => events.emit(`job:${job._id}`, event)
   const dir = await mkdtemp(join(tmpdir(), 'sim-'))
   let lastProgress = -1
@@ -59,6 +59,7 @@ const runJob = async ({ jobs, events, config }: Deps, job: JobDoc) => {
       cwd: dir,
       args: ['input.simc', 'json2=out.json', ...(stage.html ? ['html=report.html'] : []), `threads=${config.SIMC_THREADS}`],
       timeoutMs: config.SIMC_TIMEOUT_SEC * 1000,
+      signal,
       onOutput: (text) => {
         const progress = parseProgress(text, stage.profilesets)
         if (progress) report(toJobProgress(progress, stage))
@@ -79,6 +80,7 @@ const runJob = async ({ jobs, events, config }: Deps, job: JobDoc) => {
           cwd: dir,
           args: [file, 'iterations=1', 'threads=1'],
           timeoutMs: config.SIMC_TIMEOUT_SEC * 1000,
+          signal,
           onOutput: () => {},
         })
         return outcome.ok
@@ -88,11 +90,10 @@ const runJob = async ({ jobs, events, config }: Deps, job: JobDoc) => {
   try {
     const result = await simulate(job, { sim, checkAll })
     await copyFile(join(dir, 'report.html'), reportPath(config.REPORTS_DIR, job._id))
-    await finishJob(jobs, job._id, result)
-    emit({ type: 'done', status: 'done' })
+    if (await finishJob(jobs, job._id, result)) emit({ type: 'done', status: 'done' })
   } catch (error) {
-    await failJob(jobs, job._id, errorMessage(error))
-    emit({ type: 'done', status: 'failed' })
+    // A cancelled job is already marked and announced by the cancel route.
+    if (await failJob(jobs, job._id, errorMessage(error))) emit({ type: 'done', status: 'failed' })
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
@@ -101,13 +102,19 @@ const runJob = async ({ jobs, events, config }: Deps, job: JobDoc) => {
 // Runs one sim at a time: simc already uses every thread it is given.
 export const startRunner = (deps: Deps) => {
   let busy = false
+  let current: { id: string; controller: AbortController } | null = null
+  deps.events.on('cancel', (id: string) => {
+    if (current?.id === id) current.controller.abort()
+  })
   const runQueued = async () => {
     if (busy) return
     busy = true
     try {
       for (let job = await claimNextJob(deps.jobs); job; job = await claimNextJob(deps.jobs)) {
         deps.log.info({ jobId: job._id }, 'sim started')
-        await runJob(deps, job)
+        current = { id: job._id, controller: new AbortController() }
+        await runJob(deps, job, current.controller.signal)
+        current = null
         deps.log.info({ jobId: job._id }, 'sim finished')
       }
     } catch (error) {
