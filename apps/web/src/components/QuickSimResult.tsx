@@ -2,6 +2,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import type { Job, QuickSimResult as Result } from 'shared'
 import { reportUrl } from '../api.ts'
 import { formatCompact, formatNumber, formatPercent } from '../format.ts'
+import { Droptimizer } from './Droptimizer.tsx'
 import { StatWeights } from './StatWeights.tsx'
 import { TopGear } from './TopGear.tsx'
 
@@ -65,6 +66,7 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
         </a>
       </p>
 
+      {result.droptimizer && <Droptimizer {...result.droptimizer} baseline={result.dps} />}
       {result.topGear && <TopGear {...result.topGear} items={job.character.items} />}
       {result.statWeights && <StatWeights {...result.statWeights} />}
 
