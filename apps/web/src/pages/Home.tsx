@@ -5,6 +5,7 @@ import type { ParseResult, SimOptions } from 'shared'
 import { countCombos, maxCombos } from 'shared/gear'
 import { defaultSimOptions, fightStyles, type FightStyle, type JobType } from 'shared/options'
 import { createJob, parseSimc } from '../api.ts'
+import { DropPicker, type DropChoice } from '../components/DropPicker.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
 import { titleCase } from '../format.ts'
 
@@ -45,6 +46,7 @@ const simTypes: { type: JobType; label: string; hint: string }[] = [
   { type: 'quick', label: 'Quick Sim', hint: 'Your DPS with the gear you wear.' },
   { type: 'statweights', label: 'Stat Weights', hint: 'How much DPS each stat point is worth. About 6× slower.' },
   { type: 'topgear', label: 'Top Gear', hint: 'The best mix of your equipped, bag and vault items.' },
+  { type: 'droptimizer', label: 'Droptimizer', hint: 'Which drops from a raid or dungeon are upgrades for you.' },
 ]
 
 export const Home = () => {
@@ -52,6 +54,7 @@ export const Home = () => {
   const [text, setText] = useState('')
   const [options, setOptions] = useState<SimOptions>(defaultSimOptions)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  const [drops, setDrops] = useState<DropChoice | null>(null)
   const navigate = useNavigate()
   const setOption = (patch: Partial<SimOptions>) => setOptions((current) => ({ ...current, ...patch }))
   const toggleItem = (key: string) =>
@@ -70,13 +73,18 @@ export const Home = () => {
   })
 
   const run = useMutation({
-    mutationFn: () => createJob({ type: simType.type, text, options, items: [...selected] }),
+    mutationFn: () => createJob({ type: simType.type, text, options, items: [...selected], drops: drops ?? undefined }),
     onSuccess: ({ id }) => navigate({ to: '/jobs/$jobId', params: { jobId: id } }),
   })
 
-  const isTopGear = simType.type === 'topgear'
   const combos = parsed.data ? countCombos(parsed.data.character.items, selected) : 0
-  const canRun = parsed.data && !run.isPending && (!isTopGear || (combos > 1 && combos <= maxCombos))
+  const ready: Record<JobType, boolean> = {
+    quick: true,
+    statweights: true,
+    topgear: combos > 1 && combos <= maxCombos,
+    droptimizer: drops !== null,
+  }
+  const canRun = parsed.data && !run.isPending && ready[simType.type]
 
   return (
     <div className="flex flex-col gap-6">
@@ -113,7 +121,8 @@ export const Home = () => {
 
       {parsed.isError && <p className="text-red-400">{parsed.error.message}</p>}
       {parsed.data && <CharacterCard {...parsed.data} />}
-      {parsed.data && isTopGear && (
+      {parsed.data && simType.type === 'droptimizer' && <DropPicker value={drops} onChange={setDrops} />}
+      {parsed.data && simType.type === 'topgear' && (
         <ItemPicker items={parsed.data.character.items} selected={selected} onToggle={toggleItem} />
       )}
 
