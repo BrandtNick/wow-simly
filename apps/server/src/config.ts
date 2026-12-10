@@ -11,6 +11,7 @@ const schema = z.object({
   SIMC_THREADS: z.coerce.number().int().positive().default(availableParallelism()),
   SIMC_TIMEOUT_SEC: z.coerce.number().int().positive().default(900),
   REPORTS_DIR: z.string().default('data/reports'),
+  RESULTS_TTL_DAYS: z.coerce.number().int().positive().default(30),
   // Optional: Droptimizer needs them (develop.battle.net, client credentials).
   BLIZZARD_CLIENT_ID: z.string().min(1).optional(),
   BLIZZARD_CLIENT_SECRET: z.string().min(1).optional(),

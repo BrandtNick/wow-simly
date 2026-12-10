@@ -14,6 +14,7 @@ import { readSimcVersion } from './simc/version.ts'
 import { apiError, errorHandler } from './routes/errors.ts'
 import { armoryRoutes } from './routes/armory.ts'
 import { gamedataRoutes } from './routes/gamedata.ts'
+import { startCleanup } from './cleanup.ts'
 import { healthRoutes } from './routes/health.ts'
 import { jobRoutes } from './routes/jobs.ts'
 import { settingsRoutes } from './routes/settings.ts'
@@ -66,6 +67,7 @@ process.once('SIGINT', shutdown)
 
 await app.listen({ host: '0.0.0.0', port: config.PORT })
 startRunner({ jobs, events, config, log: app.log })
+startCleanup({ jobs, reportsDir: config.REPORTS_DIR, days: config.RESULTS_TTL_DAYS, log: app.log })
 
 if (clientId && clientSecret) {
   const blizzard = createBlizzard({ clientId, clientSecret, region })
