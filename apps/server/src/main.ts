@@ -1,27 +1,43 @@
+import { EventEmitter } from 'node:events'
 import { existsSync } from 'node:fs'
+import { mkdir } from 'node:fs/promises'
 import Fastify from 'fastify'
 import fastifyStatic from '@fastify/static'
 import { MongoClient } from 'mongodb'
 import { parseConfig } from './config.ts'
+import { ensureIndexes, requeueRunning, type JobDoc } from './jobs.ts'
+import { startRunner } from './runner.ts'
 import { readSimcVersion } from './simc/version.ts'
+import { apiError, errorHandler } from './routes/errors.ts'
 import { healthRoutes } from './routes/health.ts'
+import { jobRoutes } from './routes/jobs.ts'
 
 const config = parseConfig(process.env)
 const app = Fastify({ logger: true })
+app.setErrorHandler(errorHandler)
 
-// The driver connects lazily, so the server starts even while Mongo is still booting.
 const mongo = new MongoClient(config.MONGO_URL, { serverSelectionTimeoutMS: 3000 })
+const db = mongo.db()
+const jobs = db.collection<JobDoc>('jobs')
+// One listener per open progress stream, plus the runner.
+const events = new EventEmitter().setMaxListeners(0)
+
 const simc = await readSimcVersion(config.SIMC_PATH)
 if (!simc) app.log.warn(`simc not runnable at "${config.SIMC_PATH}"`)
 
-await app.register(healthRoutes({ db: mongo.db(), simc, simcTag: config.SIMC_TAG }))
+await mkdir(config.REPORTS_DIR, { recursive: true })
+await ensureIndexes(jobs)
+await requeueRunning(jobs)
+
+await app.register(healthRoutes({ db, simc, simcTag: config.SIMC_TAG }))
+await app.register(jobRoutes({ jobs, events, simcTag: config.SIMC_TAG, reportsDir: config.REPORTS_DIR }))
 
 // In dev the Vite server serves the web app, so there is no build to serve.
 if (existsSync(config.WEB_DIST)) {
   await app.register(fastifyStatic, { root: config.WEB_DIST })
   app.setNotFoundHandler((request, reply) =>
     request.url.startsWith('/api/')
-      ? reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found' } })
+      ? reply.code(404).send(apiError('NOT_FOUND', 'Route not found'))
       : reply.sendFile('index.html'),
   )
 }
@@ -34,3 +50,4 @@ process.once('SIGTERM', shutdown)
 process.once('SIGINT', shutdown)
 
 await app.listen({ host: '0.0.0.0', port: config.PORT })
+startRunner({ jobs, events, config, log: app.log })
