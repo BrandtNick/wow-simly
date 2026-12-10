@@ -1,3 +1,4 @@
+import type { Region } from 'shared'
 import { z } from 'zod'
 
 // Blizzard Game Data API with the client credentials flow: no player login,
@@ -8,9 +9,6 @@ const RENEW_EARLY_MS = 60_000
 // Blizzard allows 100 requests a second; over that it answers 429.
 const MAX_RETRIES = 5
 const RETRY_AFTER_MS = 1000
-
-export const regions = ['us', 'eu', 'kr', 'tw'] as const
-export type Region = (typeof regions)[number]
 
 type Options = {
   clientId: string

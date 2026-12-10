@@ -11,6 +11,10 @@ export const fightStyles = [
 
 export type FightStyle = (typeof fightStyles)[number]
 
+export const regions = ['us', 'eu', 'kr', 'tw'] as const
+
+export type Region = (typeof regions)[number]
+
 export const jobTypes = ['quick', 'statweights', 'topgear', 'droptimizer'] as const
 
 export type JobType = (typeof jobTypes)[number]

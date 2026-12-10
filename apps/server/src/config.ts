@@ -1,7 +1,7 @@
 import { availableParallelism } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
-import { regions } from './blizzard/client.ts'
+import { regions } from 'shared'
 
 const schema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
