@@ -5,10 +5,12 @@ import Fastify from 'fastify'
 import fastifyStatic from '@fastify/static'
 import { MongoClient } from 'mongodb'
 import { parseConfig } from './config.ts'
+import type { Instances } from './gamedata.ts'
 import { ensureIndexes, requeueRunning, type JobDoc } from './jobs.ts'
 import { startRunner } from './runner.ts'
 import { readSimcVersion } from './simc/version.ts'
 import { apiError, errorHandler } from './routes/errors.ts'
+import { gamedataRoutes } from './routes/gamedata.ts'
 import { healthRoutes } from './routes/health.ts'
 import { jobRoutes } from './routes/jobs.ts'
 import { settingsRoutes } from './routes/settings.ts'
@@ -22,6 +24,7 @@ const mongo = new MongoClient(config.MONGO_URL, { serverSelectionTimeoutMS: 3000
 const db = mongo.db()
 const jobs = db.collection<JobDoc>('jobs')
 const settings: SettingsCollection = db.collection('settings')
+const instances: Instances = db.collection('instances')
 // One listener per open progress stream, plus the runner.
 const events = new EventEmitter().setMaxListeners(0)
 
@@ -34,7 +37,8 @@ await requeueRunning(jobs)
 
 await app.register(healthRoutes({ db, simc, simcTag: config.SIMC_TAG }))
 await app.register(settingsRoutes({ settings }))
-await app.register(jobRoutes({ jobs, events, simcTag: config.SIMC_TAG, reportsDir: config.REPORTS_DIR }))
+await app.register(gamedataRoutes({ instances }))
+await app.register(jobRoutes({ jobs, instances, settings, events, simcTag: config.SIMC_TAG, reportsDir: config.REPORTS_DIR }))
 
 // In dev the Vite server serves the web app, so there is no build to serve.
 if (existsSync(config.WEB_DIST)) {

@@ -2,15 +2,36 @@ import type { EventEmitter } from 'node:events'
 import { createReadStream } from 'node:fs'
 import { access } from 'node:fs/promises'
 import type { FastifyInstance } from 'fastify'
-import { CreateJobBody, ParseBody, type Character, type JobEvent, type ParseResult } from 'shared'
+import {
+  CreateJobBody,
+  difficultyLabels,
+  dungeonDifficulties,
+  ParseBody,
+  raidDifficulties,
+  type Character,
+  type Difficulty,
+  type DroptimizerRequest,
+  type JobEvent,
+  type ParseResult,
+} from 'shared'
 import { countCombos, maxCombos } from 'shared/gear'
 import { z } from 'zod'
+import { findInstance, type Instances } from '../gamedata.ts'
 import { createJob, findJob, toJob, type Jobs } from '../jobs.ts'
 import { reportPath } from '../runner.ts'
 import { parseAddonString } from '../simc/addon.ts'
+import { dropCandidates } from '../simc/droptimizer.ts'
+import { getSettings, type SettingsCollection } from '../settings.ts'
 import { apiError } from './errors.ts'
 
-type Deps = { jobs: Jobs; events: EventEmitter; simcTag: string; reportsDir: string }
+type Deps = {
+  jobs: Jobs
+  instances: Instances
+  settings: SettingsCollection
+  events: EventEmitter
+  simcTag: string
+  reportsDir: string
+}
 
 const JobParams = z.object({ id: z.uuid() })
 
@@ -25,7 +46,32 @@ const topGearError = (character: Character, items: string[]) => {
   return null
 }
 
-export const jobRoutes = ({ jobs, events, simcTag, reportsDir }: Deps) => async (app: FastifyInstance) => {
+type Selection = { error: string } | { items: string[]; drops?: DroptimizerRequest }
+
+export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsDir }: Deps) => async (app: FastifyInstance) => {
+  const droptimizerSelection = async (character: Character, drops: CreateJobBody['drops']): Promise<Selection> => {
+    if (!drops) return { error: 'Pick a raid or dungeon' }
+    const instance = await findInstance(instances, drops.instanceId)
+    if (!instance) return { error: 'Unknown raid or dungeon. Game data may not be synced yet.' }
+    const allowed: readonly Difficulty[] = instance.kind === 'raid' ? raidDifficulties : dungeonDifficulties
+    if (!allowed.includes(drops.difficulty)) {
+      return { error: `${difficultyLabels[drops.difficulty]} does not apply to ${instance.name}` }
+    }
+    const candidates = dropCandidates(character, instance)
+    if (candidates.length === 0) return { error: `No drops from ${instance.name} fit ${character.name}` }
+    const { itemLevels } = await getSettings(settings)
+    const itemLevel = itemLevels[drops.difficulty]
+    return { items: [], drops: { instance: instance.name, difficulty: drops.difficulty, itemLevel, candidates } }
+  }
+
+  const selection = async (body: CreateJobBody, character: Character): Promise<Selection> => {
+    if (body.type === 'droptimizer') return droptimizerSelection(character, body.drops)
+    if (body.type !== 'topgear') return { items: [] }
+    const items = body.items ?? []
+    const error = topGearError(character, items)
+    return error ? { error } : { items }
+  }
+
   app.post('/api/parse', async (request, reply) => {
     const outcome = parseAddonString(ParseBody.parse(request.body).text)
     if (!outcome.ok) return reply.code(400).send(apiError('INVALID_SIMC', outcome.error))
@@ -37,10 +83,9 @@ export const jobRoutes = ({ jobs, events, simcTag, reportsDir }: Deps) => async 
     const outcome = parseAddonString(body.text)
     if (!outcome.ok) return reply.code(400).send(apiError('INVALID_SIMC', outcome.error))
     const { character } = outcome
-    const items = body.type === 'topgear' ? body.items : []
-    const selectionError = body.type === 'topgear' && topGearError(character, items)
-    if (selectionError) return reply.code(400).send(apiError('INVALID_SELECTION', selectionError))
-    const id = await createJob(jobs, { type: body.type, character, options: body.options, items, simcTag })
+    const selected = await selection(body, character)
+    if ('error' in selected) return reply.code(400).send(apiError('INVALID_SELECTION', selected.error))
+    const id = await createJob(jobs, { type: body.type, character, options: body.options, ...selected, simcTag })
     events.emit('queued')
     return reply.code(201).send({ id })
   })

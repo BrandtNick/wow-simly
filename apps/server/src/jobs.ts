@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Collection } from 'mongodb'
-import type { Character, Job, JobType, QuickSimResult, SimOptions } from 'shared'
+import type { Character, DroptimizerRequest, Job, JobType, QuickSimResult, SimOptions } from 'shared'
 import type { Progress } from './simc/progress.ts'
 
 export type JobDoc = Omit<Job, 'id' | 'createdAt' | 'startedAt' | 'finishedAt'> & {
@@ -12,7 +12,14 @@ export type JobDoc = Omit<Job, 'id' | 'createdAt' | 'startedAt' | 'finishedAt'> 
 
 export type Jobs = Collection<JobDoc>
 
-type NewJob = { type: JobType; character: Character; options: SimOptions; items: string[]; simcTag: string }
+type NewJob = {
+  type: JobType
+  character: Character
+  options: SimOptions
+  items: string[]
+  drops?: DroptimizerRequest
+  simcTag: string
+}
 
 export const toJob = ({ _id, createdAt, startedAt, finishedAt, ...rest }: JobDoc): Job => ({
   id: _id,

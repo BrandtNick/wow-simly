@@ -2,6 +2,7 @@ import type { QuickSimResult } from 'shared'
 import { buildCombos, type Combo } from 'shared/gear'
 import type { JobDoc } from './jobs.ts'
 import { buildProfile } from './simc/profile.ts'
+import { dropProfilesetLines, parseDroptimizer } from './simc/droptimizer.ts'
 import { PARALLEL_PROFILESETS } from './simc/profilesets.ts'
 import { profilesetCount, profilesetLines, rankCombos, toTopGearCombo } from './simc/topgear.ts'
 import { parseStatWeights, statWeightLines } from './simc/statweights.ts'
@@ -45,9 +46,22 @@ const topGear = async ({ character, options, items }: JobDoc, sim: Sim) => {
   return { json, topGear: { combos: rankCombos(json, finalists).map(toTopGearCombo), tried: combos.length } }
 }
 
+// Droptimizer: every fitting drop at the chosen precision, in one run.
+const droptimizer = async ({ character, options, drops }: JobDoc, sim: Sim) => {
+  if (!drops) throw new Error('Droptimizer job has no drops to try')
+  const lines = [PARALLEL_PROFILESETS, ...dropProfilesetLines(drops)]
+  const json = await sim(buildProfile(character, options, lines), {
+    profilesets: drops.candidates.length,
+    parallel: true,
+    html: true,
+  })
+  return { json, droptimizer: parseDroptimizer(json, drops) }
+}
+
 const simulateType = async (job: JobDoc, sim: Sim) => {
   const { type, character, options } = job
   if (type === 'topgear') return topGear(job, sim)
+  if (type === 'droptimizer') return droptimizer(job, sim)
   if (type === 'statweights') {
     const json = await sim(buildProfile(character, options, statWeightLines(character)), { html: true })
     return { json, statWeights: parseStatWeights(json, character) }
