@@ -4,15 +4,31 @@ services:
       context: .
       args: [SIMC_TAG]
     environment:
-      MONGO_URL: mongodb://mongo:27017/wowsim
+      - MONGO_URL=mongodb://mongo:27017/wowsim
+      - SIMC_THREADS
+      - SIMC_TIMEOUT_SEC
     ports: ['3000:3000']
-    depends_on: [mongo]
+    volumes: [reports:/data/reports]
+    depends_on:
+      mongo: { condition: service_healthy }
     restart: unless-stopped
+    # `docker compose watch`: restart on server code changes, rebuild on dependency changes.
+    develop:
+      watch:
+        - { action: sync+restart, path: ./apps/server/src, target: /app/apps/server/src }
+        - { action: sync+restart, path: ./packages/shared/src, target: /app/packages/shared/src }
+        - { action: rebuild, path: ./package-lock.json }
 
   mongo:
     image: mongo:8
     volumes: [mongo:/data/db]
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 }).ok']
+      interval: 5s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
 volumes:
   mongo:
+  reports:
