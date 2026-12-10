@@ -36,11 +36,18 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 
 ## Environment
 
-| Var             | Default                    | Used by                                    |
-| --------------- | -------------------------- | ------------------------------------------ |
-| `SIMC_TAG`      | see `Dockerfile`           | Build: `simulationcraftorg/simc` image tag |
-| `DOMAIN`        | none (required in prod)    | nginx-proxy host + certificate             |
-| `PROXY_NETWORK` | `nginx-proxy`              | Docker network of the host's nginx-proxy   |
+| Var                      | Default                 | Used by                                         |
+| ------------------------ | ----------------------- | ----------------------------------------------- |
+| `SIMC_TAG`               | see `Dockerfile`        | Build: `simulationcraftorg/simc` image tag      |
+| `DOMAIN`                 | none (required in prod) | nginx-proxy host + certificate                  |
+| `PROXY_NETWORK`          | `nginx-proxy`           | Docker network of the host's nginx-proxy        |
+| `BLIZZARD_CLIENT_ID`     | none                    | Droptimizer: Blizzard Game Data API             |
+| `BLIZZARD_CLIENT_SECRET` | none                    | Droptimizer: Blizzard Game Data API             |
+| `BLIZZARD_REGION`        | `us`                    | API host: `us`, `eu`, `kr` or `tw`              |
+
+Blizzard keys: create a client at develop.battle.net (API Access). The app
+uses the client credentials flow, so the redirect URL is never called; any
+URL of your site will do.
 
 Update SimC: set `SIMC_TAG` in `.env` to a newer tag from Docker Hub, then
 rebuild with `docker compose up -d --build`.

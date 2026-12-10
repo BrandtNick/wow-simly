@@ -1,6 +1,7 @@
 import { availableParallelism } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
+import { regions } from './blizzard/client.ts'
 
 const schema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
@@ -10,6 +11,10 @@ const schema = z.object({
   SIMC_THREADS: z.coerce.number().int().positive().default(availableParallelism()),
   SIMC_TIMEOUT_SEC: z.coerce.number().int().positive().default(900),
   REPORTS_DIR: z.string().default('data/reports'),
+  // Optional: Droptimizer needs them (develop.battle.net, client credentials).
+  BLIZZARD_CLIENT_ID: z.string().min(1).optional(),
+  BLIZZARD_CLIENT_SECRET: z.string().min(1).optional(),
+  BLIZZARD_REGION: z.enum(regions).default('us'),
   WEB_DIST: z.string().default(fileURLToPath(new URL('../../web/dist', import.meta.url))),
 })
 

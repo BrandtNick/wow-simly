@@ -7,6 +7,9 @@ services:
       - MONGO_URL=mongodb://mongo:27017/wowsim
       - SIMC_THREADS
       - SIMC_TIMEOUT_SEC
+      - BLIZZARD_CLIENT_ID
+      - BLIZZARD_CLIENT_SECRET
+      - BLIZZARD_REGION
     ports: ['3000:3000']
     volumes: [reports:/data/reports]
     depends_on:
