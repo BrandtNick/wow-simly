@@ -1,4 +1,15 @@
-import type { ApiError, CreateJobBody, Health, InstanceSummary, ItemLevels, Job, ParseResult, Settings } from 'shared'
+import type {
+  ApiError,
+  CreateJobBody,
+  Health,
+  ImportBody,
+  ImportResult,
+  InstanceSummary,
+  ItemLevels,
+  Job,
+  ParseResult,
+  Settings,
+} from 'shared'
 
 const fetchJson = async <T>(url: string, init?: RequestInit): Promise<T> => {
   const res = await fetch(url, init)
@@ -24,6 +35,8 @@ export const getJob = (id: string) => fetchJson<Job>(`/api/jobs/${id}`)
 export const jobEventsUrl = (id: string) => `/api/jobs/${id}/events`
 
 export const reportUrl = (id: string) => `/api/jobs/${id}/report`
+
+export const importCharacter = (body: ImportBody) => post<ImportResult>('/api/import', body)
 
 export const getInstances = () => fetchJson<InstanceSummary[]>('/api/instances')
 

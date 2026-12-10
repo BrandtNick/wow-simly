@@ -5,6 +5,7 @@ import type { ParseResult, SimOptions } from 'shared'
 import { countCombos, maxCombos } from 'shared/gear'
 import { defaultSimOptions, fightStyles, type FightStyle, type JobType } from 'shared/options'
 import { createJob, parseSimc } from '../api.ts'
+import { ArmoryImport } from '../components/ArmoryImport.tsx'
 import { DropPicker, type DropChoice } from '../components/DropPicker.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
 import { titleCase } from '../format.ts'
@@ -56,6 +57,11 @@ export const Home = () => {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [drops, setDrops] = useState<DropChoice | null>(null)
   const navigate = useNavigate()
+  // A new character makes the Top Gear selection meaningless.
+  const changeText = (value: string) => {
+    setText(value)
+    setSelected(new Set())
+  }
   const setOption = (patch: Partial<SimOptions>) => setOptions((current) => ({ ...current, ...patch }))
   const toggleItem = (key: string) =>
     setSelected((current) => {
@@ -109,14 +115,12 @@ export const Home = () => {
         </p>
         <textarea
           value={text}
-          onChange={(event) => {
-            setText(event.target.value)
-            setSelected(new Set())
-          }}
+          onChange={(event) => changeText(event.target.value)}
           placeholder='warrior="Name" ...'
           spellCheck={false}
           className={`${fieldClass} h-48 font-mono text-xs`}
         />
+        <ArmoryImport onImport={changeText} />
       </section>
 
       {parsed.isError && <p className="text-red-400">{parsed.error.message}</p>}
