@@ -5,7 +5,7 @@
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 
-/* Contrast on surface: text 16:1, muted 8:1, faint 5:1, accent 8.5:1 or more.
+/* Contrast on surface: text 16:1, muted 8:1, faint 5:1, accent 7:1 or more.
    Borders are translucent so lines stay soft on every surface.
    chart: the accent stepped into the dark-mode data band (OKLCH L 0.48-0.70). */
 :root,
@@ -23,18 +23,19 @@
   --chart: #4cb437;
 }
 
+/* Void: indigo-violet (OKLCH hue 288-290), surfaces tinted the same way. */
 [data-theme='void'] {
-  --bg: #0a0b0f;
-  --surface: #13151b;
-  --raised: #1b1e26;
-  --border: rgb(200 215 255 / 0.08);
-  --border-strong: rgb(200 215 255 / 0.15);
-  --text: #f1f3f9;
-  --muted: #a8aec0;
-  --faint: #818799;
-  --accent: #8fb0ff;
-  --accent-ink: #0a0b0f;
-  --chart: #6b93f5;
+  --bg: #0b0a12;
+  --surface: #161522;
+  --raised: #201e2d;
+  --border: rgb(210 200 255 / 0.08);
+  --border-strong: rgb(210 200 255 / 0.15);
+  --text: #f5f4fa;
+  --muted: #b3b2c4;
+  --faint: #8f8fa0;
+  --accent: #a795ff;
+  --accent-ink: #0b0a12;
+  --chart: #7864d7;
 }
 
 @theme inline {
