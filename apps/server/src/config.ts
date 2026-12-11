@@ -20,7 +20,7 @@ const schema = z.object({
   BLIZZARD_CLIENT_ID: z.string().min(1).optional(),
   BLIZZARD_CLIENT_SECRET: z.string().min(1).optional(),
   BLIZZARD_REGION: z.enum(regions).default('us'),
-  WEB_DIST: z.string().default(fileURLToPath(new URL('../../web/dist', import.meta.url))),
+  CLIENT_DIST: z.string().default(fileURLToPath(new URL('../../client/dist', import.meta.url))),
 })
 
 export type Config = Readonly<z.infer<typeof schema>>

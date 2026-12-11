@@ -23,19 +23,19 @@ FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/server/package.json apps/server/
-COPY apps/web/package.json apps/web/
+COPY apps/client/package.json apps/client/
 COPY packages/shared/package.json packages/shared/
 RUN npm ci
 COPY tsconfig.base.json ./
 COPY packages/shared/src packages/shared/src
-COPY apps/web apps/web
-RUN npm run build -w web
+COPY apps/client apps/client
+RUN npm run build -w client
 
 FROM node:24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/server/package.json apps/server/
-COPY apps/web/package.json apps/web/
+COPY apps/client/package.json apps/client/
 COPY packages/shared/package.json packages/shared/
 RUN npm ci --omit=dev -w server
 
@@ -49,7 +49,7 @@ WORKDIR /app
 COPY --from=deps /app ./
 COPY packages/shared/src packages/shared/src
 COPY apps/server/src apps/server/src
-COPY --from=build /app/apps/web/dist apps/web/dist
+COPY --from=build /app/apps/client/dist apps/client/dist
 USER node
 EXPOSE 3000
 CMD ["node", "apps/server/src/main.ts"]

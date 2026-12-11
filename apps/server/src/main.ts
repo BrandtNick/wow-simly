@@ -72,8 +72,8 @@ await app.register(
 )
 
 // In dev the Vite server serves the web app, so there is no build to serve.
-if (existsSync(config.WEB_DIST)) {
-  await app.register(fastifyStatic, { root: config.WEB_DIST })
+if (existsSync(config.CLIENT_DIST)) {
+  await app.register(fastifyStatic, { root: config.CLIENT_DIST })
   app.setNotFoundHandler((request, reply) =>
     request.url.startsWith('/api/')
       ? reply.code(404).send(apiError('NOT_FOUND', 'Route not found'))

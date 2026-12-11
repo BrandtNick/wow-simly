@@ -51,7 +51,7 @@ With the stack running, start Vite with hot reload (proxies `/api` to port 3000)
 
 ```sh
 npm install
-npm run dev -w web
+npm run dev -w client
 ```
 
 Checks: `npm test` and `npm run typecheck`.
@@ -95,7 +95,7 @@ github.com/simulationcraft/simc (branch `midnight`), then rebuild with
 | Path              | What                                                              |
 | ----------------- | ----------------------------------------------------------------- |
 | `apps/server`     | Fastify API; runs `simc`, parses its JSON, keeps jobs in MongoDB  |
-| `apps/web`        | React 19 app: TanStack Router and Query, Tailwind 4, Recharts     |
+| `apps/client`     | React 19 app: TanStack Router and Query, Tailwind 4, Recharts     |
 | `packages/shared` | Types, Zod schemas and the Top Gear math both sides use           |
 | `Dockerfile`      | Builds SimC from source, then the server and the web app          |
 
