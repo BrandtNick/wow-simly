@@ -2,7 +2,7 @@ import { titleCase } from '../format.ts'
 import { itemId } from '../wowhead.ts'
 import { ItemLink } from './ItemLink.tsx'
 
-const slotOrder = [
+export const slotOrder = [
   'head',
   'neck',
   'shoulder',
@@ -31,7 +31,7 @@ const slotLabels: Record<string, string> = {
 }
 
 // Exports and armory imports name two slots differently.
-const slotName = (slot: string) => ({ shoulders: 'shoulder', wrists: 'wrist' })[slot] ?? slot
+export const slotName = (slot: string) => ({ shoulders: 'shoulder', wrists: 'wrist' })[slot] ?? slot
 
 export const slotLabel = (slot: string) => slotLabels[slotName(slot)] ?? titleCase(slotName(slot))
 
