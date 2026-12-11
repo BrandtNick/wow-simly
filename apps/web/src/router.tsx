@@ -65,6 +65,13 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/', component: Home }),
   createRoute({ getParentRoute: () => rootRoute, path: '/history', component: History }),
   createRoute({ getParentRoute: () => rootRoute, path: '/settings', component: Settings }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/compare',
+    // a and b: the two job ids to compare.
+    validateSearch: (search: Record<string, unknown>) => ({ a: String(search.a ?? ''), b: String(search.b ?? '') }),
+    component: lazyRouteComponent(() => import('./pages/Compare.tsx'), 'Compare'),
+  }),
   // Lazy, so the chart library loads only when a sim is opened.
   createRoute({
     getParentRoute: () => rootRoute,

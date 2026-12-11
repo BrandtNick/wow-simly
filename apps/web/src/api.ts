@@ -8,6 +8,7 @@ import type {
   InstanceSummary,
   ItemLevels,
   Job,
+  JobSummary,
   ParseResult,
   Session,
   SessionBody,
@@ -55,3 +56,6 @@ export const saveSettings = (itemLevels: ItemLevels) => send<Settings>('PUT', '/
 
 export const getCharacterMedia = (query: { region: string; realm: string; name: string }) =>
   fetchJson<CharacterMedia>(`/api/character-media?${new URLSearchParams(query)}`)
+
+export const getJobSummaries = (ids: string[]) =>
+  fetchJson<JobSummary[]>(`/api/jobs?${new URLSearchParams({ ids: ids.join(',') })}`)
