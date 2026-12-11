@@ -9,6 +9,7 @@
    "max_time": 300.0,
    "target_error": 0.0,
    "dbc": {
+    "version_used": "Live",
     "Live": {
      "wow_version": "12.1.7.71319"
     },

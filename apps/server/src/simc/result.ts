@@ -10,8 +10,9 @@ import type {
   SimDetails,
 } from 'shared'
 
-// The subset of simc's json2 report that we use. Detail sections are optional:
-// a result without them still shows the summary.
+// The subset of simc's json2 report that we use. Detail sections are optional
+// and best effort (.catch): one that changes shape in a new simc build is left
+// out instead of failing the sim.
 
 const Mean = z.object({ mean: z.number() })
 const Results = z.record(z.string(), z.object({ count: Mean })).nullish()
@@ -61,9 +62,13 @@ const Json2 = z.object({
       desired_targets: z.number().optional(),
       max_time: z.number().optional(),
       target_error: z.number().optional(),
-      dbc: z.record(z.string(), z.object({ wow_version: z.string() })).optional(),
+      // Also holds PTR data and plain fields such as version_used.
+      dbc: z.looseObject({ Live: z.object({ wow_version: z.string() }).optional() }).optional().catch(undefined),
     }),
-    statistics: z.object({ elapsed_time_seconds: z.number(), total_events_processed: z.number() }).optional(),
+    statistics: z
+      .object({ elapsed_time_seconds: z.number(), total_events_processed: z.number() })
+      .optional()
+      .catch(undefined),
     players: z
       .array(
         z.object({
@@ -82,13 +87,14 @@ const Json2 = z.object({
               std_dev: z.number().optional(),
             }),
             timeline_dmg: z.object({ data: z.array(z.number()) }),
-            resource_timelines: z.record(z.string(), z.object({ data: z.array(z.number()) })).optional(),
+            resource_timelines: z.record(z.string(), z.object({ data: z.array(z.number()) })).optional().catch(undefined),
             buffed_stats: z
               .object({
                 attribute: z.record(z.string(), z.number()),
                 stats: z.record(z.string(), z.number()),
               })
-              .optional(),
+              .optional()
+              .catch(undefined),
             action_sequence: z
               // Steps are casts, or waits when nothing was ready: { time, wait }.
               .array(
@@ -99,14 +105,13 @@ const Json2 = z.object({
                   wait: z.number().optional(),
                 }),
               )
-              .optional(),
+              .optional()
+              .catch(undefined),
           }),
           stats: z.array(Stat).default([]),
           buffs: z.array(Buff).default([]),
-          procs: z.array(z.object({ name: z.string(), count: z.number(), interval: z.number() })).default([]),
-          gains: z
-            .array(z.looseObject({ name: z.string() }))
-            .default([]),
+          procs: z.array(z.object({ name: z.string(), count: z.number(), interval: z.number() })).catch([]),
+          gains: z.array(z.looseObject({ name: z.string() })).catch([]),
           gear: z.record(z.string(), z.object({ ilevel: z.number() })).default({}),
         }),
       )
@@ -243,14 +248,16 @@ const toDetails = (report: z.infer<typeof Json2>): SimDetails | undefined => {
     targets: options.desired_targets ?? 1,
     maxTime: options.max_time ?? 0,
     targetError: options.target_error ?? 0,
-    gameVersion: (options.dbc?.Live ?? Object.values(options.dbc ?? {})[0])?.wow_version ?? '',
+    gameVersion: options.dbc?.Live?.wow_version ?? '',
     elapsedSeconds: statistics.elapsed_time_seconds,
     events: statistics.total_events_processed,
   }
 }
 
 export const parseQuickSimResult = (json: unknown): QuickSimResult => {
-  const report = Json2.parse(json)
+  const parsed = Json2.safeParse(json)
+  if (!parsed.success) throw new Error(`Could not read the SimC report:\n${z.prettifyError(parsed.error)}`)
+  const report = parsed.data
   const player = report.sim.players[0]!
   const { fight_length, dps, timeline_dmg, buffed_stats, action_sequence } = player.collected_data
   const fightLength = fight_length.mean

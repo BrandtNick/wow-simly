@@ -78,3 +78,23 @@ describe('parseQuickSimResult details', () => {
     expect(result.details!.events).toBeGreaterThan(0)
   })
 })
+
+describe('parseQuickSimResult robustness', () => {
+  const full = JSON.parse(readFileSync(new URL('./fixtures/arms.full.json2.json', import.meta.url), 'utf8'))
+
+  it('leaves out a detail section that has an unexpected shape', () => {
+    const changed = structuredClone(full)
+    changed.sim.players[0].collected_data.resource_timelines = 'not an object'
+    changed.sim.options.dbc = 42
+    const result = parseQuickSimResult(changed)
+    expect(result.resources).toEqual([])
+    expect(result.details!.gameVersion).toBe('')
+    expect(result.dps).toBeGreaterThan(0)
+  })
+
+  it('explains a report it cannot read', () => {
+    expect(() => parseQuickSimResult({ version: 'x', git_revision: 'y', sim: { options: {}, players: [] } })).toThrow(
+      /^Could not read the SimC report:/,
+    )
+  })
+})
