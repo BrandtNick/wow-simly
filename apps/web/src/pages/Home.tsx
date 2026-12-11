@@ -252,13 +252,15 @@ export const Home = () => {
                 </select>
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Length (s)">
+                {/* Shown in minutes; the sim takes seconds. */}
+                <Field label="Length (min)">
                   <input
                     type="number"
-                    min={30}
-                    max={900}
-                    value={options.maxTime}
-                    onChange={(event) => setOption({ maxTime: Number(event.target.value) })}
+                    min={0.5}
+                    max={15}
+                    step={0.5}
+                    value={options.maxTime / 60}
+                    onChange={(event) => setOption({ maxTime: Math.round(Number(event.target.value) * 60) })}
                     className={`${fieldClass} tabular-nums`}
                   />
                 </Field>
