@@ -13,7 +13,7 @@ import { DropPicker, type DropChoice } from '../components/DropPicker.tsx'
 import { GearList } from '../components/GearList.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
 import { TopGearOptions } from '../components/TopGearOptions.tsx'
-import { titleCase } from '../format.ts'
+import { formatNumber, titleCase } from '../format.ts'
 import { addToHistory } from '../history.ts'
 import { addRecent, readRecent } from '../recent.ts'
 import { Button, ErrorText, Field, Panel, Segmented, fieldClass } from '../ui.tsx'
@@ -97,7 +97,13 @@ const SimTypeCards = ({
   </div>
 )
 
-const CharacterPanel = ({ character, warnings }: { character: Character; warnings: string[] }) => {
+// Exports and armory imports start with a comment naming the character (and when it was exported).
+const inputSummary = (text: string) => {
+  const first = text.trimStart().split('\n')[0] ?? ''
+  return first.startsWith('#') ? first.replace(/^#\s*/, '') : `${text.trim().split('\n').length} lines`
+}
+
+const CharacterPanel = ({ character, warnings, wide }: { character: Character; warnings: string[]; wide: boolean }) => {
   const levels = Object.fromEntries(
     character.items.filter((item) => item.source === 'equipped').map((item) => [item.slot, item.itemLevel]),
   )
@@ -113,7 +119,7 @@ const CharacterPanel = ({ character, warnings }: { character: Character; warning
       }`}
     >
       <div className="flex flex-col gap-4">
-        <GearList gear={character.gear} levels={levels} columnsClass="sm:grid-cols-2" />
+        <GearList gear={character.gear} levels={levels} columnsClass={wide ? 'sm:grid-cols-2 2xl:grid-cols-4' : 'sm:grid-cols-2'} />
         {warnings.length > 0 && (
           <ul className="flex flex-col gap-1 border-l-2 border-warning pl-3 text-xs text-warning">
             {warnings.map((warning) => (
@@ -151,6 +157,7 @@ export const Home = () => {
   const navigate = useNavigate()
   // Read once: the list only changes when a sim starts, which leaves this page.
   const [recent] = useState(readRecent)
+  const [editing, setEditing] = useState(false)
   // A new character makes the Top Gear selection and item copies meaningless.
   const changeText = (value: string) => {
     setText(value)
@@ -172,6 +179,7 @@ export const Home = () => {
   const reset = (patch: Partial<Setup>, message: string) => {
     const before = { text, options, picked, topGear, drops }
     restore({ ...before, ...patch })
+    setEditing(false)
     toast(message, { action: { label: 'Undo', onClick: () => restore(before) } })
   }
   const gearReset = { picked: [], topGear: defaultTopGearSetup, drops: null }
@@ -180,6 +188,8 @@ export const Home = () => {
     queryKey: ['parse', text],
     queryFn: () => parseSimc(text),
     enabled: text.trim().length > 0,
+    // Keeps the last character on screen while a new input parses, so the page does not jump.
+    placeholderData: (previous) => (text.trim() ? previous : undefined),
     retry: false,
     staleTime: Infinity,
   })
@@ -230,6 +240,34 @@ export const Home = () => {
     advanced: true,
   }
   const canRun = parsed.data && !run.isPending && ready[simType]
+  const runLabel = run.isPending ? 'Starting…' : `Run ${jobTypeLabels[simType]}`
+  const runSummary = !parsed.data
+    ? 'Paste or import a character first.'
+    : simType === 'topgear'
+      ? `${formatNumber(combos)} ${combos === 1 ? 'combination' : 'combinations'}${singles > 0 ? ' · Smart' : ''}`
+      : simType === 'droptimizer' && !drops
+        ? 'Pick a raid or dungeon.'
+        : parsed.data.character.name
+  // Once a character is in, the input folds to one line. Advanced edits the input, so it stays open.
+  const folded = Boolean(parsed.data) && !advanced && !editing
+  const recentChips = recent.length > 0 && (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-muted">Recent</span>
+      {recent.map((character) => (
+        <button
+          key={`${character.name}-${character.realm}`}
+          type="button"
+          onClick={() => changeText(character.text)}
+          aria-pressed={character.text === text}
+          title={character.realm ? `${character.name} · ${character.realm}` : character.name}
+          className="rounded-lg border border-border-strong px-2.5 py-1 font-medium transition-colors hover:bg-raised aria-pressed:border-accent aria-pressed:bg-raised"
+          style={{ color: classColor(character.className) }}
+        >
+          {character.name}
+        </button>
+      ))}
+    </div>
+  )
 
   // Ctrl+Enter (Cmd+Enter on a Mac) runs from anywhere on the page.
   useEffect(() => {
@@ -264,52 +302,63 @@ export const Home = () => {
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid items-start gap-6 2xl:grid-cols-2">
-          <Panel
-            title="SimC input"
-            aside={
-              <>
-                In game, type <code className="font-mono text-text">/simc</code> and paste the export
-              </>
-            }
-          >
-            <div className="flex flex-col gap-4">
-              {recent.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-muted">Recent</span>
-                  {recent.map((character) => (
-                    <button
-                      key={`${character.name}-${character.realm}`}
-                      type="button"
-                      onClick={() => changeText(character.text)}
-                      aria-pressed={character.text === text}
-                      title={character.realm ? `${character.name} · ${character.realm}` : character.name}
-                      className="rounded-lg border border-border-strong px-2.5 py-1 font-medium transition-colors hover:bg-raised aria-pressed:border-accent aria-pressed:bg-raised"
-                      style={{ color: classColor(character.className) }}
-                    >
-                      {character.name}
-                    </button>
-                  ))}
+          {folded ? (
+            <div className="2xl:col-span-2">
+              <Panel>
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <h2 className="text-lg font-semibold">SimC input</h2>
+                    <p className="truncate text-muted">{inputSummary(text)}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    {recentChips}
+                    <Button variant="secondary" onClick={() => setEditing(true)}>
+                      Edit input
+                    </Button>
+                  </div>
                 </div>
-              )}
-              <textarea
-                value={text}
-                onChange={(event) => changeText(event.target.value)}
-                placeholder='warrior="Name" ...'
-                spellCheck={false}
-                aria-label="SimC input"
-                className={`${fieldClass} ${advanced ? 'h-[36rem]' : 'h-80'} resize-y py-2 font-mono text-xs leading-relaxed`}
-              />
-              <ArmoryImport onImport={changeText} />
+              </Panel>
             </div>
-          </Panel>
+          ) : (
+            <Panel
+              title="SimC input"
+              aside={
+                parsed.data && !advanced ? (
+                  <Button variant="secondary" className="h-9" onClick={() => setEditing(false)}>
+                    Done
+                  </Button>
+                ) : (
+                  <>
+                    In game, type <code className="font-mono text-text">/simc</code> and paste the export
+                  </>
+                )
+              }
+            >
+              <div className="flex flex-col gap-4">
+                {recentChips}
+                <textarea
+                  value={text}
+                  onChange={(event) => changeText(event.target.value)}
+                  placeholder='warrior="Name" ...'
+                  spellCheck={false}
+                  aria-label="SimC input"
+                  className={`${fieldClass} ${advanced ? 'h-[36rem]' : 'h-80'} resize-y py-2 font-mono text-xs leading-relaxed`}
+                />
+                <ArmoryImport onImport={changeText} />
+              </div>
+            </Panel>
+          )}
 
           {parsed.isError && <ErrorText>{parsed.error.message}</ErrorText>}
           {parsed.data ? (
-            <CharacterPanel
-              character={parsed.data.character}
-              // Advanced input keeps lines the parser skips, so its warnings do not apply.
-              warnings={advanced ? [] : parsed.data.warnings}
-            />
+            <div className={folded ? '2xl:col-span-2' : undefined}>
+              <CharacterPanel
+                wide={folded}
+                character={parsed.data.character}
+                // Advanced input keeps lines the parser skips, so its warnings do not apply.
+                warnings={advanced ? [] : parsed.data.warnings}
+              />
+            </div>
           ) : (
             !parsed.isError && (
               <div className="flex h-full min-h-40 items-center justify-center rounded-xl border border-dashed border-border-strong p-6 text-center text-faint">
@@ -392,10 +441,10 @@ export const Home = () => {
                   onChange={(value) => setOption({ targetError: Number(value) })}
                 />
               </div>
-              <Button disabled={!canRun} onClick={() => run.mutate()} className="h-11 w-full text-base">
-                {run.isPending ? 'Starting…' : `Run ${jobTypeLabels[simType]}`}
+              <Button disabled={!canRun} onClick={() => run.mutate()} className="hidden h-11 w-full text-base xl:block">
+                {runLabel}
               </Button>
-              <p className="text-xs text-faint">
+              <p className="hidden text-xs text-faint xl:block">
                 {parsed.data ? (
                   <>
                     or press <kbd className="rounded border border-border-strong px-1 font-sans">Ctrl</kbd> +{' '}
@@ -409,6 +458,16 @@ export const Home = () => {
             </div>
           </Panel>
         </aside>
+      </div>
+
+      {/* Below xl the settings card is not beside the page, so the run button rides along at the bottom. */}
+      <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-4 border-t border-border bg-bg/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10 xl:hidden">
+        <p className={`min-w-0 truncate ${run.isError ? 'text-danger' : 'text-muted'}`}>
+          {run.isError ? run.error.message : runSummary}
+        </p>
+        <Button disabled={!canRun} onClick={() => run.mutate()} className="shrink-0">
+          {runLabel}
+        </Button>
       </div>
     </div>
   )
