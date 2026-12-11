@@ -80,17 +80,35 @@ export const finalItem = (gear: GearItem, slot: string, variant: Variant, contex
   return gems.length > 0 ? withOption(withoutOption(item, 'gems'), 'gem_id', gems.join('/')) : item
 }
 
+// Where an epic gem goes when the gear has none: the first socketed item, in this order.
+const EPIC_GEM_SLOTS = ['head', 'neck', 'finger1', 'finger2', 'wrist', 'waist', 'back', 'chest', 'shoulder', 'hands', 'legs', 'feet']
+
+// An epic gem to try when none sits anywhere: it replaces the gem in one socket.
+// Items with known gem ids or a single socket come first, so no other gem is lost.
+const placeEpicGem = (finals: Map<string, string>, placed: Map<string, GearItem>, gem: number, epic: Set<number>) => {
+  if ([...finals.values()].some((item) => gemIds(item).some((id) => epic.has(id)))) return
+  const socketed = EPIC_GEM_SLOTS.filter((slot) => (placed.get(slot)?.sockets ?? 0) > 0 && finals.has(slot))
+  const slot = socketed.find((s) => gemIds(finals.get(s)!).length > 0 || placed.get(s)!.sockets === 1) ?? socketed[0]
+  if (!slot) return
+  const gems = gemIds(finals.get(slot)!)
+  finals.set(slot, withOption(withoutOption(finals.get(slot)!, 'gems'), 'gem_id', [gem, ...gems.slice(1)].join('/')))
+}
+
 // Slot -> simc item string for every slot that differs from the equipped gear.
 export const entryChanges = ({ combo, variant }: Entry, context: TopGearContext): [string, string][] => {
   const equipped = new Map(context.equipped.map((item) => [canonical(item.slot), item]))
   const placed = new Map<string, GearItem>(equipped)
   for (const { slot, item } of combo) placed.set(slot, item)
-  return [...placed].flatMap(([slot, gear]) => {
-    if (slot === 'shirt' || slot === 'tabard') return []
-    const original = equipped.get(slot)
-    const final = finalItem(gear, slot, variant, context, original)
-    return final === (original?.item ?? '') ? [] : [[slot, final] as [string, string]]
-  })
+  const finals = new Map(
+    [...placed]
+      .filter(([slot]) => slot !== 'shirt' && slot !== 'tabard')
+      .map(([slot, gear]) => [slot, finalItem(gear, slot, variant, context, equipped.get(slot))]),
+  )
+  if (variant.epicGem) {
+    const epic = new Set(context.catalog.gems.filter((gem) => gem.epic).map((gem) => gem.id))
+    placeEpicGem(finals, placed, variant.epicGem, epic)
+  }
+  return [...finals].filter(([slot, final]) => final !== (equipped.get(slot)?.item ?? ''))
 }
 
 // Entries that end up with the same gear (a gem or enchant the item already

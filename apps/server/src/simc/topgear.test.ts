@@ -86,6 +86,17 @@ describe('finalItem', () => {
     expect(finalItem(head, 'head', { epicGem: 903, enchants: {} }, context(), head)).toBe(',id=1,enchant_id=7961,gem_id=903')
   })
 
+  it('puts an epic gem into one socket when the gear has none', () => {
+    const plain: TopGearContext = { ...context({ copyEnchants: false }), equipped: [ring, { ...head, item: ',id=1,gem_id=902' }] }
+    expect(entryChanges({ combo: [], variant: { epicGem: 900, enchants: {} } }, plain)).toEqual([['head', ',id=1,gem_id=900']])
+  })
+
+  it('puts it into a one-socket armory item, replacing its gem stats', () => {
+    const armory = item('equipped:neck', 'neck', 'periapt,id=5,gems=17haste', { sockets: 1 })
+    const plain: TopGearContext = { ...context(), equipped: [armory] }
+    expect(entryChanges({ combo: [], variant: { epicGem: 900, enchants: {} } }, plain)).toEqual([['neck', 'periapt,id=5,gem_id=900']])
+  })
+
   it('tries an enchant, but not a weapon enchant on a shield', () => {
     expect(finalItem(ring, 'finger1', { enchants: { finger: 8021 } }, context(), ring)).toBe(',id=10,gem_id=901,enchant_id=8021')
     const shield = item('bag:3', 'off_hand', ',id=30', { hands: 1 })

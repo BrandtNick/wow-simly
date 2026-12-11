@@ -102,7 +102,7 @@ const Options = ({ catalog, character, setup, onChange }: Props & { catalog: Cat
           </Section>
         )}
         {epic.length > 0 && (
-          <Section title="Epic gems to try" hint="where your epic gem sits">
+          <Section title="Epic gems to try" hint="one per character: replaces your epic gem, or one gem if you have none">
             <GemChips gems={epic} chosen={setup.epicGems} onToggle={(id) => set({ epicGems: toggled(setup.epicGems, id) })} />
           </Section>
         )}
