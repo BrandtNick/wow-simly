@@ -19,7 +19,7 @@ export const AccessGate = ({ children }: { children: ReactNode }) => {
 
   return (
     <form
-      className="mx-auto mt-16 flex max-w-sm flex-col gap-3 rounded-sm border border-border bg-surface p-6"
+      className="mx-auto mt-16 flex max-w-sm flex-col gap-3 rounded-xl border border-border bg-surface p-6"
       onSubmit={(event) => {
         event.preventDefault()
         login.mutate()

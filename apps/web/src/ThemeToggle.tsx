@@ -20,7 +20,7 @@ const applyTheme = (theme: Theme) => {
 export const ThemeToggle = () => {
   const [theme, setTheme] = useState(currentTheme)
   return (
-    <div role="radiogroup" aria-label="Theme" className="flex rounded-sm border border-border-strong p-0.5">
+    <div role="radiogroup" aria-label="Theme" className="flex gap-1 rounded-lg border border-border bg-bg p-1">
       {themes.map(({ id, label, swatch }) => (
         <button
           key={id}
@@ -31,8 +31,8 @@ export const ThemeToggle = () => {
             applyTheme(id)
             setTheme(id)
           }}
-          className={`flex h-7 items-center gap-2 rounded-[2px] px-2.5 ${
-            id === theme ? 'bg-raised text-text' : 'text-faint hover:text-muted'
+          className={`flex h-7 items-center gap-2 rounded-md px-2.5 transition-colors ${
+            id === theme ? 'bg-raised text-text shadow-sm' : 'text-faint hover:text-muted'
           }`}
         >
           <span

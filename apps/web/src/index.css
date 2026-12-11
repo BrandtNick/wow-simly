@@ -6,14 +6,15 @@
 @import '@fontsource/ibm-plex-mono/500.css';
 
 /* Contrast on surface: text 16:1, muted 8:1, faint 5:1, accent 8.5:1 or more.
+   Borders are translucent so lines stay soft on every surface.
    chart: the accent stepped into the dark-mode data band (OKLCH L 0.48-0.70). */
 :root,
 [data-theme='fel'] {
   --bg: #0b0c0c;
   --surface: #141616;
   --raised: #1c1f1f;
-  --border: #2c3130;
-  --border-strong: #414846;
+  --border: rgb(255 255 255 / 0.07);
+  --border-strong: rgb(255 255 255 / 0.14);
   --text: #f2f4f2;
   --muted: #a9b1ad;
   --faint: #828a86;
@@ -26,8 +27,8 @@
   --bg: #0a0b0f;
   --surface: #13151b;
   --raised: #1b1e26;
-  --border: #2b2f3b;
-  --border-strong: #404657;
+  --border: rgb(200 215 255 / 0.08);
+  --border-strong: rgb(200 215 255 / 0.15);
   --text: #f1f3f9;
   --muted: #a8aec0;
   --faint: #818799;
@@ -51,6 +52,8 @@
   --color-danger: #ff7b72;
   --color-warning: #f2b84b;
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  /* rounded-sm is the default control radius: 8px. Cards use rounded-xl. */
+  --radius-sm: 0.5rem;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 

@@ -24,18 +24,18 @@ const Footer = () => {
   )
 }
 
-const navClass = 'flex h-14 items-center border-b-2 border-transparent text-muted hover:text-text [&.active]:border-accent [&.active]:text-text'
+const navClass = 'rounded-lg px-3 py-1.5 text-muted transition-colors hover:bg-raised hover:text-text [&.active]:bg-raised [&.active]:text-text'
 
 const rootRoute = createRootRoute({
   component: () => (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-10 border-b border-border bg-bg/95 backdrop-blur-sm">
-        <div className="flex items-center gap-8 px-6 lg:px-10">
+        <div className="flex h-16 items-center gap-8 px-6 lg:px-10">
           <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span aria-hidden className="size-3 rotate-45 bg-accent" />
+            <span aria-hidden className="size-3 rotate-45 rounded-[3px] bg-accent" />
             wow-sim
           </Link>
-          <nav className="flex gap-6">
+          <nav className="flex gap-1">
             <Link to="/" className={navClass} activeOptions={{ exact: true }}>
               Sim
             </Link>

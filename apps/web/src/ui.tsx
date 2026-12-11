@@ -4,8 +4,9 @@ import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 // borders, no glows or gradients: the data carries the color.
 
 export const fieldClass =
-  'h-9 min-w-0 rounded-sm border border-border-strong bg-bg px-3 text-text placeholder:text-faint focus:border-accent focus:outline-none disabled:opacity-50'
+  'h-10 min-w-0 rounded-lg border border-border-strong bg-bg px-3 text-text transition-colors placeholder:text-faint hover:border-faint focus:border-accent focus:outline-none disabled:opacity-50'
 
+// A card. The title sits inside it, above the content, without a ruled header.
 export const Panel = ({
   title,
   aside,
@@ -17,20 +18,20 @@ export const Panel = ({
   children: ReactNode
   id?: string
 }) => (
-  <section id={id} className="scroll-mt-20 rounded-sm border border-border bg-surface">
+  <section id={id} className="scroll-mt-24 rounded-xl border border-border bg-surface p-5">
     {title && (
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border px-4 py-2.5">
-        <h2 className="font-semibold">{title}</h2>
+      <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-[15px] font-semibold">{title}</h2>
         {aside && <div className="text-muted">{aside}</div>}
       </header>
     )}
-    <div className="p-4">{children}</div>
+    {children}
   </section>
 )
 
 const buttonStyles = {
   primary: 'bg-accent font-semibold text-accent-ink hover:brightness-110 disabled:bg-raised disabled:text-faint disabled:hover:brightness-100',
-  secondary: 'border border-border-strong text-text hover:border-text disabled:opacity-40',
+  secondary: 'border border-border-strong text-text hover:bg-raised disabled:opacity-40',
   danger: 'border border-border-strong text-muted hover:border-danger hover:text-danger disabled:opacity-40',
 }
 
@@ -42,7 +43,7 @@ export const Button = ({
   <button
     type="button"
     {...props}
-    className={`h-9 rounded-sm px-4 disabled:cursor-not-allowed ${buttonStyles[variant]} ${className}`}
+    className={`h-10 rounded-lg px-4 transition disabled:cursor-not-allowed ${buttonStyles[variant]} ${className}`}
   />
 )
 
@@ -54,7 +55,7 @@ export const Field = ({ label, hint, children }: { label: string; hint?: string;
   </label>
 )
 
-// One choice out of a few, as connected buttons.
+// One choice out of a few: a recessed track with the active option raised.
 export const Segmented = <T extends string>({
   options,
   value,
@@ -66,7 +67,7 @@ export const Segmented = <T extends string>({
   onChange: (value: T) => void
   label: string
 }) => (
-  <div role="radiogroup" aria-label={label} className="flex w-fit flex-wrap rounded-sm border border-border-strong">
+  <div role="radiogroup" aria-label={label} className="flex w-fit flex-wrap gap-1 rounded-lg border border-border bg-bg p-1">
     {options.map((option) => (
       <button
         key={option.value}
@@ -74,8 +75,8 @@ export const Segmented = <T extends string>({
         role="radio"
         aria-checked={option.value === value}
         onClick={() => onChange(option.value)}
-        className={`h-9 border-r border-border-strong px-4 last:border-r-0 ${
-          option.value === value ? 'bg-text font-medium text-bg' : 'text-muted hover:bg-raised hover:text-text'
+        className={`h-8 rounded-md px-3 transition-colors ${
+          option.value === value ? 'bg-raised font-medium text-text shadow-sm' : 'text-muted hover:text-text'
         }`}
       >
         {option.label}
