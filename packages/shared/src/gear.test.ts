@@ -7,6 +7,7 @@ import {
   countTopGear,
   defaultTopGearSetup,
   emptyOffHand,
+  expandItems,
   type GearItem,
 } from './gear.ts'
 
@@ -108,5 +109,42 @@ describe('variants', () => {
     expect(buildVariants(setup)).toHaveLength(3 * 2 * 3)
     expect(buildVariants(setup)).toContainEqual({ gem: 2, epicGem: undefined, enchants: { finger: 7, weapon: 9 } })
     expect(countTopGear(all, new Set(['bag:0']), setup)).toBe(2 * 18)
+  })
+})
+
+describe('item copies', () => {
+  const catalog = {
+    gems: [],
+    enchants: [],
+    upgradeTracks: [{ name: 'Hero', ranks: [41, 42, 43, 44, 45, 46] }],
+    tier: { demonhunter: { head: { id: 500, name: 'Tier Helm' } } },
+    socketBonus: 99,
+  }
+  const helm = { ...item('equipped:head', 'head', 1), item: ',id=1,bonus_id=6652/42' }
+  const ring = { ...item('equipped:finger1', 'finger1', 10), item: ',id=10,bonus_id=43', sockets: 1 }
+  const other = item('equipped:finger2', 'finger2', 11)
+
+  it('upgrades a copy to a higher rank of its track, never down', () => {
+    const setup = { ...defaultTopGearSetup, upgrades: { 'equipped:head': 6, 'equipped:finger1': 2 } }
+    const copies = expandItems([helm, ring], setup, catalog, 'demonhunter').filter((entry) => entry.derived)
+    expect(copies).toEqual([
+      expect.objectContaining({ key: 'equipped:head@6', item: ',id=1,bonus_id=6652/46', derived: 'Hero 6/6', source: 'bag' }),
+    ])
+  })
+
+  it('adds a socket to jewelry, and turns an item into the tier piece', () => {
+    const setup = { ...defaultTopGearSetup, addSockets: ['equipped:finger1'], catalyst: ['equipped:head'] }
+    const copies = expandItems([helm, ring], setup, catalog, 'demonhunter').filter((entry) => entry.derived)
+    expect(copies.map(({ item, sockets, derived, name }) => ({ item, sockets, derived, name }))).toEqual([
+      { item: ',id=10,bonus_id=43/99', sockets: 2, derived: '+ socket', name: 'equipped:finger1' },
+      { item: ',id=500,bonus_id=6652/42', sockets: undefined, derived: 'Catalyst', name: 'Tier Helm' },
+    ])
+  })
+
+  it('tries copies without selecting them, but never next to their own original', () => {
+    const setup = { ...defaultTopGearSetup, upgrades: { 'equipped:finger1': 5 } }
+    const items = expandItems([ring, other], setup, catalog, 'demonhunter')
+    // rings: the equipped pair, and the upgraded copy with the other ring
+    expect(countCombos(items, new Set())).toBe(2)
   })
 })

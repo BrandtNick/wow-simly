@@ -31,6 +31,9 @@ const catalog: Catalog = {
     { id: 902, name: 'Flawless Quick Peridot', epic: false },
   ],
   enchants: [{ id: 8021, name: 'Thalassian Haste', slot: 'finger' }],
+  upgradeTracks: [],
+  tier: {},
+  socketBonus: null,
 }
 
 const head = item('equipped:head', 'head', ',id=1,enchant_id=7961,gem_id=900', { sockets: 1 })

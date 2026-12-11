@@ -14,7 +14,7 @@ import {
   type JobEvent,
   type ParseResult,
 } from 'shared'
-import { countTopGear, defaultTopGearSetup, maxCombos, type TopGearSetup } from 'shared/gear'
+import { countTopGear, defaultTopGearSetup, expandItems, maxCombos, type GearItem, type TopGearSetup } from 'shared/gear'
 import { z } from 'zod'
 import { withItemData } from '../catalog.ts'
 import { findInstance, type Instances } from '../gamedata.ts'
@@ -46,16 +46,17 @@ const PING_EVERY_MS = 20_000
 
 const notFound = apiError('NOT_FOUND', 'Sim not found')
 
-const topGearError = (character: Character, items: string[], setup: TopGearSetup) => {
-  const combos = countTopGear(character.items, new Set(items), setup)
+const topGearError = (gear: GearItem[], items: string[], setup: TopGearSetup) => {
+  const combos = countTopGear(gear, new Set(items), setup)
   if (combos < 2 && !setup.minItemLevel) return 'Pick at least one item, gem or enchant to try'
   if (combos > maxCombos) return `${combos} combinations is too many (max ${maxCombos}). Pick fewer items, gems or enchants.`
   return null
 }
 
+// gear: the character's items with Top Gear's copies (upgrades, sockets, tier).
 type Selection =
   | { error: string }
-  | { items: string[]; drops?: DroptimizerRequest; input?: string; topGear?: TopGearSetup }
+  | { items: string[]; drops?: DroptimizerRequest; input?: string; topGear?: TopGearSetup; gear?: GearItem[] }
 
 export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsDir, advanced, catalog }: Deps) => async (app: FastifyInstance) => {
   const droptimizerSelection = async (character: Character, drops: CreateJobBody['drops']): Promise<Selection> => {
@@ -86,8 +87,9 @@ export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsD
     if (body.type !== 'topgear') return { items: [] }
     const items = body.items ?? []
     const setup = body.topGear ?? defaultTopGearSetup
-    const error = topGearError(character, items, setup)
-    return error ? { error } : { items, topGear: setup }
+    const gear = expandItems(character.items, setup, catalog, character.className)
+    const error = topGearError(gear, items, setup)
+    return error ? { error } : { items, topGear: setup, gear }
   }
 
   app.post('/api/parse', async (request, reply) => {
@@ -103,7 +105,9 @@ export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsD
     const character = withItemData(catalog, outcome.character)
     const selected = await selection(body, character)
     if ('error' in selected) return reply.code(400).send(apiError('INVALID_SELECTION', selected.error))
-    const id = await createJob(jobs, { type: body.type, character, options: body.options, ...selected, simcTag })
+    const { gear, ...choice } = selected
+    const simmed = gear ? { ...character, items: gear } : character
+    const id = await createJob(jobs, { type: body.type, character: simmed, options: body.options, ...choice, simcTag })
     events.emit('queued')
     return reply.code(201).send({ id })
   })

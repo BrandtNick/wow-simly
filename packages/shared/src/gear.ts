@@ -1,6 +1,7 @@
 // Top Gear combinations. Shared so the web app's live count and the
 // server's cap check use the same rules. No zod import (see options.ts).
 import type { EnchantSlot } from './options.ts'
+import type { Catalog, TierPiece } from './index.ts'
 
 export type ItemSource = 'equipped' | 'bag' | 'vault'
 
@@ -13,6 +14,7 @@ export type GearItem = {
   source: ItemSource
   sockets?: number // from the SimC catalog; absent when unknown
   hands?: 1 | 2 // weapons only: one-handed (or off hand) or two-handed
+  derived?: string // a copy Top Gear made: "Hero 6/6", "+ socket" or "Catalyst"
 }
 
 // Stage 1 runs every combination at low precision; this keeps it to a few minutes.
@@ -91,9 +93,12 @@ const weaponOptions = (candidates: GearItem[]): Combo[] => {
   })
 }
 
+// Copies are made only when chosen, so they are always tried.
 const allGroupOptions = (items: GearItem[], selected: ReadonlySet<string>) =>
   gearGroups.map((group) => {
-    const candidates = groupItems(items, group).filter((item) => item.source === 'equipped' || selected.has(item.key))
+    const candidates = groupItems(items, group).filter(
+      (item) => item.source === 'equipped' || item.derived !== undefined || selected.has(item.key),
+    )
     return group.id === 'weapons' ? weaponOptions(candidates) : groupOptions(group, candidates)
   })
 
@@ -119,9 +124,73 @@ export type TopGearSetup = {
   epicGems: number[] // epic (unique) gems to try where an epic gem sits
   enchants: Partial<Record<EnchantSlot, number[]>> // enchant ids to try, per slot group
   minItemLevel?: number // sim items below this item level at it
+  upgrades?: Record<string, number> // item key -> upgrade rank to try a copy at
+  addSockets?: string[] // item keys to try with one more socket
+  catalyst?: string[] // item keys to try as this season's tier piece
 }
 
 export const defaultTopGearSetup: TopGearSetup = { copyEnchants: true, copyGems: true, gems: [], epicGems: [], enchants: {} }
+
+// Item copies: an upgrade, an added socket or a Catalyst tier piece. Each is
+// tried in place of its item; SimC works out its item level and stats.
+
+const bonusIds = (item: string) => (/(?:^|,)bonus_id=([\d/]+)/.exec(item)?.[1] ?? '').split('/').filter(Boolean).map(Number)
+const withBonusIds = (item: string, ids: number[]) =>
+  /(?:^|,)bonus_id=/.test(item) ? item.replace(/(^|,)bonus_id=[\d/]+/, `$1bonus_id=${ids.join('/')}`) : `${item},bonus_id=${ids.join('/')}`
+
+// The item's upgrade track and rank (1 = lowest), from its bonus ids.
+export const upgradeTrack = (item: GearItem, catalog: Catalog) => {
+  const ids = bonusIds(item.item)
+  for (const track of catalog.upgradeTracks) {
+    const index = track.ranks.findIndex((rank) => ids.includes(rank))
+    if (index >= 0) return { name: track.name, rank: index + 1, ranks: track.ranks }
+  }
+  return null
+}
+
+const JEWELRY = ['neck', 'finger1', 'finger2']
+export const canAddSocket = (item: GearItem, catalog: Catalog) =>
+  catalog.socketBonus !== null && JEWELRY.includes(canonicalSlot(item.slot)) && !bonusIds(item.item).includes(catalog.socketBonus)
+
+// This season's tier piece for the item's slot, unless the item is a tier piece already.
+export const tierPiece = (item: GearItem, className: string, catalog: Catalog): TierPiece | null => {
+  const pieces = catalog.tier[className] ?? {}
+  const piece = pieces[canonicalSlot(item.slot)]
+  const isTier = Object.values(pieces).some((tier) => String(tier.id) === itemId(item))
+  return piece && !isTier ? piece : null
+}
+
+// The character's items plus the copies the setup asks for.
+export const expandItems = (items: GearItem[], setup: TopGearSetup, catalog: Catalog, className: string): GearItem[] => {
+  const byKey = new Map(items.map((item) => [item.key, item]))
+  const copy = (item: GearItem, key: string, patch: Partial<GearItem>): GearItem => ({
+    ...item,
+    key: `${item.key}${key}`,
+    itemLevel: 0,
+    source: item.source === 'equipped' ? 'bag' : item.source,
+    ...patch,
+  })
+  const upgrades = Object.entries(setup.upgrades ?? {}).flatMap(([key, rank]) => {
+    const item = byKey.get(key)
+    const track = item && upgradeTrack(item, catalog)
+    if (!item || !track || rank <= track.rank || rank > track.ranks.length) return []
+    const ids = bonusIds(item.item).map((id) => (id === track.ranks[track.rank - 1] ? track.ranks[rank - 1]! : id))
+    return [copy(item, `@${rank}`, { item: withBonusIds(item.item, ids), derived: `${track.name} ${rank}/${track.ranks.length}` })]
+  })
+  const sockets = (setup.addSockets ?? []).flatMap((key) => {
+    const item = byKey.get(key)
+    if (!item || !canAddSocket(item, catalog)) return []
+    const ids = [...bonusIds(item.item), catalog.socketBonus!]
+    return [copy(item, '+socket', { item: withBonusIds(item.item, ids), sockets: (item.sockets ?? 0) + 1, derived: '+ socket' })]
+  })
+  const tier = (setup.catalyst ?? []).flatMap((key) => {
+    const item = byKey.get(key)
+    const piece = item && tierPiece(item, className, catalog)
+    if (!item || !piece) return []
+    return [copy(item, '+tier', { item: item.item.replace(/(^|,)id=\d+/, `$1id=${piece.id}`), name: piece.name, derived: 'Catalyst' })]
+  })
+  return [...items, ...upgrades, ...sockets, ...tier]
+}
 
 // One choice per option; undefined keeps what the item has.
 export type Variant = { gem?: number; epicGem?: number; enchants: Partial<Record<EnchantSlot, number>> }
