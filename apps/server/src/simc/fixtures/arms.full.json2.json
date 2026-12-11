@@ -1,0 +1,1858 @@
+{
+ "version": "1210-01",
+ "git_revision": "77b9685",
+ "sim": {
+  "options": {
+   "iterations": 207,
+   "fight_style": "Patchwerk",
+   "desired_targets": 1,
+   "max_time": 300.0,
+   "target_error": 0.0,
+   "dbc": {
+    "Live": {
+     "wow_version": "12.1.7.71319"
+    },
+    "PTR": {
+     "wow_version": "12.2.0.71371"
+    }
+   }
+  },
+  "statistics": {
+   "elapsed_time_seconds": 0.163258166,
+   "total_events_processed": 1725361
+  },
+  "players": [
+   {
+    "name": "Testwarrior",
+    "race": "dwarf",
+    "level": 90,
+    "specialization": "Arms Warrior",
+    "collected_data": {
+     "fight_length": {
+      "mean": 300.79890954773873
+     },
+     "dps": {
+      "mean": 236297.09091241594,
+      "mean_std_dev": 520.4711122803598,
+      "min": 216996.75741389417,
+      "median": 235892.2634613484,
+      "max": 254388.9846089354,
+      "std_dev": 7342.148565982073
+     },
+     "timeline_dmg": {
+      "data": [
+       91221,
+       381265,
+       140887,
+       444406,
+       378461,
+       439752,
+       583395,
+       648594,
+       381229,
+       318581,
+       457394,
+       421862,
+       276225,
+       299685,
+       351374,
+       311447,
+       293604,
+       305896,
+       294314,
+       290962,
+       322530,
+       298569,
+       210107,
+       210049,
+       246751,
+       202105,
+       188821,
+       222666,
+       267985,
+       374234,
+       395655,
+       420568,
+       390246,
+       445413,
+       408440,
+       357534,
+       362264,
+       288832,
+       241760,
+       220252,
+       183695,
+       161733,
+       154628,
+       139637,
+       130616,
+       148017,
+       153935,
+       158528,
+       150000,
+       147027,
+       141759,
+       147168,
+       138039,
+       144464,
+       127438,
+       117398,
+       151129,
+       191722,
+       263127,
+       301945,
+       338391,
+       347976,
+       380424,
+       378285,
+       366392,
+       332899,
+       307832,
+       248624,
+       236802,
+       194511,
+       223082,
+       191540,
+       182326,
+       180276,
+       179949,
+       187925,
+       179284,
+       169274,
+       157713,
+       156427,
+       159320,
+       143734,
+       154221,
+       145432,
+       137368,
+       126373,
+       135473,
+       163785,
+       183002,
+       227405,
+       264588,
+       258083,
+       275761,
+       270989,
+       297237,
+       289042,
+       252988,
+       239819,
+       201234,
+       182281,
+       181928,
+       177498,
+       166493,
+       145917,
+       134427,
+       147468,
+       149449,
+       136408,
+       146015,
+       146348,
+       141464,
+       139453,
+       142749,
+       142111,
+       142858,
+       143619,
+       170029,
+       205446,
+       215367,
+       327392,
+       363530,
+       400806,
+       398416,
+       431008,
+       396402,
+       409152,
+       372801,
+       378690,
+       316030,
+       289798,
+       278098,
+       287490,
+       231659,
+       231785,
+       217660,
+       252461,
+       226833,
+       221736,
+       197500,
+       185699,
+       178564,
+       166716,
+       150096,
+       140150,
+       136167,
+       152072,
+       137253,
+       171331,
+       167715,
+       211386,
+       230618,
+       262472,
+       277745,
+       296130,
+       291123,
+       283756,
+       269990,
+       247357,
+       239064,
+       213041,
+       198743,
+       184030,
+       161991,
+       155826,
+       141670,
+       170407,
+       174553,
+       159127,
+       162030,
+       151161,
+       153539,
+       153526,
+       148151,
+       150417,
+       138906,
+       181120,
+       184304,
+       184365,
+       215042,
+       233470,
+       312076,
+       304811,
+       346589,
+       372575,
+       347853,
+       338648,
+       323422,
+       312568,
+       265071,
+       279870,
+       246298,
+       236347,
+       231539,
+       216462,
+       206655,
+       219368,
+       196168,
+       192813,
+       192536,
+       201157,
+       188775,
+       181614,
+       189895,
+       207643,
+       203958,
+       205860,
+       198028,
+       216206,
+       220846,
+       260481,
+       254861,
+       266779,
+       258088,
+       257339,
+       253844,
+       256110,
+       252836,
+       227448,
+       229799,
+       214038,
+       230238,
+       193680,
+       194544,
+       202491,
+       192504,
+       208310,
+       217010,
+       215922,
+       255244,
+       251457,
+       283044,
+       274557,
+       294658,
+       317540,
+       331213,
+       355826,
+       346224,
+       329394,
+       340495,
+       337540,
+       352284,
+       359554,
+       337244,
+       328051,
+       325513,
+       306770,
+       311549,
+       301087,
+       273043,
+       276492,
+       261802,
+       239215,
+       240560,
+       233656,
+       235308,
+       227424,
+       238470,
+       233290,
+       243159,
+       248728,
+       254480,
+       272345,
+       264211,
+       280710,
+       241256,
+       265244,
+       244657,
+       237907,
+       249023,
+       225597,
+       218370,
+       214327,
+       216822,
+       207370,
+       212442,
+       223712,
+       203946,
+       191228,
+       197747,
+       218074,
+       235999,
+       229223,
+       244893,
+       269056,
+       277968,
+       279316,
+       298374,
+       308838,
+       297727,
+       306195,
+       288654,
+       298857,
+       297587,
+       292118,
+       319798,
+       311819,
+       281085,
+       265336,
+       250136,
+       249716,
+       219081,
+       206267,
+       205383,
+       217031,
+       213025,
+       201482,
+       215814,
+       229049,
+       215095,
+       210198,
+       245347,
+       243707,
+       266180,
+       244780,
+       299246,
+       275485,
+       324701,
+       267888,
+       308143,
+       266526,
+       271486,
+       256971,
+       270798,
+       236429,
+       249169,
+       225070,
+       230880,
+       265115,
+       267781,
+       242026,
+       242130,
+       238580,
+       237102,
+       226622,
+       283646,
+       322476,
+       314183,
+       276941,
+       395171,
+       329421,
+       387594,
+       377765,
+       339297,
+       395496,
+       346997,
+       318629,
+       338624,
+       341102,
+       258043,
+       279264,
+       303889,
+       377923,
+       259798,
+       293095,
+       217661,
+       234781,
+       252398,
+       180438,
+       108088
+      ]
+     },
+     "resource_timelines": {
+      "rage": {
+       "data": [
+        0.0,
+        44.6,
+        57.4,
+        76.5,
+        96.1,
+        106.9,
+        117.8,
+        101.8,
+        108.2,
+        119.6,
+        107.6,
+        111.9,
+        105.7,
+        100.6,
+        102.0,
+        93.1,
+        92.4,
+        87.7,
+        90.0,
+        94.3,
+        90.3,
+        92.7,
+        93.5,
+        100.0,
+        92.9,
+        91.6,
+        88.4,
+        94.4,
+        102.3,
+        108.7,
+        115.1,
+        121.4,
+        122.4,
+        119.8,
+        116.9,
+        112.2,
+        114.9,
+        114.5,
+        110.5,
+        110.0,
+        107.3,
+        106.8,
+        105.4,
+        105.1,
+        100.3,
+        100.0,
+        95.1,
+        97.0,
+        97.4,
+        99.0,
+        97.5,
+        95.4,
+        99.2,
+        96.5,
+        98.9,
+        98.0,
+        99.5,
+        105.8,
+        111.5,
+        117.8,
+        119.2,
+        122.1,
+        122.2,
+        122.4,
+        120.0,
+        116.2,
+        113.8,
+        115.0,
+        115.9,
+        115.4,
+        113.1,
+        111.3,
+        109.5,
+        108.5,
+        106.0,
+        104.3,
+        102.4,
+        102.5,
+        102.8,
+        104.0,
+        103.6,
+        101.8,
+        101.5,
+        100.8,
+        101.9,
+        100.5,
+        102.1,
+        106.0,
+        110.5,
+        115.1,
+        117.2,
+        117.7,
+        118.7,
+        120.3,
+        119.1,
+        117.6,
+        114.8,
+        114.5,
+        114.0,
+        112.4,
+        111.7,
+        111.1,
+        107.9,
+        110.0,
+        104.3,
+        105.2,
+        101.7,
+        101.9,
+        101.2,
+        101.8,
+        99.5,
+        98.7,
+        98.3,
+        99.0,
+        99.0,
+        99.0,
+        99.7,
+        103.8,
+        108.9,
+        114.5,
+        118.5,
+        120.0,
+        120.6,
+        121.4,
+        120.6,
+        119.6,
+        116.4,
+        113.6,
+        115.5,
+        115.8,
+        115.5,
+        112.5,
+        111.5,
+        108.8,
+        109.0,
+        104.1,
+        104.0,
+        104.8,
+        104.7,
+        104.4,
+        103.1,
+        103.1,
+        101.9,
+        103.1,
+        101.1,
+        99.7,
+        101.2,
+        103.3,
+        106.4,
+        110.3,
+        112.5,
+        115.8,
+        118.5,
+        118.8,
+        118.4,
+        116.8,
+        115.2,
+        114.3,
+        114.1,
+        112.7,
+        111.9,
+        109.2,
+        109.8,
+        105.4,
+        104.5,
+        101.1,
+        99.2,
+        98.9,
+        96.7,
+        94.4,
+        90.6,
+        89.1,
+        91.7,
+        92.0,
+        92.4,
+        92.0,
+        93.9,
+        95.3,
+        101.1,
+        104.3,
+        108.0,
+        110.7,
+        111.5,
+        112.0,
+        110.8,
+        108.3,
+        108.0,
+        105.2,
+        101.1,
+        98.4,
+        96.0,
+        95.0,
+        91.3,
+        90.3,
+        85.2,
+        81.9,
+        79.9,
+        78.1,
+        78.5,
+        79.9,
+        77.8,
+        78.6,
+        79.3,
+        80.6,
+        83.5,
+        84.3,
+        84.6,
+        86.4,
+        88.3,
+        90.8,
+        90.4,
+        91.9,
+        90.5,
+        91.2,
+        89.8,
+        87.3,
+        85.8,
+        83.6,
+        80.6,
+        78.5,
+        75.6,
+        73.7,
+        70.1,
+        69.7,
+        66.8,
+        66.5,
+        63.8,
+        65.6,
+        65.0,
+        64.7,
+        67.1,
+        66.4,
+        70.7,
+        71.7,
+        74.1,
+        74.2,
+        74.5,
+        74.8,
+        75.4,
+        74.6,
+        74.8,
+        72.2,
+        71.6,
+        69.8,
+        67.7,
+        65.5,
+        64.4,
+        62.2,
+        60.8,
+        59.2,
+        58.9,
+        56.0,
+        54.8,
+        55.4,
+        56.0,
+        58.7,
+        58.3,
+        62.5,
+        63.5,
+        66.5,
+        68.9,
+        72.2,
+        75.5,
+        73.9,
+        75.0,
+        72.8,
+        73.2,
+        72.2,
+        70.0,
+        68.2,
+        64.6,
+        62.9,
+        60.2,
+        56.3,
+        55.2,
+        53.5,
+        52.0,
+        51.9,
+        49.5,
+        52.7,
+        52.0,
+        53.2,
+        56.4,
+        61.7,
+        62.7,
+        65.3,
+        69.2,
+        69.4,
+        69.9,
+        72.1,
+        73.1,
+        72.4,
+        73.1,
+        72.8,
+        71.7,
+        71.8,
+        66.7,
+        69.1,
+        62.8,
+        59.5,
+        54.9,
+        51.1,
+        48.8,
+        46.0,
+        46.0,
+        46.4,
+        45.5,
+        48.0,
+        51.1,
+        54.3,
+        58.8,
+        65.4,
+        66.0,
+        66.7,
+        71.4,
+        73.5,
+        75.5,
+        76.1,
+        69.5,
+        72.7,
+        72.7,
+        68.4,
+        70.1,
+        60.8,
+        60.5,
+        61.8,
+        61.8,
+        59.0,
+        59.0,
+        61.4,
+        60.8,
+        59.1,
+        56.2,
+        58.2,
+        60.1,
+        58.5,
+        62.8,
+        63.7,
+        70.4,
+        70.9,
+        72.0,
+        68.7,
+        72.3,
+        72.1,
+        74.4,
+        72.8,
+        69.6,
+        67.7,
+        57.7,
+        66.1,
+        57.0,
+        58.8,
+        64.8,
+        58.5,
+        60.0,
+        56.9,
+        52.1,
+        47.1,
+        56.6,
+        38.1
+       ]
+      }
+     },
+     "buffed_stats": {
+      "attribute": {
+       "strength": 3072.0,
+       "agility": 426.0,
+       "stamina": 52363.0,
+       "intellect": 433.0
+      },
+      "resources": {
+       "rage": 130.0
+      },
+      "stats": {
+       "spell_power": 433.0,
+       "attack_power": 3322.0,
+       "spell_crit": 0.38036956521739135,
+       "attack_crit": 0.38036956521739135,
+       "spell_haste": 0.779072691023312,
+       "attack_haste": 0.779072691023312,
+       "spell_cast_speed": 0.779072691023312,
+       "auto_attack_speed": 0.779072691023312,
+       "mastery_value": 0.27571739130434786,
+       "damage_versatility": 0.05277777777777777,
+       "heal_versatility": 0.05277777777777777,
+       "mitigation_versatility": 0.026388888888888885,
+       "crit_rating": 1433.0,
+       "crit_pct": 0.38036956521739135,
+       "haste_rating": 1137.0,
+       "haste_pct": 0.28357727272727273,
+       "mastery_rating": 693.0,
+       "mastery_pct": 0.27571739130434786,
+       "versatility_rating": 123.0,
+       "versatility_pct": 0.05277777777777777,
+       "avoidance_rating": 130.0,
+       "avoidance_pct": 0.035325582693428136,
+       "leech_rating": 55.0,
+       "leech_pct": 0.037970900711033984,
+       "speed_pct": 7.3500000000000005,
+       "armor": 3141.1600000000003,
+       "dodge": 0.03,
+       "parry": 0.1699672317407706,
+       "block": 0.1
+      }
+     },
+     "action_sequence": [
+      {
+       "time": 0.0,
+       "name": "charge",
+       "spell_name": "Charge"
+      },
+      {
+       "time": 0.0,
+       "name": "auto_attack",
+       "spell_name": ""
+      },
+      {
+       "time": 0.0,
+       "name": "cleave",
+       "spell_name": "Cleave"
+      },
+      {
+       "time": 0.898,
+       "name": "colossus_smash",
+       "spell_name": "Colossus Smash"
+      },
+      {
+       "time": 1.796,
+       "name": "potion",
+       "spell_name": "Light's Potential"
+      },
+      {
+       "time": 1.796,
+       "name": "avatar",
+       "spell_name": "Avatar"
+      },
+      {
+       "time": 1.796,
+       "name": "use_item_voracious_heart_of_ulatek",
+       "spell_name": ""
+      },
+      {
+       "time": 1.796,
+       "name": "execute",
+       "spell_name": "Execute"
+      },
+      {
+       "time": 2.694,
+       "name": "bladestorm",
+       "spell_name": "Bladestorm"
+      },
+      {
+       "time": 3.592,
+       "name": "storm_bolt",
+       "spell_name": "Storm Bolt"
+      },
+      {
+       "time": 4.49,
+       "wait": 1.883
+      },
+      {
+       "time": 6.373,
+       "name": "mortal_strike",
+       "spell_name": "Mortal Strike"
+      },
+      {
+       "time": 7.154,
+       "name": "overpower",
+       "spell_name": "Overpower"
+      },
+      {
+       "time": 7.9350000000000005,
+       "name": "heroic_strike",
+       "spell_name": "Heroic Strike"
+      },
+      {
+       "time": 8.716,
+       "name": "overpower",
+       "spell_name": "Overpower"
+      },
+      {
+       "time": 9.497,
+       "name": "mortal_strike",
+       "spell_name": "Mortal Strike"
+      },
+      {
+       "time": 10.28,
+       "name": "overpower",
+       "spell_name": "Overpower"
+      },
+      {
+       "time": 11.061,
+       "name": "execute",
+       "spell_name": "Execute"
+      },
+      {
+       "time": 11.842,
+       "name": "cleave",
+       "spell_name": "Cleave"
+      },
+      {
+       "time": 12.623000000000001,
+       "name": "mortal_strike",
+       "spell_name": "Mortal Strike"
+      },
+      {
+       "time": 13.406,
+       "name": "heroic_strike",
+       "spell_name": "Heroic Strike"
+      },
+      {
+       "time": 14.187000000000001,
+       "name": "overpower",
+       "spell_name": "Overpower"
+      },
+      {
+       "time": 14.968,
+       "name": "slam",
+       "spell_name": "Slam"
+      },
+      {
+       "time": 15.866,
+       "name": "mortal_strike",
+       "spell_name": "Mortal Strike"
+      },
+      {
+       "time": 16.868000000000002,
+       "name": "execute",
+       "spell_name": "Execute"
+      },
+      {
+       "time": 17.766000000000002,
+       "name": "overpower",
+       "spell_name": "Overpower"
+      },
+      {
+       "time": 18.664,
+       "name": "overpower",
+       "spell_name": "Overpower"
+      },
+      {
+       "time": 19.562,
+       "name": "mortal_strike",
+       "spell_name": "Mortal Strike"
+      }
+     ]
+    },
+    "stats": [
+     {
+      "name": "augmentation",
+      "spell_name": "Void-Touched",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "name": "auto_attack_mh",
+      "spell_name": "",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 5393554.706304079,
+      "num_executes": {
+       "mean": 162.91959798994975
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 73.59798994974874
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 89.321608040201
+        }
+       }
+      }
+     },
+     {
+      "name": "avatar",
+      "spell_name": "Avatar",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 5.934673366834171
+      }
+     },
+     {
+      "name": "battle_stance",
+      "spell_name": "Battle Stance",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "name": "bladestorm",
+      "spell_name": "Bladestorm",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 12138541.662034422,
+      "num_executes": {
+       "mean": 10.115577889447236
+      },
+      "children": [
+       {
+        "name": "bladestorm_mh",
+        "spell_name": "Bladestorm",
+        "school": "physical",
+        "type": "damage",
+        "compound_amount": 5632481.959036025,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 50.75879396984924
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 49.482412060301506
+          }
+         }
+        }
+       },
+       {
+        "name": "mortal_strike_bladestorm_unhinged",
+        "spell_name": "Mortal Strike",
+        "school": "physical",
+        "type": "damage",
+        "compound_amount": 6506059.702998396,
+        "num_executes": {
+         "mean": 49.10050251256281
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 24.91457286432161
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 24.185929648241206
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "charge",
+      "spell_name": "Charge",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "name": "charge_impact",
+      "spell_name": "Charge",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 1076.6027438422295,
+      "num_executes": {
+       "mean": 1.0
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 0.4271356783919598
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 0.5728643216080402
+        }
+       }
+      }
+     },
+     {
+      "name": "cleave",
+      "spell_name": "Cleave",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 521854.30773635814,
+      "num_executes": {
+       "mean": 13.743718592964823
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 6.834170854271357
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 6.909547738693467
+        }
+       }
+      }
+     },
+     {
+      "name": "colossus_smash",
+      "spell_name": "Colossus Smash",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 343370.1046908242,
+      "num_executes": {
+       "mean": 11.27638190954774
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 5.683417085427136
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 5.592964824120603
+        }
+       }
+      }
+     },
+     {
+      "name": "concussive_slam",
+      "spell_name": "Concussive Slam",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 50.246231155778894
+      }
+     },
+     {
+      "name": "deep_wounds",
+      "spell_name": "Deep Wounds",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 5715576.137014892,
+      "num_executes": {
+       "mean": 151.03015075376885
+      },
+      "tick_results": {
+       "crit": {
+        "count": {
+         "mean": 149.78391959798995
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 147.69849246231155
+        }
+       }
+      }
+     },
+     {
+      "name": "devour_morsel",
+      "spell_name": "Devour Morsel",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 628771.4659726333,
+      "num_executes": {
+       "mean": 32.67336683417086
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 14.688442211055277
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 17.944723618090453
+        }
+       }
+      }
+     },
+     {
+      "name": "execute",
+      "spell_name": "Execute",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 14695853.173068954,
+      "num_executes": {
+       "mean": 69.62311557788945
+      },
+      "children": [
+       {
+        "name": "execute_damage",
+        "spell_name": "Execute",
+        "school": "physical",
+        "type": "damage",
+        "compound_amount": 10106548.95495701,
+        "num_executes": {
+         "mean": 69.62311557788945
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 48.62814070351759
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 20.99497487437186
+          }
+         }
+        }
+       },
+       {
+        "name": "reap_the_storm_execute",
+        "spell_name": "Reap the Storm",
+        "school": "physical",
+        "type": "damage",
+        "compound_amount": 4589304.218111943,
+        "num_executes": {
+         "mean": 45.36180904522613
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 22.492462311557787
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 22.86934673366834
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "fatality",
+      "spell_name": "Fatal Mark",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 1083700.4086914242,
+      "num_executes": {
+       "mean": 28.015075376884422
+      },
+      "direct_results": {
+       "hit": {
+        "count": {
+         "mean": 28.015075376884422
+        }
+       }
+      }
+     },
+     {
+      "name": "flask",
+      "spell_name": "Flask of the Blood Knights",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "name": "food",
+      "spell_name": "Harandar Celebration",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "name": "fueled_by_violence",
+      "spell_name": "Fueled by Violence",
+      "school": "physical",
+      "type": "heal",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 436.34170854271355
+      }
+     },
+     {
+      "name": "mortal_strike",
+      "spell_name": "Mortal Strike",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 7679385.330809212,
+      "num_executes": {
+       "mean": 51.60301507537689
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 26.08542713567839
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 25.517587939698494
+        }
+       }
+      }
+     },
+     {
+      "name": "overpower",
+      "spell_name": "Overpower",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 4315825.450932544,
+      "num_executes": {
+       "mean": 41.085427135678394
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 24.974874371859297
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 16.110552763819097
+        }
+       }
+      }
+     },
+     {
+      "name": "perfected_guillotine",
+      "spell_name": "Perfected Guillotine",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 2799234.4675570074,
+      "num_executes": {
+       "mean": 23.115577889447238
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 10.557788944723619
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 12.477386934673367
+        }
+       }
+      }
+     },
+     {
+      "name": "potion",
+      "spell_name": "Light's Potential",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.4924623115577889
+      }
+     },
+     {
+      "name": "rend_dot",
+      "spell_name": "Rend",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 1087026.6190148925,
+      "num_executes": {
+       "mean": 46.50753768844221
+      },
+      "tick_results": {
+       "crit": {
+        "count": {
+         "mean": 70.11557788944724
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 68.74371859296483
+        }
+       }
+      }
+     },
+     {
+      "name": "slam",
+      "spell_name": "Slam",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 6445192.457314294,
+      "num_executes": {
+       "mean": 19.09547738693467
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 11.698492462311558
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 7.396984924623116
+        }
+       }
+      },
+      "children": [
+       {
+        "name": "heroic_strike",
+        "spell_name": "Heroic Strike",
+        "school": "physical",
+        "type": "damage",
+        "compound_amount": 5165573.875089488,
+        "num_executes": {
+         "mean": 31.150753768844222
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 18.70854271356784
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 12.442211055276381
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "slayers_strike",
+      "spell_name": "Slayer's Strike",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 7217874.374102644,
+      "num_executes": {
+       "mean": 68.10552763819095
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 34.12562814070352
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 33.97989949748744
+        }
+       }
+      }
+     },
+     {
+      "name": "storm_bolt",
+      "spell_name": "Storm Bolt",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 38510.144409972854,
+      "num_executes": {
+       "mean": 9.075376884422111
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 4.663316582914573
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 4.4120603015075375
+        }
+       }
+      }
+     },
+     {
+      "name": "venomfang",
+      "spell_name": "Venomfang",
+      "school": "nature",
+      "type": "damage",
+      "compound_amount": 908925.718539878,
+      "num_executes": {
+       "mean": 62.42713567839196
+      },
+      "tick_results": {
+       "crit": {
+        "count": {
+         "mean": 98.79899497487438
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 117.26130653266331
+        }
+       }
+      },
+      "children": [
+       {
+        "name": "venomfang_burst",
+        "spell_name": "Venomfang Burst",
+        "school": "nature",
+        "type": "damage",
+        "compound_amount": 275513.1427589995,
+        "num_executes": {
+         "mean": 61.97989949748744
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 28.407035175879397
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 32.8643216080402
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "wrecking_throw",
+      "spell_name": "Wrecking Throw",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 31116.639271949825,
+      "num_executes": {
+       "mean": 0.5376884422110553
+      },
+      "direct_results": {
+       "hit": {
+        "count": {
+         "mean": 0.5376884422110553
+        }
+       }
+      }
+     }
+    ],
+    "buffs": [
+     {
+      "name": "akilzons_rite",
+      "spell_name": "Akil'zon's Rite",
+      "uptime": 7.791836668933992,
+      "start_count": 1.5527638190954773,
+      "refresh_count": 0.09547738693467336,
+      "interval": 88.03002597402599
+     },
+     {
+      "name": "arcanoweave_insight",
+      "spell_name": "Arcanoweave Insight",
+      "uptime": 51.94089655604878,
+      "start_count": 5.959798994974874,
+      "refresh_count": 4.949748743718593,
+      "interval": 49.852734634146344
+     },
+     {
+      "name": "avatar",
+      "spell_name": "Avatar",
+      "uptime": 38.14276350243015,
+      "start_count": 5.934673366834171,
+      "interval": 55.845062622309214
+     },
+     {
+      "name": "bladestorm",
+      "spell_name": "Bladestorm",
+      "uptime": 14.868767171147898,
+      "start_count": 10.115577889447236,
+      "interval": 30.917816976127316
+     },
+     {
+      "name": "bloodlust",
+      "spell_name": "Bloodlust",
+      "uptime": 13.47819691058106,
+      "start_count": 1.0
+     },
+     {
+      "name": "devoured_strength",
+      "spell_name": "Devoured Strength",
+      "uptime": 20.86407604261683,
+      "start_count": 3.236180904522613,
+      "refresh_count": 29.43718592964824,
+      "interval": 113.00529501084601
+     },
+     {
+      "name": "executioner",
+      "spell_name": "Executioner",
+      "uptime": 97.960996115315,
+      "start_count": 2.2964824120603016,
+      "refresh_count": 65.80402010050251,
+      "interval": 87.6778643811988
+     },
+     {
+      "name": "executioners_precision",
+      "spell_name": "Executioner's Precision",
+      "uptime": 41.70821221160224,
+      "start_count": 43.69346733668342,
+      "refresh_count": 25.92964824120603,
+      "interval": 6.929843463497448
+     },
+     {
+      "name": "fierce_followthrough",
+      "spell_name": "Fierce Followthrough",
+      "uptime": 50.36835618779049,
+      "start_count": 51.0,
+      "interval": 5.8108173644010375
+     },
+     {
+      "name": "halazzis_rite",
+      "spell_name": "Halazzi's Rite",
+      "uptime": 42.673101074036765,
+      "start_count": 6.809045226130653,
+      "refresh_count": 4.180904522613066,
+      "interval": 42.163485049833895
+     },
+     {
+      "name": "heroic_might",
+      "spell_name": "Heroic Might",
+      "uptime": 33.521160205740394,
+      "start_count": 10.27638190954774,
+      "interval": 28.047890046899422
+     },
+     {
+      "name": "heroic_might_accumulator",
+      "spell_name": "Heroic Might",
+      "uptime": 75.61857750217159,
+      "start_count": 11.080402010050252,
+      "refresh_count": 20.07035175879397,
+      "interval": 27.796733940556084
+     },
+     {
+      "name": "imminent_demise",
+      "spell_name": "Imminent Demise",
+      "uptime": 92.73073280660488,
+      "start_count": 10.894472361809045,
+      "refresh_count": 34.46733668341709,
+      "interval": 28.58138123167155
+     },
+     {
+      "name": "janalais_rite",
+      "spell_name": "Jan'alai's Rite",
+      "uptime": 10.422048664367384,
+      "start_count": 2.0,
+      "refresh_count": 0.3015075376884422,
+      "interval": 84.12445021645021
+     },
+     {
+      "name": "lights_potential",
+      "spell_name": "Light's Potential",
+      "uptime": 13.23684955471873,
+      "start_count": 1.4924623115577889,
+      "interval": 305.32235714285713
+     },
+     {
+      "name": "master_of_warfare",
+      "spell_name": "Master of Warfare",
+      "uptime": 97.20703120959075,
+      "start_count": 1.0,
+      "refresh_count": 30.14572864321608,
+      "interval": 149.3474120474207
+     },
+     {
+      "name": "master_of_warfare_proc",
+      "spell_name": "Master of Warfare",
+      "uptime": 16.68259829494201,
+      "start_count": 31.29145728643216,
+      "interval": 9.51160593017695
+     },
+     {
+      "name": "nalorakks_rite",
+      "spell_name": "Nalorakk's Rite",
+      "uptime": 7.813948713606276,
+      "start_count": 1.5728643216080402,
+      "refresh_count": 0.10552763819095477,
+      "interval": 92.01456097560975
+     },
+     {
+      "name": "sudden_death",
+      "spell_name": "Sudden Death",
+      "uptime": 32.22620466622571,
+      "start_count": 34.381909547738694,
+      "refresh_count": 12.417085427135678,
+      "interval": 8.815455044810635
+     },
+     {
+      "name": "venomcursed_ascendance",
+      "spell_name": "Venomcursed Ascendance",
+      "uptime": 38.29540359345319,
+      "start_count": 7.271356783919598,
+      "refresh_count": 3.71356783919598,
+      "interval": 39.24580772200771
+     },
+     {
+      "name": "venomcursed_critical_strike",
+      "spell_name": "Venomcursed Critical Strike",
+      "uptime": 39.05193919844601,
+      "start_count": 7.407035175879397,
+      "refresh_count": 3.748743718592965,
+      "interval": 38.97175528700907
+     },
+     {
+      "name": "violent_euphoria",
+      "spell_name": "Violent Euphoria",
+      "uptime": 26.174521557173037,
+      "start_count": 10.110552763819095,
+      "refresh_count": 0.005025125628140704,
+      "interval": 31.012442144373672
+     },
+     {
+      "name": "voracious_heart_of_ulatek",
+      "spell_name": "Voracious Heart of Ula'tek",
+      "uptime": 20.926726403862933,
+      "start_count": 3.236180904522613,
+      "interval": 113.07665726681128
+     },
+     {
+      "name": "wild_strikes",
+      "spell_name": "Wild Strikes",
+      "uptime": 82.0264469976351,
+      "start_count": 13.522613065326633,
+      "refresh_count": 12.834170854271356,
+      "interval": 22.50710242587601
+     },
+     {
+      "name": "winding_up",
+      "spell_name": "Winding Up",
+      "uptime": 72.37864478263165,
+      "start_count": 41.346733668341706,
+      "refresh_count": 100.44221105527639,
+      "interval": 7.238074224829407
+     }
+    ],
+    "procs": [
+     {
+      "name": "Skyfury (Main Hand)",
+      "interval": 10.780151364306796,
+      "count": 27.1356783919598
+     },
+     {
+      "name": "tactician",
+      "interval": 6.925211352797489,
+      "count": 42.41206030150754
+     }
+    ],
+    "gains": [
+     {
+      "name": "bloodsurge",
+      "rage": {
+       "actual": 164.1678579710145,
+       "overflow": 45.228277294685995,
+       "count": 41.8792270531401
+      }
+     },
+     {
+      "name": "charge_impact",
+      "rage": {
+       "actual": 20.0,
+       "overflow": 0.0,
+       "count": 1.0
+      }
+     },
+     {
+      "name": "execute_refund",
+      "rage": {
+       "actual": 336.02752786521745,
+       "overflow": 0.0,
+       "count": 28.26086956521739
+      }
+     },
+     {
+      "name": "frothing_berserker",
+      "rage": {
+       "actual": 36.30434782608695,
+       "overflow": 0.0,
+       "count": 13.019323671497585
+      }
+     },
+     {
+      "name": "just_warming_up",
+      "rage": {
+       "actual": 154.19481256038645,
+       "overflow": 14.863158454106276,
+       "count": 11.270531400966183
+      }
+     },
+     {
+      "name": "melee_crit",
+      "rage": {
+       "actual": 1551.9983361352538,
+       "overflow": 414.2567363285034,
+       "count": 73.64251207729468
+      }
+     },
+     {
+      "name": "melee_main_hand",
+      "rage": {
+       "actual": 1749.6824007749112,
+       "overflow": 421.8219470512065,
+       "count": 89.3623188405797
+      }
+     }
+    ],
+    "gear": {
+     "head": {
+      "ilevel": 334
+     },
+     "neck": {
+      "ilevel": 344
+     },
+     "shoulders": {
+      "ilevel": 334
+     },
+     "chest": {
+      "ilevel": 344
+     },
+     "waist": {
+      "ilevel": 344
+     },
+     "legs": {
+      "ilevel": 344
+     },
+     "feet": {
+      "ilevel": 331
+     },
+     "wrists": {
+      "ilevel": 331
+     },
+     "hands": {
+      "ilevel": 334
+     },
+     "finger1": {
+      "ilevel": 334
+     },
+     "finger2": {
+      "ilevel": 334
+     },
+     "trinket1": {
+      "ilevel": 344
+     },
+     "trinket2": {
+      "ilevel": 344
+     },
+     "back": {
+      "ilevel": 344
+     },
+     "main_hand": {
+      "ilevel": 344
+     }
+    }
+   }
+  ]
+ }
+}

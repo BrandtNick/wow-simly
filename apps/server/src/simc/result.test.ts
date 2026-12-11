@@ -25,11 +25,56 @@ describe('parseQuickSimResult', () => {
 
   it('keeps the top buffs and the damage timeline', () => {
     expect(result.buffs.length).toBeGreaterThan(0)
-    expect(result.buffs.length).toBeLessThanOrEqual(20)
+    expect(result.buffs.length).toBeLessThanOrEqual(30)
     expect(result.timeline.length).toBeGreaterThan(250)
   })
 
   it('rejects output that is not a json2 report', () => {
     expect(() => parseQuickSimResult({ sim: {} })).toThrow()
+  })
+})
+
+describe('parseQuickSimResult details', () => {
+  const full = JSON.parse(readFileSync(new URL('./fixtures/arms.full.json2.json', import.meta.url), 'utf8'))
+  const result = parseQuickSimResult(full)
+
+  it('reads hits, crit rate and casts per ability', () => {
+    const top = result.abilities[0]!
+    expect(top.casts).toBeGreaterThan(0)
+    expect(top.hits).toBeGreaterThan(0)
+    expect(top.critRate).toBeGreaterThan(0)
+    expect(top.critRate).toBeLessThan(1)
+    expect(top.averageHit! * top.hits!).toBeCloseTo(top.dps * result.fightLength, -3)
+  })
+
+  it('keeps children that add something, and their damage sums to the parent', () => {
+    for (const ability of result.abilities) {
+      const children = ability.children ?? []
+      expect(children.length === 1 && children[0]!.label === ability.label).toBe(false)
+      const sum = children.reduce((total, child) => total + child.dps, 0)
+      expect(sum).toBeLessThanOrEqual(ability.dps + 1)
+    }
+  })
+
+  it('reads buffs, procs, resources, stats and the opener', () => {
+    expect(result.buffs[0]!.starts).toBeGreaterThan(0)
+    expect(result.resources!.map((resource) => resource.name)).toContain('rage')
+    const rage = result.resources!.find((resource) => resource.name === 'rage')!
+    expect(rage.timeline.length).toBeGreaterThan(250)
+    expect(rage.gains.length).toBeGreaterThan(0)
+    expect(rage.overflow).toBeGreaterThanOrEqual(0)
+    expect(result.stats!.primary.name).toBe('strength')
+    expect(result.stats!.secondary.map((stat) => stat.name)).toEqual(['crit', 'haste', 'mastery', 'versatility'])
+    expect(result.stats!.secondary.every((stat) => stat.percent >= 0 && stat.percent < 2)).toBe(true)
+    expect(result.opener![0]!.time).toBe(0)
+    expect(result.opener!.at(-1)!.time).toBeLessThanOrEqual(20)
+  })
+
+  it('reads the spread and sim details', () => {
+    const { min, median, max } = result.spread!
+    expect(min).toBeLessThan(median)
+    expect(median).toBeLessThan(max)
+    expect(result.details).toMatchObject({ fightStyle: 'Patchwerk', targets: 1, maxTime: 300, gameVersion: '12.1.7.71319' })
+    expect(result.details!.events).toBeGreaterThan(0)
   })
 })

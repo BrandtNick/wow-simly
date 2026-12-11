@@ -1,12 +1,69 @@
 import { z } from 'zod'
-import type { Ability, QuickSimResult } from 'shared'
+import type {
+  Ability,
+  BuffUptime,
+  CharacterStats,
+  OpenerStep,
+  Proc,
+  QuickSimResult,
+  Resource,
+  SimDetails,
+} from 'shared'
 
-// The subset of simc's json2 report that we use.
+// The subset of simc's json2 report that we use. Detail sections are optional:
+// a result without them still shows the summary.
+
+const Mean = z.object({ mean: z.number() })
+const Results = z.record(z.string(), z.object({ count: Mean })).nullish()
+
+type StatJson = {
+  name: string
+  spell_name?: string
+  school?: string
+  type: string
+  compound_amount: number
+  num_executes?: { mean: number }
+  direct_results?: Record<string, { count: { mean: number } }> | null
+  tick_results?: Record<string, { count: { mean: number } }> | null
+  children?: StatJson[]
+}
+
+const Stat: z.ZodType<StatJson> = z.lazy(() =>
+  z.object({
+    name: z.string(),
+    spell_name: z.string().optional(),
+    school: z.string().optional(),
+    type: z.string(),
+    compound_amount: z.number(),
+    num_executes: Mean.optional(),
+    direct_results: Results,
+    tick_results: Results,
+    children: z.array(Stat).optional(),
+  }),
+)
+
+const Buff = z.object({
+  name: z.string(),
+  spell_name: z.string().optional(),
+  uptime: z.number(),
+  start_count: z.number().optional(),
+  refresh_count: z.number().optional(),
+  interval: z.number().optional(),
+})
+
 const Json2 = z.object({
   version: z.string(),
   git_revision: z.string(),
   sim: z.object({
-    options: z.object({ iterations: z.number() }),
+    options: z.object({
+      iterations: z.number(),
+      fight_style: z.string().optional(),
+      desired_targets: z.number().optional(),
+      max_time: z.number().optional(),
+      target_error: z.number().optional(),
+      dbc: z.record(z.string(), z.object({ wow_version: z.string() })).optional(),
+    }),
+    statistics: z.object({ elapsed_time_seconds: z.number(), total_events_processed: z.number() }).optional(),
     players: z
       .array(
         z.object({
@@ -15,23 +72,40 @@ const Json2 = z.object({
           level: z.number(),
           specialization: z.string(),
           collected_data: z.object({
-            fight_length: z.object({ mean: z.number() }),
-            dps: z.object({ mean: z.number(), mean_std_dev: z.number() }),
+            fight_length: Mean,
+            dps: z.object({
+              mean: z.number(),
+              mean_std_dev: z.number(),
+              min: z.number().optional(),
+              median: z.number().optional(),
+              max: z.number().optional(),
+              std_dev: z.number().optional(),
+            }),
             timeline_dmg: z.object({ data: z.array(z.number()) }),
+            resource_timelines: z.record(z.string(), z.object({ data: z.array(z.number()) })).optional(),
+            buffed_stats: z
+              .object({
+                attribute: z.record(z.string(), z.number()),
+                stats: z.record(z.string(), z.number()),
+              })
+              .optional(),
+            action_sequence: z
+              // Steps are casts, or waits when nothing was ready: { time, wait }.
+              .array(
+                z.object({
+                  time: z.number(),
+                  name: z.string().optional(),
+                  spell_name: z.string().optional(),
+                  wait: z.number().optional(),
+                }),
+              )
+              .optional(),
           }),
-          stats: z
-            .array(
-              z.object({
-                name: z.string(),
-                spell_name: z.string().optional(),
-                school: z.string().optional(),
-                type: z.string(),
-                compound_amount: z.number(),
-              }),
-            )
-            .default([]),
-          buffs: z
-            .array(z.object({ name: z.string(), spell_name: z.string().optional(), uptime: z.number() }))
+          stats: z.array(Stat).default([]),
+          buffs: z.array(Buff).default([]),
+          procs: z.array(z.object({ name: z.string(), count: z.number(), interval: z.number() })).default([]),
+          gains: z
+            .array(z.looseObject({ name: z.string() }))
             .default([]),
           gear: z.record(z.string(), z.object({ ilevel: z.number() })).default({}),
         }),
@@ -40,10 +114,14 @@ const Json2 = z.object({
   }),
 })
 
+type Player = z.infer<typeof Json2>['sim']['players'][number]
+
 // simc reports a 95% confidence interval as 1.96 standard errors.
 const CONFIDENCE = 1.96
 const OTHER_MIN_SHARE = 0.005
-const MAX_BUFFS = 20
+const MAX_BUFFS = 30
+const OPENER_SECONDS = 20
+const PRIMARY = ['strength', 'agility', 'intellect']
 
 // WoW counts a two-hander twice when there is no off hand.
 const averageItemLevel = (gear: Record<string, { ilevel: number }>): number => {
@@ -55,32 +133,140 @@ const averageItemLevel = (gear: Record<string, { ilevel: number }>): number => {
   return Math.round(average * 10) / 10
 }
 
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
+
+// Hits and crits per fight, of a stat and everything below it. Misses do not count.
+const countHits = (stat: StatJson): { hits: number; crits: number } => {
+  const results = [stat.direct_results, stat.tick_results].flatMap((kinds) =>
+    Object.entries(kinds ?? {}).filter(([kind]) => !/miss|dodge|parry/.test(kind)),
+  )
+  const own = {
+    hits: sum(results.map(([, result]) => result.count.mean)),
+    crits: sum(results.filter(([kind]) => kind.includes('crit')).map(([, result]) => result.count.mean)),
+  }
+  const below = (stat.children ?? []).map(countHits)
+  return { hits: own.hits + sum(below.map((c) => c.hits)), crits: own.crits + sum(below.map((c) => c.crits)) }
+}
+
+const isDamage = (stat: StatJson) => stat.type === 'damage' && stat.compound_amount > 0
+
+const toAbility = (stat: StatJson, fightLength: number, playerDps: number): Ability => {
+  const dps = stat.compound_amount / fightLength
+  const label = stat.spell_name || stat.name
+  const { hits, crits } = countHits(stat)
+  const children = (stat.children ?? [])
+    .filter(isDamage)
+    .map((child) => toAbility(child, fightLength, playerDps))
+    .sort((a, b) => b.dps - a.dps)
+  // A lone child with the same name is the spell's own damage, not worth a row.
+  const shown = children.length === 1 && children[0]!.label === label ? [] : children
+  return {
+    name: stat.name,
+    label,
+    school: stat.school ?? '',
+    dps,
+    share: dps / playerDps,
+    casts: stat.num_executes?.mean ?? 0,
+    hits,
+    critRate: hits > 0 ? crits / hits : 0,
+    averageHit: hits > 0 ? stat.compound_amount / hits : 0,
+    children: shown,
+  }
+}
+
+const toBuffs = (buffs: Player['buffs']): BuffUptime[] =>
+  buffs
+    .filter((buff) => buff.uptime > 0)
+    .sort((a, b) => b.uptime - a.uptime)
+    .slice(0, MAX_BUFFS)
+    .map((buff) => ({
+      name: buff.name,
+      label: buff.spell_name || buff.name,
+      uptime: buff.uptime,
+      starts: buff.start_count,
+      refreshes: buff.refresh_count,
+      interval: buff.interval,
+    }))
+
+// Gains are objects keyed by resource: { name, fury: { actual, overflow } }.
+const GainAmounts = z.object({ actual: z.number(), overflow: z.number() })
+
+const toResources = (player: Player): Resource[] =>
+  Object.entries(player.collected_data.resource_timelines ?? {})
+    .filter(([name]) => name !== 'health')
+    .map(([name, { data }]) => {
+      const gains = player.gains
+        .flatMap((gain) => {
+          const amounts = GainAmounts.safeParse(gain[name])
+          return amounts.success ? [{ source: gain.name, amount: amounts.data.actual, overflow: amounts.data.overflow }] : []
+        })
+        .sort((a, b) => b.amount - a.amount)
+      const gained = sum(gains.map((gain) => gain.amount + gain.overflow))
+      return {
+        name,
+        timeline: data.map((value) => Math.round(value * 10) / 10),
+        gains,
+        overflow: gained > 0 ? sum(gains.map((gain) => gain.overflow)) / gained : 0,
+      }
+    })
+
+const toStats = ({ attribute, stats }: { attribute: Record<string, number>; stats: Record<string, number> }): CharacterStats => {
+  const primary = PRIMARY.map((name) => ({ name, value: attribute[name] ?? 0 })).sort((a, b) => b.value - a.value)[0]!
+  const crit = Math.max(stats.spell_crit ?? 0, stats.attack_crit ?? 0)
+  // simc stores haste as a speed multiplier: 1 / (1 + haste).
+  const haste = 1 / Math.min(stats.spell_haste ?? 1, stats.attack_haste ?? 1) - 1
+  return {
+    primary,
+    secondary: [
+      { name: 'crit', rating: stats.crit_rating ?? 0, percent: crit },
+      { name: 'haste', rating: stats.haste_rating ?? 0, percent: haste },
+      { name: 'mastery', rating: stats.mastery_rating ?? 0, percent: stats.mastery_value ?? 0 },
+      { name: 'versatility', rating: stats.versatility_rating ?? 0, percent: stats.damage_versatility ?? 0 },
+    ],
+  }
+}
+
+type SequenceStep = { time: number; name?: string; spell_name?: string; wait?: number }
+
+const toOpener = (sequence: SequenceStep[]): OpenerStep[] =>
+  sequence
+    .filter((step) => step.time <= OPENER_SECONDS)
+    .map(({ time, name, spell_name, wait }) =>
+      name ? { time, name, label: spell_name || name } : { time, name: 'wait', label: `Wait ${(wait ?? 0).toFixed(1)} s` },
+    )
+
+const toDetails = (report: z.infer<typeof Json2>): SimDetails | undefined => {
+  const { options, statistics } = report.sim
+  if (!statistics || !options.fight_style) return undefined
+  return {
+    fightStyle: options.fight_style,
+    targets: options.desired_targets ?? 1,
+    maxTime: options.max_time ?? 0,
+    targetError: options.target_error ?? 0,
+    gameVersion: (options.dbc?.Live ?? Object.values(options.dbc ?? {})[0])?.wow_version ?? '',
+    elapsedSeconds: statistics.elapsed_time_seconds,
+    events: statistics.total_events_processed,
+  }
+}
+
 export const parseQuickSimResult = (json: unknown): QuickSimResult => {
   const report = Json2.parse(json)
   const player = report.sim.players[0]!
-  const { fight_length, dps, timeline_dmg } = player.collected_data
+  const { fight_length, dps, timeline_dmg, buffed_stats, action_sequence } = player.collected_data
   const fightLength = fight_length.mean
 
-  const abilities: Ability[] = player.stats
-    .filter((stat) => stat.type === 'damage' && stat.compound_amount > 0)
-    .map((stat) => {
-      const abilityDps = stat.compound_amount / fightLength
-      return {
-        name: stat.name,
-        label: stat.spell_name || stat.name,
-        school: stat.school ?? '',
-        dps: abilityDps,
-        share: abilityDps / dps.mean,
-      }
-    })
+  const abilities = player.stats
+    .filter(isDamage)
+    .map((stat) => toAbility(stat, fightLength, dps.mean))
     .sort((a, b) => b.dps - a.dps)
 
   // Pets and other actors are not in the player's stats; show them as one row.
-  const otherDps = dps.mean - abilities.reduce((sum, ability) => sum + ability.dps, 0)
+  const otherDps = dps.mean - sum(abilities.map((ability) => ability.dps))
   if (otherDps / dps.mean > OTHER_MIN_SHARE) {
     abilities.push({ name: 'other', label: 'Other (pets, procs)', school: '', dps: otherDps, share: otherDps / dps.mean })
   }
 
+  const { min, median, max, std_dev } = dps
   return {
     player: {
       name: player.name,
@@ -94,12 +280,17 @@ export const parseQuickSimResult = (json: unknown): QuickSimResult => {
     fightLength,
     iterations: report.sim.options.iterations,
     abilities,
-    buffs: player.buffs
-      .filter((buff) => buff.uptime > 0)
-      .sort((a, b) => b.uptime - a.uptime)
-      .slice(0, MAX_BUFFS)
-      .map((buff) => ({ name: buff.name, label: buff.spell_name || buff.name, uptime: buff.uptime })),
+    buffs: toBuffs(player.buffs),
     timeline: timeline_dmg.data.map(Math.round),
     simc: { version: report.version, gitRevision: report.git_revision },
+    spread:
+      min !== undefined && median !== undefined && max !== undefined && std_dev !== undefined
+        ? { min, median, max, stdDev: std_dev }
+        : undefined,
+    procs: player.procs.sort((a, b) => b.count - a.count) satisfies Proc[],
+    resources: toResources(player),
+    stats: buffed_stats && toStats(buffed_stats),
+    opener: action_sequence && toOpener(action_sequence),
+    details: toDetails(report),
   }
 }

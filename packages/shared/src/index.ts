@@ -82,8 +82,51 @@ export type Character = {
 
 export type ParseResult = { character: Character; warnings: string[] }
 
-export type Ability = { name: string; label: string; school: string; dps: number; share: number }
-export type BuffUptime = { name: string; label: string; uptime: number }
+// Detail fields are optional: results stored before they existed lack them.
+export type Ability = {
+  name: string
+  label: string
+  school: string
+  dps: number
+  share: number // of the player's DPS
+  casts?: number // per fight
+  hits?: number // per fight, direct hits and ticks of this ability and its children
+  critRate?: number // 0-1, of hits
+  averageHit?: number
+  children?: Ability[] // e.g. the damage part of a spell, or a spell it triggers
+}
+export type BuffUptime = {
+  name: string
+  label: string
+  uptime: number // percent of the fight
+  starts?: number // per fight
+  refreshes?: number // per fight
+  interval?: number // seconds between starts
+}
+export type Proc = { name: string; count: number; interval: number }
+export type ResourceGain = { source: string; amount: number; overflow: number }
+export type Resource = {
+  name: string // e.g. "fury"
+  timeline: number[] // average amount per second
+  gains: ResourceGain[] // per fight, largest first
+  overflow: number // share of gains lost to the cap, 0-1
+}
+export type CharacterStat = { name: string; rating: number; percent: number }
+export type CharacterStats = {
+  primary: { name: string; value: number }
+  secondary: CharacterStat[] // crit, haste, mastery, versatility
+}
+export type OpenerStep = { time: number; name: string; label: string }
+export type DpsSpread = { min: number; median: number; max: number; stdDev: number }
+export type SimDetails = {
+  fightStyle: string
+  targets: number
+  maxTime: number
+  targetError: number
+  gameVersion: string // game data build simc used, e.g. "12.1.7.71371"
+  elapsedSeconds: number
+  events: number
+}
 
 export type Stat = 'Strength' | 'Agility' | 'Intellect' | 'Crit' | 'Haste' | 'Mastery' | 'Versatility'
 
@@ -110,6 +153,12 @@ export type QuickSimResult = {
   buffs: BuffUptime[]
   timeline: number[]
   simc: { version: string; gitRevision: string }
+  spread?: DpsSpread
+  procs?: Proc[]
+  resources?: Resource[]
+  stats?: CharacterStats
+  opener?: OpenerStep[]
+  details?: SimDetails
   statWeights?: StatWeights
   topGear?: TopGear
   droptimizer?: Droptimizer
