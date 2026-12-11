@@ -41,6 +41,7 @@ const Row = ({ ability, top, depth, open, onToggle }: {
           <span className="w-4" />
         )}
         <SpellLink spellId={ability.spellId} name={displayName(ability.label)} icon="small" />
+        {ability.pet && <span className="rounded-md bg-raised px-1.5 text-xs text-muted">pet</span>}
       </span>
     </td>
     <td className="hidden w-40 py-2 pr-3 sm:table-cell">{depth === 0 && <ShareBar share={ability.share} top={top} />}</td>

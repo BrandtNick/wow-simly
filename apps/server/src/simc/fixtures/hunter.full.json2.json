@@ -1,0 +1,2726 @@
+{
+ "version": "1210-01",
+ "git_revision": "77b9685",
+ "sim": {
+  "options": {
+   "iterations": 207,
+   "fight_style": "Patchwerk",
+   "desired_targets": 1,
+   "max_time": 300.0,
+   "target_error": 0.0,
+   "dbc": {
+    "Live": {
+     "wow_version": "12.1.7.71319"
+    },
+    "PTR": {
+     "wow_version": "12.2.0.71371"
+    },
+    "version_used": "Live"
+   }
+  },
+  "statistics": {
+   "elapsed_time_seconds": 0.157171964,
+   "total_events_processed": 2486223
+  },
+  "players": [
+   {
+    "name": "MID2_Hunter_Beast_Mastery",
+    "race": "dwarf",
+    "level": 90,
+    "specialization": "Beast Mastery Hunter",
+    "collected_data": {
+     "fight_length": {
+      "mean": 299.6230201005026
+     },
+     "dps": {
+      "mean": 266608.9795283851,
+      "mean_std_dev": 428.80734194139086,
+      "min": 249720.22803261993,
+      "median": 267473.121139756,
+      "max": 280320.02659335715,
+      "std_dev": 6049.07195890951
+     },
+     "timeline_dmg": {
+      "data": [
+       137455,
+       190450,
+       346471,
+       609451,
+       163230,
+       566892,
+       597816,
+       365449,
+       430073,
+       616950,
+       370450,
+       480705,
+       543098,
+       441689,
+       239155,
+       855822,
+       427409,
+       413770,
+       385507,
+       381190,
+       235439,
+       341218,
+       157046,
+       237153,
+       201069,
+       201441,
+       154640,
+       248983,
+       149049,
+       239769,
+       226226,
+       350949,
+       347837,
+       549605,
+       477066,
+       579853,
+       495785,
+       602350,
+       476303,
+       497654,
+       412332,
+       439818,
+       354529,
+       286756,
+       241382,
+       218038,
+       307334,
+       353720,
+       264481,
+       202278,
+       218475,
+       197407,
+       157097,
+       140046,
+       138980,
+       112386,
+       139500,
+       115649,
+       134673,
+       106272,
+       138129,
+       168954,
+       246361,
+       346209,
+       286055,
+       374328,
+       339366,
+       400561,
+       379377,
+       415205,
+       376146,
+       391328,
+       343905,
+       392606,
+       233198,
+       280369,
+       199939,
+       210877,
+       147780,
+       175678,
+       118921,
+       184567,
+       189015,
+       242979,
+       204676,
+       193399,
+       158590,
+       168155,
+       127187,
+       141241,
+       107816,
+       204315,
+       232174,
+       358212,
+       359018,
+       408674,
+       362638,
+       437089,
+       381798,
+       399332,
+       391441,
+       448603,
+       409852,
+       418025,
+       364483,
+       323103,
+       319822,
+       270713,
+       238561,
+       196972,
+       206818,
+       166853,
+       162589,
+       155122,
+       154068,
+       149830,
+       140378,
+       158891,
+       186928,
+       216180,
+       201345,
+       198624,
+       223796,
+       294366,
+       318654,
+       355608,
+       340030,
+       368264,
+       353173,
+       360620,
+       321308,
+       333182,
+       282953,
+       317983,
+       240541,
+       231070,
+       187204,
+       210163,
+       144900,
+       188060,
+       131249,
+       168066,
+       135947,
+       158508,
+       137723,
+       174578,
+       133573,
+       152632,
+       120665,
+       154769,
+       124321,
+       162711,
+       196265,
+       316422,
+       408975,
+       469078,
+       363748,
+       368309,
+       354157,
+       385715,
+       327340,
+       342048,
+       303653,
+       331876,
+       286309,
+       280537,
+       218948,
+       202103,
+       157127,
+       167712,
+       126573,
+       146382,
+       118075,
+       148928,
+       132402,
+       153125,
+       130853,
+       160184,
+       131727,
+       158608,
+       134321,
+       168624,
+       194003,
+       342324,
+       466512,
+       591018,
+       511640,
+       492533,
+       428190,
+       447479,
+       392812,
+       360002,
+       352792,
+       396189,
+       379577,
+       359843,
+       340075,
+       313008,
+       265629,
+       286318,
+       210668,
+       224799,
+       169240,
+       164257,
+       144477,
+       154991,
+       132364,
+       135721,
+       119319,
+       143559,
+       132523,
+       145103,
+       167529,
+       238284,
+       339064,
+       480193,
+       429148,
+       450122,
+       389647,
+       406873,
+       336271,
+       357316,
+       283434,
+       330924,
+       268266,
+       288884,
+       212131,
+       223716,
+       210890,
+       214956,
+       175183,
+       197552,
+       180759,
+       194460,
+       185355,
+       181759,
+       178186,
+       174280,
+       147793,
+       142932,
+       134659,
+       142503,
+       136176,
+       203440,
+       235536,
+       319296,
+       346398,
+       452588,
+       410275,
+       449460,
+       378956,
+       390098,
+       337011,
+       346741,
+       305131,
+       307007,
+       257417,
+       239636,
+       184099,
+       185157,
+       166000,
+       158019,
+       147430,
+       158766,
+       165013,
+       156605,
+       182820,
+       180685,
+       162497,
+       197597,
+       164985,
+       172688,
+       181471,
+       235960,
+       284779,
+       388845,
+       361404,
+       468749,
+       387378,
+       503024,
+       428407,
+       463719,
+       444852,
+       509393,
+       458280,
+       535952,
+       350042,
+       424515,
+       280222,
+       327270,
+       218331,
+       225711,
+       161633,
+       172852,
+       131249,
+       153208,
+       125457,
+       151945,
+       120639,
+       153899,
+       144274,
+       184091,
+       159491,
+       207444,
+       262835,
+       355869,
+       383446,
+       462622,
+       406920,
+       456709,
+       439321,
+       440114,
+       397383,
+       406253,
+       356973,
+       407119,
+       345172,
+       322176,
+       262268,
+       320180,
+       258296,
+       290567,
+       187338,
+       225040,
+       172810,
+       163499,
+       148043,
+       172054,
+       127400,
+       160561,
+       131673,
+       151100,
+       129997,
+       170745,
+       227211,
+       285945,
+       329244,
+       349642,
+       412648,
+       426406,
+       379696,
+       397708,
+       401833,
+       369841,
+       371379,
+       353106,
+       256007,
+       349831,
+       162156,
+       270034,
+       188270,
+       132342,
+       113446,
+       239446,
+       68064,
+       126911,
+       137444,
+       85775,
+       68328
+      ]
+     },
+     "resource_timelines": {
+      "focus": {
+       "data": [
+        0.0,
+        100.0,
+        100.0,
+        93.3,
+        70.6,
+        61.8,
+        72.8,
+        68.0,
+        66.7,
+        74.9,
+        64.9,
+        54.8,
+        56.0,
+        62.8,
+        63.5,
+        60.9,
+        57.0,
+        65.0,
+        71.3,
+        62.0,
+        68.5,
+        67.2,
+        56.3,
+        65.0,
+        68.6,
+        46.6,
+        53.3,
+        65.0,
+        48.7,
+        47.9,
+        58.5,
+        70.9,
+        90.6,
+        87.8,
+        88.0,
+        79.0,
+        72.2,
+        72.4,
+        74.7,
+        67.7,
+        71.5,
+        70.1,
+        70.6,
+        66.4,
+        58.2,
+        55.2,
+        52.1,
+        52.8,
+        59.2,
+        64.0,
+        58.2,
+        55.6,
+        57.2,
+        60.5,
+        59.8,
+        55.1,
+        48.3,
+        44.7,
+        46.2,
+        47.8,
+        48.5,
+        50.8,
+        61.2,
+        69.5,
+        74.2,
+        83.2,
+        79.0,
+        73.0,
+        72.7,
+        71.8,
+        77.0,
+        74.6,
+        73.0,
+        73.0,
+        70.9,
+        67.5,
+        66.2,
+        63.6,
+        64.9,
+        63.9,
+        58.6,
+        55.6,
+        50.8,
+        49.2,
+        54.6,
+        59.7,
+        56.9,
+        54.4,
+        56.7,
+        55.4,
+        63.6,
+        60.8,
+        69.5,
+        79.0,
+        81.3,
+        82.7,
+        76.5,
+        72.2,
+        73.0,
+        77.7,
+        77.6,
+        70.4,
+        71.8,
+        75.0,
+        78.0,
+        72.3,
+        72.1,
+        68.9,
+        66.8,
+        65.5,
+        63.9,
+        56.7,
+        53.8,
+        48.5,
+        49.0,
+        51.1,
+        52.5,
+        48.9,
+        43.9,
+        40.7,
+        43.8,
+        51.5,
+        60.2,
+        74.7,
+        79.7,
+        80.5,
+        82.1,
+        74.3,
+        74.4,
+        74.5,
+        75.1,
+        71.0,
+        68.7,
+        67.8,
+        69.3,
+        71.4,
+        66.3,
+        63.3,
+        63.7,
+        65.1,
+        66.2,
+        65.3,
+        62.7,
+        55.9,
+        51.1,
+        50.4,
+        52.6,
+        55.2,
+        50.0,
+        46.0,
+        42.8,
+        42.6,
+        51.3,
+        63.5,
+        72.6,
+        75.4,
+        79.9,
+        78.3,
+        73.3,
+        71.6,
+        77.1,
+        76.4,
+        74.8,
+        70.4,
+        71.4,
+        70.3,
+        69.3,
+        66.2,
+        63.6,
+        57.6,
+        59.3,
+        58.0,
+        59.2,
+        55.1,
+        51.2,
+        53.6,
+        56.2,
+        58.4,
+        54.8,
+        54.5,
+        57.1,
+        56.0,
+        59.1,
+        69.3,
+        75.6,
+        78.3,
+        80.5,
+        77.1,
+        72.9,
+        74.8,
+        75.2,
+        75.8,
+        73.2,
+        72.8,
+        74.0,
+        74.6,
+        73.3,
+        67.2,
+        65.0,
+        65.2,
+        66.7,
+        65.5,
+        61.1,
+        55.1,
+        49.9,
+        46.9,
+        47.1,
+        49.8,
+        48.7,
+        46.1,
+        44.9,
+        46.1,
+        53.1,
+        63.1,
+        70.7,
+        78.7,
+        80.6,
+        78.7,
+        75.4,
+        71.5,
+        75.5,
+        75.1,
+        72.6,
+        70.4,
+        70.5,
+        69.9,
+        69.1,
+        68.1,
+        62.5,
+        63.3,
+        65.4,
+        64.7,
+        64.5,
+        59.2,
+        57.5,
+        52.8,
+        53.0,
+        52.8,
+        52.9,
+        48.1,
+        45.7,
+        47.4,
+        50.8,
+        55.7,
+        62.5,
+        71.1,
+        78.4,
+        78.4,
+        80.0,
+        75.0,
+        74.6,
+        75.3,
+        74.6,
+        73.5,
+        73.0,
+        70.9,
+        70.5,
+        67.3,
+        67.7,
+        63.4,
+        62.2,
+        61.9,
+        59.3,
+        57.1,
+        55.7,
+        54.0,
+        56.9,
+        56.8,
+        56.1,
+        55.8,
+        56.7,
+        56.5,
+        55.4,
+        58.7,
+        65.5,
+        70.2,
+        78.7,
+        81.2,
+        74.7,
+        71.3,
+        77.6,
+        75.2,
+        74.0,
+        73.1,
+        73.2,
+        74.4,
+        73.6,
+        70.2,
+        68.0,
+        66.3,
+        71.0,
+        64.8,
+        63.9,
+        58.9,
+        55.6,
+        53.3,
+        53.1,
+        53.4,
+        49.9,
+        48.1,
+        51.3,
+        46.1,
+        49.9,
+        50.1,
+        65.4,
+        73.7,
+        75.8,
+        80.8,
+        76.0,
+        77.2,
+        75.2,
+        73.5,
+        74.8,
+        70.7,
+        66.6,
+        64.0,
+        70.5,
+        66.3,
+        65.1,
+        62.4,
+        61.0,
+        62.9,
+        62.1,
+        59.4,
+        56.5,
+        53.8,
+        53.6,
+        49.7,
+        47.9,
+        48.7,
+        46.4,
+        49.3,
+        49.5,
+        44.5,
+        59.2,
+        65.0,
+        72.5,
+        76.9,
+        80.2,
+        72.9,
+        76.1,
+        72.3,
+        76.2,
+        67.0,
+        75.2,
+        68.3,
+        70.5,
+        73.2,
+        65.8,
+        63.8,
+        66.7,
+        58.6,
+        61.0,
+        60.8,
+        54.2,
+        47.0,
+        61.1,
+        31.3,
+        48.8,
+        62.5
+       ]
+      }
+     },
+     "buffed_stats": {
+      "attribute": {
+       "strength": 380.0,
+       "agility": 2822.0,
+       "stamina": 47723.0,
+       "intellect": 523.0
+      },
+      "resources": {
+       "focus": 100.0
+      },
+      "stats": {
+       "spell_power": 523.0,
+       "attack_power": 2963.0,
+       "spell_crit": 0.3323913043478261,
+       "attack_crit": 0.3323913043478261,
+       "spell_haste": 0.7671572986299269,
+       "attack_haste": 0.7671572986299269,
+       "spell_cast_speed": 0.7671572986299269,
+       "auto_attack_speed": 0.7671572986299269,
+       "mastery_value": 0.7447173913043479,
+       "damage_versatility": 0.04981481481481481,
+       "heal_versatility": 0.04981481481481481,
+       "mitigation_versatility": 0.024907407407407406,
+       "crit_rating": 885.0,
+       "crit_pct": 0.3323913043478261,
+       "haste_rating": 1223.0,
+       "haste_pct": 0.30351363636363615,
+       "mastery_rating": 1205.0,
+       "mastery_pct": 0.7447173913043479,
+       "versatility_rating": 107.0,
+       "versatility_pct": 0.04981481481481481,
+       "avoidance_rating": 19.0,
+       "avoidance_pct": 0.005162969778270266,
+       "leech_rating": 221.0,
+       "leech_pct": 0.03202852831160927,
+       "speed_pct": 7.28,
+       "armor": 1740.0,
+       "dodge": 0.1600233182784019
+      }
+     },
+     "action_sequence": [
+      {
+       "time": 0.0,
+       "name": "auto_attack",
+       "spell_name": ""
+      },
+      {
+       "time": 0.0,
+       "name": "potion",
+       "spell_name": "Potion of Recklessness"
+      },
+      {
+       "time": 0.0,
+       "name": "use_item_voracious_heart_of_ulatek",
+       "spell_name": ""
+      },
+      {
+       "time": 0.0,
+       "name": "barbed_shot",
+       "spell_name": "Barbed Shot"
+      },
+      {
+       "time": 0.75,
+       "name": "barbed_shot",
+       "spell_name": "Barbed Shot"
+      },
+      {
+       "time": 1.5,
+       "name": "bestial_wrath",
+       "spell_name": "Bestial Wrath"
+      },
+      {
+       "time": 2.25,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 3.0,
+       "name": "barbed_shot",
+       "spell_name": "Barbed Shot"
+      },
+      {
+       "time": 3.75,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 4.5,
+       "name": "barbed_shot",
+       "spell_name": "Barbed Shot"
+      },
+      {
+       "time": 5.25,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 6.0,
+       "name": "cobra_shot",
+       "spell_name": "Cobra Shot"
+      },
+      {
+       "time": 6.75,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 7.5,
+       "name": "barbed_shot",
+       "spell_name": "Barbed Shot"
+      },
+      {
+       "time": 8.25,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 9.0,
+       "name": "cobra_shot",
+       "spell_name": "Cobra Shot"
+      },
+      {
+       "time": 9.75,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 10.5,
+       "name": "cobra_shot",
+       "spell_name": "Cobra Shot"
+      },
+      {
+       "time": 11.25,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 12.0,
+       "name": "barbed_shot",
+       "spell_name": "Barbed Shot"
+      },
+      {
+       "time": 12.898,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 13.648,
+       "name": "cobra_shot",
+       "spell_name": "Cobra Shot"
+      },
+      {
+       "time": 14.398,
+       "name": "cobra_shot",
+       "spell_name": "Cobra Shot"
+      },
+      {
+       "time": 15.148,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 15.898,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 16.648,
+       "name": "barbed_shot",
+       "spell_name": "Barbed Shot"
+      },
+      {
+       "time": 17.398,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 18.148,
+       "name": "cobra_shot",
+       "spell_name": "Cobra Shot"
+      },
+      {
+       "time": 18.898,
+       "name": "kill_command",
+       "spell_name": "Kill Command"
+      },
+      {
+       "time": 19.648,
+       "name": "barbed_shot",
+       "spell_name": "Barbed Shot"
+      }
+     ]
+    },
+    "stats": [
+     {
+      "id": 1310088,
+      "name": "acidbrood_scourge",
+      "spell_name": "Acidbrood Scourge",
+      "school": "nature",
+      "type": "damage",
+      "compound_amount": 274834.3628423688,
+      "num_executes": {
+       "mean": 24.251256281407034
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 10.482412060301508
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 13.768844221105528
+        }
+       }
+      }
+     },
+     {
+      "id": 1264426,
+      "name": "augmentation",
+      "spell_name": "Void-Touched",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "id": 75,
+      "name": "auto_shot",
+      "spell_name": "Auto Shot",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 4869073.707676442,
+      "num_executes": {
+       "mean": 144.47738693467338
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 60.06030150753769
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 84.06030150753769
+        }
+       }
+      }
+     },
+     {
+      "id": 217200,
+      "name": "barbed_shot",
+      "spell_name": "Barbed Shot",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 16760454.683284985,
+      "num_executes": {
+       "mean": 65.68341708542714
+      },
+      "tick_results": {
+       "crit": {
+        "count": {
+         "mean": 122.49246231155779
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 117.24120603015075
+        }
+       }
+      }
+     },
+     {
+      "id": 19574,
+      "name": "bestial_wrath",
+      "spell_name": "Bestial Wrath",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 10.336683417085426
+      }
+     },
+     {
+      "id": 471936,
+      "name": "boar_charge",
+      "spell_name": "Boar Charge",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 3016457.4441476148,
+      "num_executes": {
+       "mean": 0.0
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 3.542713567839196
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 5.36180904522613
+        }
+       }
+      },
+      "children": [
+       {
+        "id": 471938,
+        "name": "boar_charge_cleave",
+        "spell_name": "Boar Charge",
+        "school": "physical",
+        "type": "damage",
+        "compound_amount": 1666326.546566256,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 3.814070351758794
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 5.090452261306533
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": 193455,
+      "name": "cobra_shot",
+      "spell_name": "Cobra Shot",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 8325021.191934818,
+      "num_executes": {
+       "mean": 94.96482412060301
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 67.61809045226131
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 27.025125628140703
+        }
+       }
+      }
+     },
+     {
+      "id": 193455,
+      "name": "cobra_shot_snakeskin_quiver",
+      "spell_name": "Cobra Shot",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 1739965.1192993436,
+      "num_executes": {
+       "mean": 0.0
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 15.236180904522612
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 6.346733668341709
+        }
+       }
+      }
+     },
+     {
+      "id": 1305374,
+      "name": "devour_morsel",
+      "spell_name": "Devour Morsel",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 654001.8757942261,
+      "num_executes": {
+       "mean": 35.8391959798995
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 14.447236180904522
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 21.185929648241206
+        }
+       }
+      }
+     },
+     {
+      "id": 1235110,
+      "name": "flask",
+      "spell_name": "Flask of the Blood Knights",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "id": 1259659,
+      "name": "food",
+      "spell_name": "Silvermoon Parade",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "id": 34026,
+      "name": "kill_command",
+      "spell_name": "Kill Command",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 112.52261306532664
+      }
+     },
+     {
+      "id": 1236994,
+      "name": "potion",
+      "spell_name": "Potion of Recklessness",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.5025125628140703
+      }
+     },
+     {
+      "id": 1325140,
+      "name": "rune_of_critical_mass",
+      "spell_name": "Rune of Critical Mass",
+      "school": "fire",
+      "type": "damage",
+      "compound_amount": 434255.95811788796,
+      "num_executes": {
+       "mean": 7.326633165829146
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 2.8944723618090453
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 4.432160804020101
+        }
+       }
+      }
+     },
+     {
+      "id": 1286970,
+      "name": "rune_of_unleashed_fire",
+      "spell_name": "Rune of Unleashed Fire",
+      "school": "fire",
+      "type": "damage",
+      "compound_amount": 397517.03140401683,
+      "num_executes": {
+       "mean": 49.914572864321606
+      },
+      "direct_results": {
+       "hit": {
+        "count": {
+         "mean": 49.914572864321606
+        }
+       }
+      },
+      "children": [
+       {
+        "id": 1287663,
+        "name": "rune_of_unleashed_fire_lingering",
+        "spell_name": "Rune of Lingering",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 93538.3115241844,
+        "num_executes": {
+         "mean": 49.914572864321606
+        },
+        "tick_results": {
+         "hit": {
+          "count": {
+           "mean": 245.63316582914572
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": 201594,
+      "name": "stampede_tick",
+      "spell_name": "Stampede",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 1769702.9806253242,
+      "num_executes": {
+       "mean": 0.0
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 37.18090452261306
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 54.51256281407035
+        }
+       }
+      }
+     },
+     {
+      "id": 883,
+      "name": "summon_pet",
+      "spell_name": "Call Pet 1",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "id": 1310209,
+      "name": "void_eruption",
+      "spell_name": "Void Eruption",
+      "school": "shadow",
+      "type": "damage",
+      "compound_amount": 271489.8347982135,
+      "num_executes": {
+       "mean": 32.120603015075375
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 13.64321608040201
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 18.477386934673365
+        }
+       }
+      }
+     }
+    ],
+    "stats_pets": {
+     "duck": [
+      {
+       "id": 344572,
+       "name": "bestial_wrath",
+       "spell_name": "Bestial Wrath",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 540110.3295003399,
+       "num_executes": {
+        "mean": 10.336683417085426
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 4.025125628140704
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 6.311557788944723
+         }
+        }
+       }
+      },
+      {
+       "id": 321538,
+       "name": "bloodshed",
+       "spell_name": "Bloodshed",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 2475758.651788037,
+       "num_executes": {
+        "mean": 10.336683417085426
+       },
+       "tick_results": {
+        "hit": {
+         "count": {
+          "mean": 121.36683417085428
+         }
+        }
+       }
+      },
+      {
+       "id": 16827,
+       "name": "claw",
+       "spell_name": "Claw",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 1121154.2865519784,
+       "num_executes": {
+        "mean": 95.16582914572864
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 38.78894472361809
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 56.37688442211055
+         }
+        }
+       }
+      },
+      {
+       "id": 83381,
+       "name": "kill_command",
+       "spell_name": "Kill Command",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 5496231.407077211,
+       "num_executes": {
+        "mean": 0.0
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 46.688442211055275
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 65.83417085427136
+         }
+        }
+       }
+      },
+      {
+       "id": 0,
+       "name": "melee",
+       "spell_name": "",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 798090.6117462029,
+       "num_executes": {
+        "mean": 301.5427135678392
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 124.41708542713567
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 177.12562814070353
+         }
+        }
+       }
+      },
+      {
+       "id": 201754,
+       "name": "stomp",
+       "spell_name": "Stomp",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 977632.793743778,
+       "num_executes": {
+        "mean": 65.68341708542714
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 27.055276381909547
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 38.62814070351759
+         }
+        }
+       }
+      },
+      {
+       "id": 201754,
+       "name": "stomp_2pc",
+       "spell_name": "Stomp",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 487974.24586733157,
+       "num_executes": {
+        "mean": 65.68341708542714
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 26.979899497487438
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 38.7035175879397
+         }
+        }
+       }
+      },
+      {
+       "id": 201754,
+       "name": "thundering_hooves",
+       "spell_name": "Stomp",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 304941.2352638797,
+       "num_executes": {
+        "mean": 10.336683417085426
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 4.100502512562814
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 6.236180904522613
+         }
+        }
+       }
+      }
+     ],
+     "animal_companion": [
+      {
+       "id": 344572,
+       "name": "bestial_wrath",
+       "spell_name": "Bestial Wrath",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 552054.9514877014,
+       "num_executes": {
+        "mean": 10.336683417085426
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 4.316582914572864
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 6.0201005025125625
+         }
+        }
+       }
+      },
+      {
+       "id": 321538,
+       "name": "bloodshed",
+       "spell_name": "Bloodshed",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 2475758.651788037,
+       "num_executes": {
+        "mean": 10.336683417085426
+       },
+       "tick_results": {
+        "hit": {
+         "count": {
+          "mean": 121.36683417085428
+         }
+        }
+       }
+      },
+      {
+       "id": 83381,
+       "name": "kill_command",
+       "spell_name": "Kill Command",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 5456631.796005662,
+       "num_executes": {
+        "mean": 0.0
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 45.85929648241206
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 66.66331658291458
+         }
+        }
+       }
+      },
+      {
+       "id": 0,
+       "name": "melee",
+       "spell_name": "",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 800402.2224778172,
+       "num_executes": {
+        "mean": 301.51256281407035
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 125.10552763819095
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 176.4070351758794
+         }
+        }
+       }
+      },
+      {
+       "id": 201754,
+       "name": "stomp",
+       "spell_name": "Stomp",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 975942.107484347,
+       "num_executes": {
+        "mean": 65.68341708542714
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 26.934673366834172
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 38.74874371859296
+         }
+        }
+       }
+      },
+      {
+       "id": 201754,
+       "name": "stomp_2pc",
+       "spell_name": "Stomp",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 488830.7529798182,
+       "num_executes": {
+        "mean": 65.68341708542714
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 27.105527638190956
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 38.57788944723618
+         }
+        }
+       }
+      },
+      {
+       "id": 201754,
+       "name": "thundering_hooves",
+       "spell_name": "Stomp",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 301376.4158390255,
+       "num_executes": {
+        "mean": 10.336683417085426
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 3.9396984924623117
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 6.396984924623116
+         }
+        }
+       }
+      }
+     ],
+     "natures_ally_pet": [
+      {
+       "id": 344572,
+       "name": "bestial_wrath",
+       "spell_name": "Bestial Wrath",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 695762.6236299076,
+       "num_executes": {
+        "mean": 10.27638190954774
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 4.160804020100502
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 6.115577889447236
+         }
+        }
+       }
+      },
+      {
+       "id": 321538,
+       "name": "bloodshed",
+       "spell_name": "Bloodshed",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 2482811.9702013764,
+       "num_executes": {
+        "mean": 10.336683417085426
+       },
+       "tick_results": {
+        "hit": {
+         "count": {
+          "mean": 121.36683417085428
+         }
+        }
+       }
+      },
+      {
+       "id": 83381,
+       "name": "kill_command",
+       "spell_name": "Kill Command",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 3461334.2026965437,
+       "num_executes": {
+        "mean": 0.0
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 26.170854271356784
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 37.92964824120603
+         }
+        }
+       }
+      },
+      {
+       "id": 0,
+       "name": "melee",
+       "spell_name": "",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 471072.0392737828,
+       "num_executes": {
+        "mean": 159.2964824120603
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 66.86934673366834
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 92.42713567839196
+         }
+        }
+       }
+      },
+      {
+       "id": 201754,
+       "name": "stomp",
+       "spell_name": "Stomp",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 580534.7570145557,
+       "num_executes": {
+        "mean": 34.768844221105525
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 14.336683417085426
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 20.4321608040201
+         }
+        }
+       }
+      },
+      {
+       "id": 201754,
+       "name": "stomp_2pc",
+       "spell_name": "Stomp",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 290605.3095351659,
+       "num_executes": {
+        "mean": 34.768844221105525
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 14.35678391959799
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 20.412060301507537
+         }
+        }
+       }
+      }
+     ],
+     "dire_beast": [
+      {
+       "id": 1232922,
+       "name": "kill_command",
+       "spell_name": "Kill Command",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 3341314.2454767786,
+       "num_executes": {
+        "mean": 0.0
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 68.38190954773869
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 96.67336683417085
+         }
+        }
+       }
+      },
+      {
+       "id": 0,
+       "name": "melee",
+       "spell_name": "",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 1698996.345311804,
+       "num_executes": {
+        "mean": 360.57286432160805
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 149.46231155778895
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 211.1105527638191
+         }
+        }
+       }
+      }
+     ],
+     "bear": [
+      {
+       "id": 1232922,
+       "name": "kill_command",
+       "spell_name": "Kill Command",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 398820.2679533088,
+       "num_executes": {
+        "mean": 0.0
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 17.050251256281406
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 23.613065326633166
+         }
+        }
+       }
+      },
+      {
+       "id": 0,
+       "name": "melee",
+       "spell_name": "",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 1354156.9552839694,
+       "num_executes": {
+        "mean": 113.34170854271356
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 46.85929648241206
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 66.48241206030151
+         }
+        }
+       }
+      },
+      {
+       "id": 471999,
+       "name": "rend_flesh",
+       "spell_name": "Rend Flesh",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 807764.2125714775,
+       "num_executes": {
+        "mean": 8.482412060301508
+       },
+       "tick_results": {
+        "crit": {
+         "count": {
+          "mean": 51.36683417085427
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 70.92462311557789
+         }
+        }
+       }
+      }
+     ],
+     "fenryr": [
+      {
+       "id": 1232922,
+       "name": "kill_command",
+       "spell_name": "Kill Command",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 555868.958205749,
+       "num_executes": {
+        "mean": 0.0
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 5.659898477157361
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 8.299492385786802
+         }
+        }
+       }
+      },
+      {
+       "id": 0,
+       "name": "melee",
+       "spell_name": "",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 283214.2256500117,
+       "num_executes": {
+        "mean": 30.385786802030456
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 12.461928934010153
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 17.923857868020306
+         }
+        }
+       }
+      },
+      {
+       "id": 459753,
+       "name": "ravenous_leap",
+       "spell_name": "Ravenous Leap",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 968924.2589327552,
+       "num_executes": {
+        "mean": 3.3401015228426396
+       },
+       "tick_results": {
+        "hit": {
+         "count": {
+          "mean": 26.279187817258883
+         }
+        }
+       }
+      }
+     ],
+     "hati": [
+      {
+       "id": 1232922,
+       "name": "kill_command",
+       "spell_name": "Kill Command",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 520985.3217876323,
+       "num_executes": {
+        "mean": 0.0
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 5.505102040816326
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 7.372448979591836
+         }
+        }
+       }
+      },
+      {
+       "id": 0,
+       "name": "melee",
+       "spell_name": "",
+       "school": "physical",
+       "type": "damage",
+       "compound_amount": 266012.3068422121,
+       "num_executes": {
+        "mean": 28.586734693877553
+       },
+       "direct_results": {
+        "crit": {
+         "count": {
+          "mean": 11.877551020408163
+         }
+        },
+        "hit": {
+         "count": {
+          "mean": 16.709183673469386
+         }
+        }
+       }
+      }
+     ]
+    },
+    "buffs": [
+     {
+      "name": "akilzons_rite",
+      "spell": 1297664,
+      "spell_name": "Akil'zon's Rite",
+      "uptime": 21.50358221174738,
+      "start_count": 3.8391959798994977,
+      "refresh_count": 1.4221105527638191,
+      "interval": 59.640943201376935
+     },
+     {
+      "name": "arcanoweave_insight",
+      "spell": 1229746,
+      "spell_name": "Arcanoweave Insight",
+      "uptime": 52.55745548926837,
+      "start_count": 5.874371859296482,
+      "refresh_count": 5.241206030150754,
+      "interval": 49.92222817460318
+     },
+     {
+      "name": "barbed_shot",
+      "spell": 246152,
+      "spell_name": "Barbed Shot",
+      "uptime": 99.9151727811654,
+      "start_count": 1.7738693467336684,
+      "refresh_count": 63.90954773869347,
+      "interval": 107.99942184698145
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 19574,
+      "spell_name": "Bestial Wrath",
+      "uptime": 50.45228490810975,
+      "start_count": 10.336683417085426,
+      "interval": 30.342030569948182
+     },
+     {
+      "name": "bloodlust",
+      "spell": 2825,
+      "spell_name": "Bloodlust",
+      "uptime": 13.532603758793869,
+      "start_count": 1.0
+     },
+     {
+      "name": "bloody_frenzy",
+      "spell": 1265063,
+      "spell_name": "Bloody Frenzy",
+      "uptime": 33.93171594351267,
+      "start_count": 10.336683417085426,
+      "interval": 30.342030569948182
+     },
+     {
+      "name": "cobra_fang",
+      "spell": 1299389,
+      "spell_name": "Cobra Fang",
+      "uptime": 44.113786127914096,
+      "start_count": 62.27638190954774,
+      "refresh_count": 290.6683417085427,
+      "interval": 4.843482543935692
+     },
+     {
+      "name": "devastating_power",
+      "spell": 1310414,
+      "spell_name": "Devastating Power",
+      "uptime": 99.9900765508493,
+      "start_count": 1.0,
+      "refresh_count": 110.8391959798995,
+      "interval": 151.70715157068045
+     },
+     {
+      "name": "devoured_strength",
+      "spell": 1305376,
+      "spell_name": "Devoured Strength",
+      "uptime": 23.06896035606499,
+      "start_count": 3.7336683417085426,
+      "refresh_count": 32.10552763819096,
+      "interval": 90.07902992957749
+     },
+     {
+      "name": "endurance_training",
+      "spell": 264662,
+      "spell_name": "Endurance Training",
+      "uptime": 100.0,
+      "start_count": 1.0
+     },
+     {
+      "name": "halazzis_rite",
+      "spell": 1297663,
+      "spell_name": "Halazzi's Rite",
+      "uptime": 17.273197036147312,
+      "start_count": 3.1155778894472363,
+      "refresh_count": 1.0904522613065326,
+      "interval": 68.92345475113123
+     },
+     {
+      "name": "hogstrider",
+      "spell": 472640,
+      "spell_name": "Hogstrider",
+      "uptime": 5.053575137356934,
+      "start_count": 8.904522613065327,
+      "refresh_count": 8.904522613065327,
+      "interval": 33.479474037874155
+     },
+     {
+      "name": "howl_of_the_pack_leader_bear",
+      "spell": 472325,
+      "spell_name": "Howl of the Pack Leader",
+      "uptime": 2.9982610556499436,
+      "start_count": 8.517587939698492,
+      "interval": 33.619884813384814
+     },
+     {
+      "name": "howl_of_the_pack_leader_boar",
+      "spell": 472324,
+      "spell_name": "Howl of the Pack Leader",
+      "uptime": 3.0507121996366693,
+      "start_count": 8.974874371859297,
+      "interval": 33.42398182919443
+     },
+     {
+      "name": "howl_of_the_pack_leader_cooldown",
+      "spell": 471877,
+      "spell_name": "Howl of the Pack Leader",
+      "uptime": 95.24475044335864,
+      "start_count": 17.42211055276382,
+      "interval": 17.690078893141006
+     },
+     {
+      "name": "howl_of_the_pack_leader_wyvern",
+      "spell": 471878,
+      "spell_name": "Howl of the Pack Leader",
+      "uptime": 3.1067021629549263,
+      "start_count": 9.311557788944723,
+      "interval": 33.99135913853317
+     },
+     {
+      "name": "huntmasters_call",
+      "spell": 459731,
+      "spell_name": "Huntmaster's Call",
+      "uptime": 85.36773849318077,
+      "start_count": 7.437185929648241,
+      "refresh_count": 48.482412060301506,
+      "interval": 41.996192626034606
+     },
+     {
+      "name": "janalais_rite",
+      "spell": 1297655,
+      "spell_name": "Jan'alai's Rite",
+      "uptime": 24.651371158942762,
+      "start_count": 4.266331658291457,
+      "refresh_count": 1.6984924623115578,
+      "interval": 63.33935512630015
+     },
+     {
+      "name": "nalorakks_rite",
+      "spell": 1297665,
+      "spell_name": "Nalorakk's Rite",
+      "uptime": 8.057336532709336,
+      "start_count": 1.6080402010050252,
+      "refresh_count": 0.1407035175879397,
+      "interval": 93.7255128205128
+     },
+     {
+      "name": "natures_ally",
+      "spell": 1276720,
+      "spell_name": "Nature's Ally",
+      "uptime": 61.54763039027032,
+      "start_count": 109.65326633165829,
+      "refresh_count": 72.65326633165829,
+      "interval": 2.743603584771391
+     },
+     {
+      "name": "potion_of_recklessness_Crit",
+      "spell": 1236994,
+      "spell_name": "Potion of Recklessness",
+      "uptime": 0.8266033502688466,
+      "start_count": 0.135678391959799
+     },
+     {
+      "name": "potion_of_recklessness_Haste",
+      "spell": 1236994,
+      "spell_name": "Potion of Recklessness",
+      "uptime": 11.210129330489188,
+      "start_count": 1.1658291457286432,
+      "interval": 303.071
+     },
+     {
+      "name": "potion_of_recklessness_Mastery",
+      "spell": 1236994,
+      "spell_name": "Potion of Recklessness",
+      "uptime": 1.4194994753233432,
+      "start_count": 0.20100502512562815
+     },
+     {
+      "name": "potion_of_recklessness_penalty_Vers",
+      "spell": 1236994,
+      "spell_name": "Potion of Recklessness",
+      "uptime": 13.456232156081377,
+      "start_count": 1.5025125628140703,
+      "interval": 303.57115
+     },
+     {
+      "name": "rune_of_burning_haste",
+      "spell": 1287774,
+      "spell_name": "Rune of Burning Haste",
+      "uptime": 88.62134243078707,
+      "start_count": 11.201005025125628,
+      "refresh_count": 38.71356783919598,
+      "interval": 20.177628834355833
+     },
+     {
+      "name": "stampede",
+      "spell": 1258344,
+      "spell_name": "Stampede",
+      "uptime": 13.648692984649985,
+      "start_count": 10.28140703517588,
+      "interval": 30.41198540906722
+     },
+     {
+      "name": "stampede_incoming",
+      "spell": 1258338,
+      "spell_name": "Stampede!",
+      "uptime": 4.400425861600175,
+      "start_count": 10.336683417085426,
+      "interval": 30.342030569948182
+     },
+     {
+      "name": "summon_fenryr",
+      "spell": 459735,
+      "spell_name": "Summon Fenryr",
+      "uptime": 12.961204094673864,
+      "start_count": 3.306532663316583,
+      "interval": 67.30681012658229
+     },
+     {
+      "name": "summon_hati",
+      "spell": 459738,
+      "spell_name": "Summon Hati",
+      "uptime": 12.834057238508997,
+      "start_count": 3.2462311557788945,
+      "interval": 65.85846186440679
+     },
+     {
+      "name": "venomcursed_ascendance",
+      "spell": 1317581,
+      "spell_name": "Venomcursed Ascendance",
+      "uptime": 37.842150230641515,
+      "start_count": 7.180904522613066,
+      "refresh_count": 3.693467336683417,
+      "interval": 39.58047734375
+     },
+     {
+      "name": "venomcursed_critical_strike",
+      "spell": 1307910,
+      "spell_name": "Venomcursed Critical Strike",
+      "uptime": 37.97416010916715,
+      "start_count": 7.14070351758794,
+      "refresh_count": 3.7185929648241207,
+      "interval": 39.89415639810426
+     },
+     {
+      "name": "venomcursed_mastery",
+      "spell": 1307922,
+      "spell_name": "Venomcursed Mastery",
+      "uptime": 39.30297801805219,
+      "start_count": 7.49748743718593,
+      "refresh_count": 3.8844221105527637,
+      "interval": 39.03951503759398
+     },
+     {
+      "name": "voracious_heart_of_ulatek",
+      "spell": 1297761,
+      "spell_name": "Voracious Heart of Ula'tek",
+      "uptime": 24.40818041263574,
+      "start_count": 3.7437185929648242,
+      "interval": 90.33863859649124
+     },
+     {
+      "name": "wyverns_cry",
+      "spell": 471881,
+      "spell_name": "Wyvern's Cry",
+      "uptime": 52.464525796179345,
+      "start_count": 9.27638190954774,
+      "refresh_count": 423.2361809045226,
+      "interval": 34.070466393921684
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 186254,
+      "spell_name": "Bestial Wrath",
+      "uptime": 50.45228490810975,
+      "start_count": 10.336683417085426,
+      "interval": 30.342030569948182
+     },
+     {
+      "name": "bear_summon",
+      "spell": 1225858,
+      "spell_name": "Bear Summon",
+      "uptime": 100.0,
+      "start_count": 8.482412060301508,
+      "interval": 33.65346895213455
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 69.40684578508609,
+      "start_count": 8.06030150753769,
+      "interval": 34.87212148249829
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 8.482412060301508,
+      "interval": 33.65346895213455
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 41.004596606750965,
+      "start_count": 6.25,
+      "interval": 25.4495
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 53.51639903633118,
+      "start_count": 7.363636363636363,
+      "interval": 30.878371428571427
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 57.521302778747774,
+      "start_count": 8.217391304347826,
+      "interval": 28.693596385542183
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 59.064598148134934,
+      "start_count": 8.231292517006803,
+      "interval": 29.121526119402976
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 57.77084852364563,
+      "start_count": 8.441340782122905,
+      "interval": 28.488204996326232
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 57.889085594321585,
+      "start_count": 9.0,
+      "interval": 29.81374038461539
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 58.64564837085714,
+      "start_count": 7.25,
+      "interval": 30.2098
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 57.36234524055684,
+      "start_count": 8.16891891891892,
+      "interval": 29.024514209591484
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 58.747063064415656,
+      "start_count": 7.934210526315789,
+      "interval": 27.2709054054054
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 60.923541099487274,
+      "start_count": 9.88888888888889,
+      "interval": 26.199425
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 56.065247658884374,
+      "start_count": 7.26241134751773,
+      "interval": 29.162208465608465
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 34.73508431011481,
+      "start_count": 4.653266331658291,
+      "interval": 29.452413348946138
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 56.72576696121,
+      "start_count": 7.523809523809524,
+      "interval": 29.375591240875906
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 8.952380952380953,
+      "interval": 25.679742514970066
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 8.75,
+      "interval": 24.823811827956977
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 7.5,
+      "interval": 22.13665384615384
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 10.26923076923077,
+      "interval": 26.214929460580912
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 9.826086956521738,
+      "interval": 24.454280788177357
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 11.666666666666666,
+      "interval": 22.60989583333333
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 9.0,
+      "interval": 25.64651136363635
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 9.687074829931973,
+      "interval": 25.403868217054264
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 9.927374301675977,
+      "interval": 24.719868340477646
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 9.628378378378379,
+      "interval": 25.01580885608857
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 9.157894736842104,
+      "interval": 24.339454058192942
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 8.595744680851064,
+      "interval": 25.480462751971956
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 60.301507537688444,
+      "start_count": 5.452261306532663,
+      "interval": 25.689701565557733
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 186254,
+      "spell_name": "Bestial Wrath",
+      "uptime": 50.45228490810975,
+      "start_count": 10.336683417085426,
+      "interval": 30.342030569948182
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 60.761506856926005,
+      "start_count": 3.0,
+      "interval": 70.95125365853659
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 3.3401015228426396,
+      "interval": 67.30681012658229
+     },
+     {
+      "name": "bestial_wrath",
+      "spell": 1235388,
+      "spell_name": "Bestial Wrath",
+      "uptime": 59.816875740399155,
+      "start_count": 2.989795918367347,
+      "interval": 70.1160197044335
+     },
+     {
+      "name": "pet_damage",
+      "spell": 1284992,
+      "spell_name": "Pet Damage",
+      "uptime": 100.0,
+      "start_count": 3.295918367346939,
+      "interval": 65.85846186440679
+     },
+     {
+      "name": "bestial_wrath_apex",
+      "spell": 1285912,
+      "spell_name": "Bestial Wrath",
+      "uptime": 96.9232654883507,
+      "start_count": 10.316582914572864,
+      "interval": 30.34233748701973
+     }
+    ],
+    "procs": [
+     {
+      "name": "Dire Command",
+      "interval": 13.145669145819248,
+      "count": 22.477386934673365
+     },
+     {
+      "name": "Snakeskin Quiver",
+      "interval": 13.428361468318919,
+      "count": 21.65829145728643
+     },
+     {
+      "name": "Dire Beast",
+      "interval": 7.917037180687442,
+      "count": 47.437185929648244
+     }
+    ],
+    "gains": [
+     {
+      "name": "Barbed Shot",
+      "focus": {
+       "actual": 928.8619826487069,
+       "overflow": 9.51965986337034,
+       "count": 118.31400966183575
+      }
+     },
+     {
+      "name": "Focus Regen",
+      "focus": {
+       "actual": 3265.9241584347255,
+       "overflow": 506.836286351681,
+       "count": 744.2028985507246
+      }
+     },
+     {
+      "name": "Lethal Barbs",
+      "focus": {
+       "actual": 574.3825233229298,
+       "overflow": 351.0087810248962,
+       "count": 308.463768115942
+      }
+     },
+     {
+      "name": "Pack Tactics",
+      "focus": {
+       "actual": 1392.515777168313,
+       "overflow": 248.90934360463396,
+       "count": 65.65700483091787
+      }
+     },
+     {
+      "name": "Serpentine Strikes",
+      "focus": {
+       "actual": 797.4638232103302,
+       "overflow": 31.956466644742154,
+       "count": 82.94202898550725
+      }
+     }
+    ],
+    "gear": {
+     "head": {
+      "ilevel": 334
+     },
+     "neck": {
+      "ilevel": 344
+     },
+     "shoulders": {
+      "ilevel": 344
+     },
+     "chest": {
+      "ilevel": 344
+     },
+     "waist": {
+      "ilevel": 331
+     },
+     "legs": {
+      "ilevel": 344
+     },
+     "feet": {
+      "ilevel": 334
+     },
+     "wrists": {
+      "ilevel": 331
+     },
+     "hands": {
+      "ilevel": 334
+     },
+     "finger1": {
+      "ilevel": 334
+     },
+     "finger2": {
+      "ilevel": 334
+     },
+     "trinket1": {
+      "ilevel": 340
+     },
+     "trinket2": {
+      "ilevel": 344
+     },
+     "back": {
+      "ilevel": 344
+     },
+     "main_hand": {
+      "ilevel": 344
+     }
+    }
+   }
+  ]
+ }
+}

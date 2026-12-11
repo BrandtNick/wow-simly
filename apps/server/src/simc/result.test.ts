@@ -115,3 +115,22 @@ describe('parseQuickSimResult spell ids', () => {
     expect(result.buffs[0]!.spellId).toBeGreaterThan(0)
   })
 })
+
+describe('parseQuickSimResult pets', () => {
+  const hunter = JSON.parse(readFileSync(new URL('./fixtures/hunter.full.json2.json', import.meta.url), 'utf8'))
+  const result = parseQuickSimResult(hunter)
+
+  it('shows each pet as a row with its abilities as parts', () => {
+    const pets = result.abilities.filter((ability) => ability.pet)
+    expect(pets.length).toBeGreaterThan(3)
+    expect(pets.every((pet) => (pet.children ?? []).length > 0)).toBe(true)
+    const companion = pets.find((pet) => pet.label === 'animal_companion')!
+    expect(companion.dps).toBeCloseTo(companion.children!.reduce((sum, part) => sum + part.dps, 0), 0)
+  })
+
+  it('still adds up to the total, with little or nothing left over', () => {
+    const share = result.abilities.reduce((sum, ability) => sum + ability.share, 0)
+    expect(share).toBeCloseTo(1, 2)
+    expect(result.abilities.find((ability) => ability.name === 'other')?.share ?? 0).toBeLessThan(0.01)
+  })
+})

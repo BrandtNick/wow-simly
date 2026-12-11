@@ -112,6 +112,8 @@ const Json2 = z.object({
               .catch(undefined),
           }),
           stats: z.array(Stat).default([]),
+          // Pet name -> the pet's abilities, in the same format as the player's.
+          stats_pets: z.record(z.string(), z.array(Stat)).catch({}),
           buffs: z.array(Buff).default([]),
           procs: z.array(z.object({ name: z.string(), count: z.number(), interval: z.number() })).catch([]),
           gains: z.array(z.looseObject({ name: z.string() })).catch([]),
@@ -274,10 +276,20 @@ export const parseQuickSimResult = (json: unknown): QuickSimResult => {
     .map((stat) => toAbility(stat, fightLength, dps.mean))
     .sort((a, b) => b.dps - a.dps)
 
-  // Pets and other actors are not in the player's stats; show them as one row.
+  // Each pet as one row, its abilities as the row's parts.
+  const pets = Object.entries(player.stats_pets ?? {}).flatMap(([name, stats]): Ability[] => {
+    const parts = stats.filter(isDamage).map((stat) => toAbility(stat, fightLength, dps.mean))
+    const petDps = sum(parts.map((part) => part.dps))
+    if (petDps <= 0) return []
+    return [{ name: `pet:${name}`, label: name, school: '', dps: petDps, share: petDps / dps.mean, pet: true, children: parts.sort((a, b) => b.dps - a.dps) }]
+  })
+  abilities.push(...pets)
+  abilities.sort((a, b) => b.dps - a.dps)
+
+  // Anything left (other actors, rounding) as one row.
   const otherDps = dps.mean - sum(abilities.map((ability) => ability.dps))
   if (otherDps / dps.mean > OTHER_MIN_SHARE) {
-    abilities.push({ name: 'other', label: 'Other (pets, procs)', school: '', dps: otherDps, share: otherDps / dps.mean })
+    abilities.push({ name: 'other', label: 'Other', school: '', dps: otherDps, share: otherDps / dps.mean })
   }
 
   const { min, median, max, std_dev } = dps

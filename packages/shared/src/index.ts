@@ -109,6 +109,7 @@ export type Ability = {
   critRate?: number // 0-1, of hits
   averageHit?: number
   children?: Ability[] // e.g. the damage part of a spell, or a spell it triggers
+  pet?: boolean // a pet or summon: its row sums its own abilities
 }
 export type BuffUptime = {
   name: string
