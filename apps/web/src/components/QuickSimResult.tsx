@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Trophy } from 'lucide-react'
-import type { BuffUptime, CharacterStats, Job, OpenerStep, Proc, QuickSimResult as Result, Resource } from 'shared'
+import type { BuffUptime, CharacterStats, Job, Proc, QuickSimResult as Result, Resource } from 'shared'
 import { reportUrl } from '../api.ts'
 import { beatenBest } from '../bests.ts'
 import {
@@ -19,6 +19,7 @@ import { itemId } from '../wowhead.ts'
 import { AbilityTable } from './AbilityTable.tsx'
 import { CharacterBanner, Fact } from './CharacterBanner.tsx'
 import { CharacterSheet } from './CharacterSheet.tsx'
+import { Opener } from './Opener.tsx'
 import { Droptimizer } from './Droptimizer.tsx'
 import { ShareCard } from './ShareCard.tsx'
 import { SpellLink } from './ItemLink.tsx'
@@ -256,20 +257,10 @@ const StatsList = ({ stats }: { stats: CharacterStats }) => (
   </dl>
 )
 
-const Opener = ({ steps }: { steps: OpenerStep[] }) => (
-  <ol className="grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-    {steps.map((step, index) => (
-      <li key={index} className="flex gap-3">
-        <span className="w-12 shrink-0 text-right text-faint tabular-nums">{step.time.toFixed(1)}s</span>
-        <span className={step.name === 'wait' ? 'text-faint' : undefined}>{displayName(step.label)}</span>
-      </li>
-    ))}
-  </ol>
-)
-
 export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) => {
   const { spread, procs = [], resources = [], stats, opener = [], details } = result
   const pieces = Object.values(job.character.gear).map(itemId)
+  const openerResource = opener.find((step) => step.resource)?.resource?.name
   const available = new Set(
     [
       'timeline',
@@ -337,7 +328,11 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
           </Panel>
 
           {opener.length > 0 && (
-            <Panel id="opener" title="Opener" aside="First 20 seconds of one fight">
+            <Panel
+              id="opener"
+              title="Opener"
+              aside={`First 20 seconds of one fight${openerResource ? ` · ${titleCase(openerResource)} after each cast` : ''}`}
+            >
               <Opener steps={opener} />
             </Panel>
           )}
