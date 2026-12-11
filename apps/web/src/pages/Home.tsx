@@ -63,7 +63,8 @@ const SimTypeCards = ({
   value: JobType
   onChange: (type: JobType) => void
 }) => (
-  <div role="radiogroup" aria-label="Sim type" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+  // Phones get small tiles (icon and name); the hint below says what the chosen one does.
+  <div role="radiogroup" aria-label="Sim type" className="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 2xl:grid-cols-5">
     {types.map(({ type, icon: Icon, short }) => {
       const active = type === value
       return (
@@ -73,22 +74,22 @@ const SimTypeCards = ({
           role="radio"
           aria-checked={active}
           onClick={() => onChange(type)}
-          className={`flex items-center gap-3 rounded-xl border p-3 text-left transition active:scale-[0.99] ${
+          className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center transition active:scale-[0.99] sm:flex-row sm:gap-3 sm:p-3 sm:text-left ${
             active
               ? 'border-accent bg-[color-mix(in_oklab,var(--accent)_8%,var(--surface))]'
               : 'border-border bg-surface hover:border-border-strong hover:bg-raised'
           }`}
         >
           <span
-            className={`grid size-11 shrink-0 place-items-center rounded-lg transition-colors ${
+            className={`grid size-9 shrink-0 place-items-center rounded-lg transition-colors sm:size-11 ${
               active ? 'bg-accent text-accent-ink' : 'bg-[color-mix(in_oklab,var(--accent)_12%,transparent)] text-accent'
             }`}
           >
             <Icon aria-hidden className="size-5" strokeWidth={1.75} />
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="font-semibold">{jobTypeLabels[type]}</span>
-            <span className="text-muted">{short}</span>
+            <span className="text-sm leading-tight font-semibold sm:text-base">{jobTypeLabels[type]}</span>
+            <span className="hidden text-muted sm:block">{short}</span>
           </span>
         </button>
       )
