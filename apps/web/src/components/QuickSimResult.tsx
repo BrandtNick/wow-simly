@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { BuffUptime, CharacterStats, Job, OpenerStep, Proc, QuickSimResult as Result, Resource } from 'shared'
-import { jobTypeLabels } from 'shared/options'
-import { useQuery } from '@tanstack/react-query'
-import { getCharacterMedia, reportUrl } from '../api.ts'
-import { classColor } from '../classes.ts'
+import { reportUrl } from '../api.ts'
 import {
   displayName,
   formatCompact,
@@ -15,8 +12,9 @@ import {
   titleCase,
 } from '../format.ts'
 import { Panel, useShowAll } from '../ui.tsx'
-import { itemId, wowIcon } from '../wowhead.ts'
+import { itemId } from '../wowhead.ts'
 import { AbilityTable } from './AbilityTable.tsx'
+import { CharacterBanner, Fact } from './CharacterBanner.tsx'
 import { Droptimizer } from './Droptimizer.tsx'
 import { GearList } from './GearList.tsx'
 import { ShareCard } from './ShareCard.tsx'
@@ -25,43 +23,10 @@ import { StatWeights } from './StatWeights.tsx'
 import { TimelineChart } from './TimelineChart.tsx'
 import { TopGear } from './TopGear.tsx'
 
-const Fact = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex flex-col gap-0.5">
-    <dt className="text-xs text-faint">{label}</dt>
-    <dd>{value}</dd>
-  </div>
-)
-
-// The banner: who, how much, and under which conditions.
-// The character's full-body render from Blizzard, cropped head to knees.
-// Exports and armory imports carry region and server; without them there is none.
-const CharacterRender = ({ job }: { job: Job }) => {
-  const { region, server } = job.character.fields
-  const name = job.character.name
-  const { data } = useQuery({
-    queryKey: ['media', region, server, name],
-    queryFn: () => getCharacterMedia({ region: region ?? '', realm: server ?? '', name }),
-    enabled: Boolean(region && server),
-    staleTime: Infinity,
-    retry: false,
-  })
-  if (!data?.render) return null
-  return (
-    <div aria-hidden className="relative -my-6 hidden h-52 w-80 shrink-0 self-end overflow-hidden lg:block">
-      <img
-        src={data.render}
-        alt=""
-        className="absolute top-[-22%] left-1/2 h-[155%] max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_75%,transparent)]"
-      />
-    </div>
-  )
-}
-
 const Header = ({ job, result }: { job: Job; result: Result }) => {
   const { player, details } = result
   // Results stored before details existed fall back to the requested options.
   const fight = details ?? job.options
-  const color = classColor(job.character.className)
   const facts = [
     { label: 'Fight', value: fight.fightStyle },
     { label: 'Length', value: `${formatTime(result.fightLength)} avg` },
@@ -71,51 +36,17 @@ const Header = ({ job, result }: { job: Job; result: Result }) => {
     ...(details?.gameVersion ? [{ label: 'Game data', value: details.gameVersion }] : []),
   ]
   return (
-    <header
-      className="flex flex-col gap-5 overflow-hidden rounded-xl border border-border p-6"
-      // A faint wash of the class color over the card surface.
-      style={{ background: `color-mix(in oklab, ${color} 7%, var(--surface))` }}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
-          <img
-            src={wowIcon(`classicon_${job.character.className}`)}
-            alt=""
-            className="size-16 rounded-xl"
-            // A ring in the class color, with a gap in the surface color.
-            style={{ boxShadow: `0 0 0 2px var(--surface), 0 0 0 4px ${color}` }}
-          />
-          <div className="flex flex-col gap-0.5">
-            <p className="text-muted">{jobTypeLabels[job.type]}</p>
-            <h1 className="text-3xl font-semibold tracking-tight" style={{ color }}>
-              {player.name}
-            </h1>
-            <p className="text-muted">
-              {titleCase(player.race)} {player.spec} · item level {player.itemLevel}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-6">
-          <CharacterRender job={job} />
-          <div className="text-right">
-            <p className="text-6xl font-semibold tracking-tight">{formatNumber(result.dps)}</p>
-            <p className="text-muted">
-              DPS <span className="tabular-nums">± {formatNumber(result.dpsError)}</span>
-            </p>
-            <div className="mt-3">
-              <ShareCard job={job} result={result} />
-            </div>
-          </div>
+    <CharacterBanner job={job} subtitle={`${titleCase(player.race)} ${player.spec} · item level ${player.itemLevel}`} facts={facts}>
+      <div className="text-right">
+        <p className="text-6xl font-semibold tracking-tight">{formatNumber(result.dps)}</p>
+        <p className="text-muted">
+          DPS <span className="tabular-nums">± {formatNumber(result.dpsError)}</span>
+        </p>
+        <div className="mt-3">
+          <ShareCard job={job} result={result} />
         </div>
       </div>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {facts.map(({ label, value }) => (
-          <div key={label} className="rounded-lg bg-bg/60 px-3 py-2">
-            <Fact label={label} value={value} />
-          </div>
-        ))}
-      </dl>
-    </header>
+    </CharacterBanner>
   )
 }
 
