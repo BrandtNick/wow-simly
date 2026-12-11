@@ -50,7 +50,7 @@ export const Droptimizer = ({ instance, difficulty, itemLevel, drops, skipped = 
         ))}
         {skipped.length > 0 && (
           <p className="border-l-2 border-warning pl-3 text-xs text-warning">
-            Not simmed, SimC crashed on: {skipped.join(', ')}. These are likely newer than this SimC build.
+            Not simmed, SimC crashed on: {skipped.join(', ')}. This is a SimC bug with these items.
           </p>
         )}
       </div>
