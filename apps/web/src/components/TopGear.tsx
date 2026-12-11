@@ -1,6 +1,8 @@
 import type { GearItem, TopGear as Result } from 'shared'
 import { formatNumber } from '../format.ts'
 import { Panel } from '../ui.tsx'
+import { itemId } from '../wowhead.ts'
+import { ItemLink } from './ItemLink.tsx'
 
 type Props = Result & { items: GearItem[] }
 
@@ -8,6 +10,7 @@ const signed = (value: number) => `${value >= 0 ? '+' : '−'}${formatNumber(Mat
 
 export const TopGear = ({ combos, tried, items }: Props) => {
   const byKey = new Map(items.map((item) => [item.key, item]))
+  const pieces = items.filter((item) => item.source === 'equipped').map((item) => itemId(item.item))
   const baseline = combos.find((combo) => combo.changes.length === 0)?.dps ?? 0
   return (
     <Panel title="Top Gear" aside={`Best ${combos.length} of ${formatNumber(tried)} combinations`}>
@@ -25,7 +28,8 @@ export const TopGear = ({ combos, tried, items }: Props) => {
                     const item = byKey.get(key)
                     return (
                       <span key={slot}>
-                        <span className="font-mono text-xs text-faint">{item?.itemLevel}</span> {item?.name ?? key}
+                        <span className="font-mono text-xs text-faint">{item?.itemLevel}</span>{' '}
+                        {item ? <ItemLink item={item.item} name={item.name} pieces={pieces} /> : key}
                         <span className="text-faint"> · {slot.replace('_', ' ')}</span>
                       </span>
                     )

@@ -13,8 +13,10 @@ import {
   titleCase,
 } from '../format.ts'
 import { Panel, useShowAll } from '../ui.tsx'
+import { itemId } from '../wowhead.ts'
 import { AbilityTable } from './AbilityTable.tsx'
 import { Droptimizer } from './Droptimizer.tsx'
+import { ItemLink } from './ItemLink.tsx'
 import { StatWeights } from './StatWeights.tsx'
 import { TimelineChart } from './TimelineChart.tsx'
 import { TopGear } from './TopGear.tsx'
@@ -66,6 +68,7 @@ const sections = [
   { id: 'abilities', label: 'Abilities' },
   { id: 'buffs', label: 'Buffs' },
   { id: 'resources', label: 'Resources' },
+  { id: 'gear', label: 'Gear' },
   { id: 'stats', label: 'Stats' },
   { id: 'opener', label: 'Opener' },
   { id: 'details', label: 'Details' },
@@ -208,6 +211,37 @@ const StatsList = ({ stats }: { stats: CharacterStats }) => (
   </dl>
 )
 
+const slotOrder = [
+  'head', 'neck', 'shoulder', 'back', 'chest', 'wrist', 'hands', 'waist', 'legs', 'feet',
+  'finger1', 'finger2', 'trinket1', 'trinket2', 'main_hand', 'off_hand',
+]
+// Exports and armory imports name two slots differently.
+const slotName = (slot: string) => ({ shoulders: 'shoulder', wrists: 'wrist' })[slot] ?? slot
+
+// "abyssal_doomhounds_coreguard,id=1" -> "Abyssal Doomhounds Coreguard"; addon exports leave the name out.
+const itemName = (item: string) => {
+  const name = item.split(',')[0]
+  return name ? titleCase(name) : `Item ${itemId(item)}`
+}
+
+const GearList = ({ gear, levels, pieces }: { gear: Record<string, string>; levels: Record<string, number>; pieces: number[] }) => (
+  <ul className="grid gap-x-8 sm:grid-cols-2">
+    {Object.entries(gear)
+      .map(([slot, item]) => ({ slot: slotName(slot), item }))
+      .filter(({ slot }) => slotOrder.includes(slot))
+      .sort((a, b) => slotOrder.indexOf(a.slot) - slotOrder.indexOf(b.slot))
+      .map(({ slot, item }) => (
+        <li key={slot} className="flex items-baseline gap-3 border-b border-border py-1.5">
+          <span className="w-8 shrink-0 text-right font-mono text-xs text-faint tabular-nums">{levels[slot] ?? ''}</span>
+          <span className="min-w-0 truncate">
+            <ItemLink item={item} name={itemName(item)} pieces={pieces} rename />
+          </span>
+          <span className="ml-auto shrink-0 text-xs text-faint">{titleCase(slot)}</span>
+        </li>
+      ))}
+  </ul>
+)
+
 const Opener = ({ steps }: { steps: OpenerStep[] }) => (
   <ol className="grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
     {steps.map((step, index) => (
@@ -221,12 +255,14 @@ const Opener = ({ steps }: { steps: OpenerStep[] }) => (
 
 export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) => {
   const { spread, procs = [], resources = [], stats, opener = [], details } = result
+  const pieces = Object.values(job.character.gear).map(itemId)
   const available = new Set(
     [
       'timeline',
       'abilities',
       'buffs',
       resources.length > 0 && 'resources',
+      'gear',
       stats && 'stats',
       opener.length > 0 && 'opener',
       'details',
@@ -237,7 +273,7 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
       <Header job={job} result={result} />
       <SectionNav available={available} />
 
-      {result.droptimizer && <Droptimizer {...result.droptimizer} baseline={result.dps} />}
+      {result.droptimizer && <Droptimizer {...result.droptimizer} baseline={result.dps} pieces={pieces} />}
       {result.topGear && <TopGear {...result.topGear} items={job.character.items} />}
       {result.statWeights && <StatWeights {...result.statWeights} />}
 
@@ -278,18 +314,22 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
         </div>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_2fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
+        <Panel id="gear" title="Gear" aside="Hover an item for its tooltip">
+          <GearList gear={job.character.gear} levels={result.gear ?? {}} pieces={pieces} />
+        </Panel>
         {stats && (
           <Panel id="stats" title="Stats in combat">
             <StatsList stats={stats} />
           </Panel>
         )}
-        {opener.length > 0 && (
-          <Panel id="opener" title="Opener" aside="First 20 seconds of one fight">
-            <Opener steps={opener} />
-          </Panel>
-        )}
       </div>
+
+      {opener.length > 0 && (
+        <Panel id="opener" title="Opener" aside="First 20 seconds of one fight">
+          <Opener steps={opener} />
+        </Panel>
+      )}
 
       <Panel id="details" title="Details">
         <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">

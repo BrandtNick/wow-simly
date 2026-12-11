@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>wow-sim</title>
+    <!-- Item tooltips and icons, as on Raidbots: wowhead.com/tooltips -->
+    <script>
+      const whTooltips = { colorLinks: true, iconizeLinks: true, renameLinks: false, iconSize: 'small' }
+    </script>
+    <script src="https://wow.zamimg.com/js/tooltips.js" async></script>
     <script>
       document.documentElement.dataset.theme = localStorage.getItem('theme') === 'void' ? 'void' : 'fel'
     </script>

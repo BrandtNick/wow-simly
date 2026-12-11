@@ -2,23 +2,35 @@ import type { GearItem } from 'shared'
 import { countCombos, gearGroups, groupItems, maxCombos } from 'shared/gear'
 import { formatNumber } from '../format.ts'
 import { Panel } from '../ui.tsx'
+import { itemId } from '../wowhead.ts'
+import { ItemLink } from './ItemLink.tsx'
 
 type Props = { items: GearItem[]; selected: ReadonlySet<string>; onToggle: (key: string) => void }
 
-const ItemChip = ({ item, active, onClick }: { item: GearItem; active: boolean; onClick?: () => void }) => (
-  <button
-    type="button"
-    disabled={!onClick}
-    onClick={onClick}
-    aria-pressed={active}
-    className={`flex items-center gap-2 rounded-sm border px-2.5 py-1.5 text-left ${
-      active ? 'border-accent bg-raised text-text' : 'border-border-strong text-muted hover:border-text hover:text-text'
-    } disabled:cursor-default`}
+type ChipProps = { item: GearItem; active: boolean; pieces: number[]; onToggle?: () => void }
+
+// A checkbox label: the box handles keyboard and screen readers, the item
+// name shows Wowhead's tooltip on hover and toggles on click.
+const ItemChip = ({ item, active, pieces, onToggle }: ChipProps) => (
+  <label
+    className={`flex items-center gap-2 rounded-sm border px-2.5 py-1.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
+      active ? 'border-accent bg-raised' : 'border-border-strong hover:border-text'
+    } ${onToggle ? 'cursor-pointer' : ''}`}
   >
+    <input type="checkbox" className="sr-only" checked={active} disabled={!onToggle} onChange={onToggle} />
     <span className={`font-mono text-xs tabular-nums ${active ? 'text-accent' : 'text-faint'}`}>{item.itemLevel}</span>
-    <span>{item.name}</span>
+    <ItemLink
+      item={item.item}
+      name={item.name}
+      pieces={pieces}
+      tabIndex={-1}
+      onClick={(event) => {
+        event.preventDefault()
+        onToggle?.()
+      }}
+    />
     {item.source !== 'bag' && <span className="text-xs text-faint">{item.source}</span>}
-  </button>
+  </label>
 )
 
 export const ItemPicker = ({ items, selected, onToggle }: Props) => {
@@ -26,6 +38,7 @@ export const ItemPicker = ({ items, selected, onToggle }: Props) => {
     .map((group) => ({ group, items: groupItems(items, group) }))
     .filter(({ items }) => items.some((item) => item.source !== 'equipped'))
   const combos = countCombos(items, selected)
+  const pieces = items.filter((item) => item.source === 'equipped').map((item) => itemId(item.item))
 
   if (groups.length === 0) return <p className="text-muted">No bag or vault items in this export.</p>
   return (
@@ -44,9 +57,15 @@ export const ItemPicker = ({ items, selected, onToggle }: Props) => {
             <div className="flex flex-wrap gap-2">
               {items.map((item) =>
                 item.source === 'equipped' ? (
-                  <ItemChip key={item.key} item={item} active />
+                  <ItemChip key={item.key} item={item} pieces={pieces} active />
                 ) : (
-                  <ItemChip key={item.key} item={item} active={selected.has(item.key)} onClick={() => onToggle(item.key)} />
+                  <ItemChip
+                  key={item.key}
+                  item={item}
+                  pieces={pieces}
+                  active={selected.has(item.key)}
+                  onToggle={() => onToggle(item.key)}
+                />
                 ),
               )}
             </div>

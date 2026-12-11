@@ -2,8 +2,9 @@ import type { DropResult, Droptimizer as Result } from 'shared'
 import { difficultyLabels } from 'shared/options'
 import { formatNumber } from '../format.ts'
 import { Panel } from '../ui.tsx'
+import { ItemLink } from './ItemLink.tsx'
 
-type Props = Result & { baseline: number }
+type Props = Result & { baseline: number; pieces: number[] }
 
 const signed = (value: number) => `${value >= 0 ? '+' : '−'}${formatNumber(Math.abs(value))}`
 
@@ -18,7 +19,7 @@ const byEncounter = (drops: DropResult[]) =>
     drops: drops.filter((drop) => drop.encounter === encounter),
   }))
 
-export const Droptimizer = ({ instance, difficulty, itemLevel, drops, skipped = [], baseline }: Props) => {
+export const Droptimizer = ({ instance, difficulty, itemLevel, drops, skipped = [], baseline, pieces }: Props) => {
   const best = bestPerItem(drops) // drops come sorted best first
   const upgrades = best.filter((drop) => drop.dps > baseline).length
   return (
@@ -36,7 +37,7 @@ export const Droptimizer = ({ instance, difficulty, itemLevel, drops, skipped = 
                 return (
                   <li key={drop.itemId} className="grid grid-cols-[1fr_auto] gap-x-4 py-1">
                     <span>
-                      {drop.name}
+                      <ItemLink item={`,id=${drop.itemId},ilevel=${itemLevel}`} name={drop.name} pieces={pieces} />
                       <span className="text-faint"> · {drop.slot.replace('_', ' ')}</span>
                     </span>
                     <span className={`font-mono tabular-nums ${delta > 0 ? 'text-accent' : 'text-faint'}`}>
