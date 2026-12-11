@@ -16,9 +16,11 @@ import {
 } from 'shared'
 import { countCombos, maxCombos } from 'shared/gear'
 import { z } from 'zod'
+import { withItemData } from '../catalog.ts'
 import { findInstance, type Instances } from '../gamedata.ts'
 import { cancelJob, countAhead, createJob, findJob, findSummaries, toJob, type Jobs } from '../jobs.ts'
 import { reportPath } from '../runner.ts'
+import type { ServerCatalog } from '../../scripts/simc-catalog.ts'
 import { parseAddonString } from '../simc/addon.ts'
 import { checkAdvanced } from '../simc/advanced.ts'
 import { dropCandidates } from '../simc/droptimizer.ts'
@@ -33,6 +35,7 @@ type Deps = {
   simcTag: string
   reportsDir: string
   advanced: boolean // Advanced mode is on (the server has an access token)
+  catalog: ServerCatalog
 }
 
 const JobParams = z.object({ id: z.uuid() })
@@ -52,7 +55,7 @@ const topGearError = (character: Character, items: string[]) => {
 
 type Selection = { error: string } | { items: string[]; drops?: DroptimizerRequest; input?: string }
 
-export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsDir, advanced }: Deps) => async (app: FastifyInstance) => {
+export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsDir, advanced, catalog }: Deps) => async (app: FastifyInstance) => {
   const droptimizerSelection = async (character: Character, drops: CreateJobBody['drops']): Promise<Selection> => {
     if (!drops) return { error: 'Pick a raid or dungeon' }
     const instance = await findInstance(instances, drops.instanceId)
@@ -87,14 +90,14 @@ export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsD
   app.post('/api/parse', async (request, reply) => {
     const outcome = parseAddonString(ParseBody.parse(request.body).text)
     if (!outcome.ok) return reply.code(400).send(apiError('INVALID_SIMC', outcome.error))
-    return { character: outcome.character, warnings: outcome.warnings } satisfies ParseResult
+    return { character: withItemData(catalog, outcome.character), warnings: outcome.warnings } satisfies ParseResult
   })
 
   app.post('/api/jobs', async (request, reply) => {
     const body = CreateJobBody.parse(request.body)
     const outcome = parseAddonString(body.text)
     if (!outcome.ok) return reply.code(400).send(apiError('INVALID_SIMC', outcome.error))
-    const { character } = outcome
+    const character = withItemData(catalog, outcome.character)
     const selected = await selection(body, character)
     if ('error' in selected) return reply.code(400).send(apiError('INVALID_SELECTION', selected.error))
     const id = await createJob(jobs, { type: body.type, character, options: body.options, ...selected, simcTag })

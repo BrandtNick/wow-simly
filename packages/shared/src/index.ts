@@ -247,3 +247,10 @@ export type JobSummary = {
   dps?: number
   createdAt: string
 }
+
+// This season's gems and enchants, from the SimC build's own data (see apps/server/scripts).
+export const enchantSlots = ['head', 'shoulder', 'chest', 'legs', 'feet', 'finger', 'weapon'] as const
+export type EnchantSlot = (typeof enchantSlots)[number]
+export type CatalogGem = { id: number; name: string; epic: boolean } // epic: unique, one per character
+export type CatalogEnchant = { id: number; name: string; slot: EnchantSlot }
+export type Catalog = { gems: CatalogGem[]; enchants: CatalogEnchant[] }

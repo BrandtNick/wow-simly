@@ -8,6 +8,7 @@ import { setupAccess } from './access.ts'
 import { parseConfig } from './config.ts'
 import { createBlizzard } from './blizzard/client.ts'
 import { fetchInstances } from './blizzard/sync.ts'
+import { emptyCatalog, loadCatalog, publicCatalog } from './catalog.ts'
 import { startCleanup } from './cleanup.ts'
 import { startGameDataSync, type Instances } from './gamedata.ts'
 import { ensureIndexes, requeueRunning, type JobDoc } from './jobs.ts'
@@ -41,6 +42,8 @@ const simcTag = config.SIMC_REF.slice(0, 7)
 if (!simc) app.log.warn(`simc not runnable at "${config.SIMC_PATH}"`)
 
 await mkdir(config.REPORTS_DIR, { recursive: true })
+const catalog = loadCatalog(config.CATALOG_PATH) ?? emptyCatalog
+if (catalog === emptyCatalog) app.log.warn(`No SimC catalog at "${config.CATALOG_PATH}": Top Gear has no gem or enchant options`)
 await ensureIndexes(jobs)
 await requeueRunning(jobs)
 
@@ -53,6 +56,7 @@ const { BLIZZARD_CLIENT_ID: clientId, BLIZZARD_CLIENT_SECRET: clientSecret, BLIZ
 const apiKey = clientId && clientSecret ? `${clientId}:${clientSecret}` : null
 const blizzard = clientId && clientSecret ? createBlizzard({ clientId, clientSecret, region }) : null
 await app.register(mediaRoutes({ blizzard }))
+app.get('/api/catalog', async () => publicCatalog(catalog))
 await app.register(armoryRoutes({ simcPath: config.SIMC_PATH, apiKey }))
 await app.register(
   jobRoutes({
@@ -63,6 +67,7 @@ await app.register(
     simcTag,
     reportsDir: config.REPORTS_DIR,
     advanced: config.ACCESS_TOKEN !== undefined,
+    catalog,
   }),
 )
 

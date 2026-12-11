@@ -10,6 +10,8 @@ export type GearItem = {
   name: string
   itemLevel: number
   source: ItemSource
+  sockets?: number // from the SimC catalog; absent when unknown
+  hands?: 1 | 2 // weapons only: one-handed (or off hand) or two-handed
 }
 
 // Stage 1 runs every combination at low precision; this keeps it to a few minutes.

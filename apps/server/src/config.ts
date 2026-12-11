@@ -11,6 +11,8 @@ const schema = z.object({
   SIMC_THREADS: z.coerce.number().int().positive().default(availableParallelism()),
   SIMC_TIMEOUT_SEC: z.coerce.number().int().positive().default(900),
   REPORTS_DIR: z.string().default('data/reports'),
+  // Built with the SimC binary (Dockerfile); without it Top Gear has no gem or enchant options.
+  CATALOG_PATH: z.string().default('data/catalog.json'),
   RESULTS_TTL_DAYS: z.coerce.number().int().positive().default(30),
   // Optional: if set, the web app asks for it once (see access.ts).
   ACCESS_TOKEN: z.string().min(12, 'ACCESS_TOKEN must be at least 12 characters').optional(),
