@@ -1,0 +1,95 @@
+import { Fragment, useState } from 'react'
+import type { Ability } from 'shared'
+import { displayName, formatCompact, formatNumber, formatPercent } from '../format.ts'
+
+// A thin bar from a square baseline to a rounded end, length relative to the top row.
+const ShareBar = ({ share, top }: { share: number; top: number }) => (
+  <div className="h-2 w-full">
+    <div className="h-full rounded-r-[4px] bg-chart" style={{ width: formatPercent(share / top) }} />
+  </div>
+)
+
+const optional = (value: number | undefined, format: (value: number) => string) =>
+  value === undefined ? '–' : format(value)
+
+const numberCell = 'px-3 py-2 text-right font-mono tabular-nums'
+
+const Row = ({ ability, top, depth, open, onToggle }: {
+  ability: Ability
+  top: number
+  depth: number
+  open: boolean
+  onToggle?: () => void
+}) => (
+  <tr className={`border-b border-border ${depth > 0 ? 'bg-bg/40 text-muted' : ''}`}>
+    <td className="py-2 pr-3" style={{ paddingLeft: 16 + depth * 20 }}>
+      {onToggle ? (
+        <button type="button" onClick={onToggle} aria-expanded={open} className="flex items-center gap-2 text-left hover:text-accent">
+          <span aria-hidden className={`inline-block w-3 text-faint transition-transform ${open ? 'rotate-90' : ''}`}>
+            ›
+          </span>
+          {displayName(ability.label)}
+        </button>
+      ) : (
+        <span className={depth === 0 ? 'pl-5' : ''}>{displayName(ability.label)}</span>
+      )}
+    </td>
+    <td className="hidden w-40 py-2 pr-3 sm:table-cell">{depth === 0 && <ShareBar share={ability.share} top={top} />}</td>
+    <td className={numberCell}>{formatPercent(ability.share)}</td>
+    <td className={numberCell}>{formatNumber(ability.dps)}</td>
+    <td className={`${numberCell} hidden md:table-cell`}>{optional(ability.casts, (casts) => (casts > 0 ? casts.toFixed(1) : '–'))}</td>
+    <td className={`${numberCell} hidden md:table-cell`}>{optional(ability.hits, (hits) => hits.toFixed(1))}</td>
+    <td className={`${numberCell} hidden lg:table-cell`}>{optional(ability.critRate, formatPercent)}</td>
+    <td className={`${numberCell} hidden lg:table-cell`}>{optional(ability.averageHit, formatCompact)}</td>
+  </tr>
+)
+
+export const AbilityTable = ({ abilities }: { abilities: Ability[] }) => {
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set())
+  const toggle = (name: string) =>
+    setOpen((current) => {
+      const next = new Set(current)
+      if (!next.delete(name)) next.add(name)
+      return next
+    })
+  const top = abilities[0]?.share ?? 1
+
+  // Child rows render below their parent, indented, when the parent is open.
+  const rows = (list: Ability[], depth: number): React.ReactNode =>
+    list.map((ability) => {
+      const children = ability.children ?? []
+      const isOpen = open.has(ability.name)
+      return (
+        <Fragment key={`${depth}-${ability.name}`}>
+          <Row
+            ability={ability}
+            top={top}
+            depth={depth}
+            open={isOpen}
+            onToggle={children.length > 0 ? () => toggle(ability.name) : undefined}
+          />
+          {isOpen && rows(children, depth + 1)}
+        </Fragment>
+      )
+    })
+
+  return (
+    <div className="-mx-4 -my-4 overflow-x-auto">
+      <table className="w-full">
+        <thead className="text-faint">
+          <tr className="border-b border-border-strong">
+            <th className="py-2 pl-4 pr-3 text-left font-normal">Ability</th>
+            <th className="hidden py-2 pr-3 font-normal sm:table-cell" />
+            <th className="px-3 py-2 text-right font-normal">Share</th>
+            <th className="px-3 py-2 text-right font-normal">DPS</th>
+            <th className="hidden px-3 py-2 text-right font-normal md:table-cell">Casts</th>
+            <th className="hidden px-3 py-2 text-right font-normal md:table-cell">Hits</th>
+            <th className="hidden px-3 py-2 text-right font-normal lg:table-cell">Crit</th>
+            <th className="hidden px-3 py-2 pr-4 text-right font-normal lg:table-cell">Avg hit</th>
+          </tr>
+        </thead>
+        <tbody className="[&_td:last-child]:pr-4">{rows(abilities, 0)}</tbody>
+      </table>
+    </div>
+  )
+}
