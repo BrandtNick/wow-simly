@@ -75,7 +75,11 @@ const SimTypeCards = ({
               : 'border-border bg-surface hover:border-border-strong hover:bg-raised'
           }`}
         >
-          <img src={wowIcon(icon)} alt="" className="size-11 shrink-0 rounded-lg" />
+          {/* Greyscale art under an accent layer in "color" blend: the icon takes the theme's hue. */}
+          <span className={`relative size-11 shrink-0 overflow-hidden rounded-lg ${active ? '' : 'opacity-75'}`}>
+            <img src={wowIcon(icon)} alt="" className="size-full grayscale contrast-125" />
+            <span aria-hidden className="absolute inset-0 bg-accent mix-blend-color" />
+          </span>
           <span className="flex min-w-0 flex-col">
             <span className="font-semibold">{jobTypeLabels[type]}</span>
             <span className="text-muted">{short}</span>
