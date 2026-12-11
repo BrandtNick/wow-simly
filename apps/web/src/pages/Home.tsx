@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { CodeXml, Gem, Layers, Scale, Zap, type LucideIcon } from 'lucide-react'
+import { CodeXml, Gem, Layers, RotateCcw, Scale, Zap, type LucideIcon } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import type { Character, SimOptions } from 'shared'
 import { countSingleChecks, countTopGear, defaultTopGearSetup, expandItems, maxCombos, maxSingleChecks, type TopGearSetup } from 'shared/gear'
 import { defaultSimOptions, fightStyles, jobTypeLabels, jobTypes, type FightStyle, type JobType } from 'shared/options'
@@ -125,7 +126,8 @@ const CharacterPanel = ({ character, warnings }: { character: Character; warning
 }
 
 export const Home = () => {
-  // The character, sim type and settings are remembered in this browser.
+  // The character, sim type, settings and picks are remembered in this browser,
+  // so going back from a sim finds the setup as it was.
   const [simType, setSimType] = usePersistentState<JobType>('sim.type', (stored) =>
     jobTypes.includes(stored as JobType) ? (stored as JobType) : 'topgear',
   )
@@ -134,28 +136,41 @@ export const Home = () => {
     ...defaultSimOptions,
     ...(typeof stored === 'object' ? stored : {}),
   }))
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  const [picked, setPicked] = usePersistentState<string[]>('sim.selected', (stored) =>
+    Array.isArray(stored) ? stored.filter((key) => typeof key === 'string') : [],
+  )
+  const selected = new Set(picked)
   const [topGear, setTopGear] = usePersistentState<TopGearSetup>('sim.topgear', (stored) => ({
     ...defaultTopGearSetup,
     ...(typeof stored === 'object' ? stored : {}),
   }))
-  const [drops, setDrops] = useState<DropChoice | null>(null)
+  const [drops, setDrops] = usePersistentState<DropChoice | null>('sim.drops', (stored) =>
+    stored && typeof stored === 'object' ? (stored as DropChoice) : null,
+  )
   const navigate = useNavigate()
   // Read once: the list only changes when a sim starts, which leaves this page.
   const [recent] = useState(readRecent)
   // A new character makes the Top Gear selection and item copies meaningless.
   const changeText = (value: string) => {
     setText(value)
-    setSelected(new Set())
+    setPicked([])
     setTopGear((current) => ({ ...current, upgrades: {}, addSockets: [], catalyst: [] }))
   }
   const setOption = (patch: Partial<SimOptions>) => setOptions((current) => ({ ...current, ...patch }))
   const toggleItem = (key: string) =>
-    setSelected((current) => {
-      const next = new Set(current)
-      if (!next.delete(key)) next.add(key)
-      return next
-    })
+    setPicked((current) => (current.includes(key) ? current.filter((other) => other !== key) : [...current, key]))
+  const restore = (setup: { text: string; options: SimOptions; picked: string[]; topGear: TopGearSetup; drops: DropChoice | null }) => {
+    setText(setup.text)
+    setOptions(setup.options)
+    setPicked(setup.picked)
+    setTopGear(setup.topGear)
+    setDrops(setup.drops)
+  }
+  const reset = () => {
+    const before = { text, options, picked, topGear, drops }
+    restore({ text: '', options: defaultSimOptions, picked: [], topGear: defaultTopGearSetup, drops: null })
+    toast('Setup reset', { action: { label: 'Undo', onClick: () => restore(before) } })
+  }
 
   const parsed = useQuery({
     queryKey: ['parse', text],
@@ -171,7 +186,7 @@ export const Home = () => {
         type: simType,
         text,
         options,
-        items: [...selected],
+        items: picked,
         drops: drops ?? undefined,
         topGear: simType === 'topgear' ? topGear : undefined,
       }),
@@ -224,7 +239,12 @@ export const Home = () => {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">New sim</h1>
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-2xl font-semibold tracking-tight">New sim</h1>
+          <Button variant="secondary" className="flex items-center gap-2" onClick={reset}>
+            <RotateCcw size={16} aria-hidden /> Reset
+          </Button>
+        </div>
         <SimTypeCards types={types} value={simType} onChange={setSimType} />
         <p className="text-muted">{hint}</p>
       </div>
