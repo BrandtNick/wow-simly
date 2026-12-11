@@ -14,7 +14,7 @@ import {
   type JobEvent,
   type ParseResult,
 } from 'shared'
-import { countCombos, maxCombos } from 'shared/gear'
+import { countTopGear, defaultTopGearSetup, maxCombos, type TopGearSetup } from 'shared/gear'
 import { z } from 'zod'
 import { withItemData } from '../catalog.ts'
 import { findInstance, type Instances } from '../gamedata.ts'
@@ -46,14 +46,16 @@ const PING_EVERY_MS = 20_000
 
 const notFound = apiError('NOT_FOUND', 'Sim not found')
 
-const topGearError = (character: Character, items: string[]) => {
-  const combos = countCombos(character.items, new Set(items))
-  if (combos < 2) return 'Pick at least one item from your bags or vault'
-  if (combos > maxCombos) return `${combos} combinations is too many (max ${maxCombos}). Pick fewer items.`
+const topGearError = (character: Character, items: string[], setup: TopGearSetup) => {
+  const combos = countTopGear(character.items, new Set(items), setup)
+  if (combos < 2 && !setup.minItemLevel) return 'Pick at least one item, gem or enchant to try'
+  if (combos > maxCombos) return `${combos} combinations is too many (max ${maxCombos}). Pick fewer items, gems or enchants.`
   return null
 }
 
-type Selection = { error: string } | { items: string[]; drops?: DroptimizerRequest; input?: string }
+type Selection =
+  | { error: string }
+  | { items: string[]; drops?: DroptimizerRequest; input?: string; topGear?: TopGearSetup }
 
 export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsDir, advanced, catalog }: Deps) => async (app: FastifyInstance) => {
   const droptimizerSelection = async (character: Character, drops: CreateJobBody['drops']): Promise<Selection> => {
@@ -83,8 +85,9 @@ export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsD
     if (body.type === 'advanced') return advancedSelection(body.text)
     if (body.type !== 'topgear') return { items: [] }
     const items = body.items ?? []
-    const error = topGearError(character, items)
-    return error ? { error } : { items }
+    const setup = body.topGear ?? defaultTopGearSetup
+    const error = topGearError(character, items, setup)
+    return error ? { error } : { items, topGear: setup }
   }
 
   app.post('/api/parse', async (request, reply) => {

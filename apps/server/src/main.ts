@@ -82,7 +82,7 @@ if (existsSync(config.WEB_DIST)) {
 }
 
 await app.listen({ host: '0.0.0.0', port: config.PORT })
-const runner = startRunner({ jobs, events, config, log: app.log })
+const runner = startRunner({ jobs, events, config, log: app.log, catalog: publicCatalog(catalog) })
 
 // The runner stops first, while Mongo is still connected.
 const shutdown = async () => {

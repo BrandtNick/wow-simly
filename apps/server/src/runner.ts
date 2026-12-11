@@ -1,3 +1,4 @@
+import type { Catalog } from 'shared'
 import type { EventEmitter } from 'node:events'
 import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -11,7 +12,7 @@ import { runSimc } from './simc/run.ts'
 import { mapLimit } from './limit.ts'
 import { simulate, type CheckAll, type Sim, type Stage } from './simulate.ts'
 
-type Deps = { jobs: Jobs; events: EventEmitter; config: Config; log: FastifyBaseLogger }
+type Deps = { jobs: Jobs; events: EventEmitter; config: Config; log: FastifyBaseLogger; catalog: Catalog }
 
 const SAVE_PROGRESS_EVERY_MS = 1000
 // Abort reason when the server stops: the job stays running and is requeued on start.
@@ -38,7 +39,7 @@ const toJobProgress = (progress: Progress, { label, from = 0, to = 100, parallel
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 500)
 
-const runJob = async ({ jobs, events, config }: Deps, job: JobDoc, signal: AbortSignal) => {
+const runJob = async ({ jobs, events, config, catalog }: Deps, job: JobDoc, signal: AbortSignal) => {
   const emit = (event: JobEvent) => events.emit(`job:${job._id}`, event)
   const dir = await mkdtemp(join(tmpdir(), 'sim-'))
   let lastProgress = -1
@@ -91,7 +92,7 @@ const runJob = async ({ jobs, events, config }: Deps, job: JobDoc, signal: Abort
     )
 
   try {
-    const result = await simulate(job, { sim, checkAll })
+    const result = await simulate(job, { sim, checkAll }, catalog)
     await copyFile(join(dir, 'report.html'), reportPath(config.REPORTS_DIR, job._id))
     if (await finishJob(jobs, job._id, result)) emit({ type: 'done', status: 'done' })
   } catch (error) {

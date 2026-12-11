@@ -1,10 +1,10 @@
-import type { QuickSimResult } from 'shared'
-import { buildCombos, type Combo } from 'shared/gear'
+import type { Catalog, QuickSimResult } from 'shared'
+import { buildCombos, defaultTopGearSetup } from 'shared/gear'
 import type { JobDoc } from './jobs.ts'
 import { advancedProfile, buildProfile } from './simc/profile.ts'
 import { dropProfilesetLines, parseDroptimizer } from './simc/droptimizer.ts'
 import { PARALLEL_PROFILESETS } from './simc/profilesets.ts'
-import { profilesetCount, profilesetLines, rankCombos, toTopGearCombo } from './simc/topgear.ts'
+import { entries, profilesetCount, profilesetLines, rankEntries, toTopGearCombo, type Entry } from './simc/topgear.ts'
 import { parseStatWeights, statWeightLines } from './simc/statweights.ts'
 import { parseQuickSimResult } from './simc/result.ts'
 
@@ -30,25 +30,30 @@ const FINALISTS = 10
 const SCREENING_TARGET_ERROR = 1
 const SCREENING_SHARE = 60
 
-const topGear = async ({ character, options, items }: JobDoc, { sim }: Simc) => {
-  const combos = buildCombos(character.items, new Set(items))
-  const run = (list: Combo[], targetError: number, stage: Stage) => {
-    const lines = [...(stage.parallel ? [PARALLEL_PROFILESETS] : []), ...profilesetLines(list)]
-    return sim(buildProfile(character, { ...options, targetError }, lines), { ...stage, profilesets: profilesetCount(list) })
+const topGear = async ({ character, options, items, topGear: setup = defaultTopGearSetup }: JobDoc, { sim }: Simc, catalog: Catalog) => {
+  const context = { setup, equipped: character.items.filter((item) => item.source === 'equipped'), catalog }
+  const list = entries(buildCombos(character.items, new Set(items)), setup)
+  const run = (chosen: Entry[], targetError: number, stage: Stage) => {
+    const lines = [...(stage.parallel ? [PARALLEL_PROFILESETS] : []), ...profilesetLines(chosen, context)]
+    return sim(buildProfile(character, { ...options, targetError }, lines), {
+      ...stage,
+      profilesets: profilesetCount(chosen, context),
+    })
   }
 
-  const screen = combos.length > FINALISTS + 1
+  const screen = list.length > FINALISTS + 1
   const finalists = screen
-    ? rankCombos(await run(combos, SCREENING_TARGET_ERROR, { label: 'Screening', to: SCREENING_SHARE, parallel: true }), combos)
+    ? rankEntries(await run(list, SCREENING_TARGET_ERROR, { label: 'Screening', to: SCREENING_SHARE, parallel: true }), list)
         .slice(0, FINALISTS)
-        .map(({ combo }) => combo)
-    : combos
+        .map(({ entry }) => entry)
+    : list
   const json = await run(finalists, options.targetError, {
     label: screen ? 'Finalists' : undefined,
     from: screen ? SCREENING_SHARE : 0,
     html: true,
   })
-  return { json, topGear: { combos: rankCombos(json, finalists).map(toTopGearCombo), tried: combos.length } }
+  const ranked = rankEntries(json, finalists).map((entry) => toTopGearCombo(entry, catalog))
+  return { json, topGear: { combos: ranked, tried: list.length } }
 }
 
 // Droptimizer: every fitting drop at the chosen precision, in one run.
@@ -72,10 +77,10 @@ const droptimizer = async ({ character, options, drops }: JobDoc, { sim, checkAl
   return { json, droptimizer: { ...parseDroptimizer(json, runnable), skipped: crashed.map((drop) => drop.name) } }
 }
 
-const simulateType = async (job: JobDoc, simc: Simc) => {
+const simulateType = async (job: JobDoc, simc: Simc, catalog: Catalog) => {
   const { type, character, options } = job
   const { sim } = simc
-  if (type === 'topgear') return topGear(job, simc)
+  if (type === 'topgear') return topGear(job, simc, catalog)
   if (type === 'droptimizer') return droptimizer(job, simc)
   if (type === 'advanced') return { json: await sim(advancedProfile(job.input ?? '', options), { html: true }) }
   if (type === 'statweights') {
@@ -85,7 +90,8 @@ const simulateType = async (job: JobDoc, simc: Simc) => {
   return { json: await sim(buildProfile(character, options), { html: true }) }
 }
 
-export const simulate = async (job: JobDoc, simc: Simc): Promise<QuickSimResult> => {
-  const { json, ...extra } = await simulateType(job, simc)
+// catalog: gem and enchant names for Top Gear's results.
+export const simulate = async (job: JobDoc, simc: Simc, catalog: Catalog): Promise<QuickSimResult> => {
+  const { json, ...extra } = await simulateType(job, simc, catalog)
   return { ...parseQuickSimResult(json), ...extra }
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Collection } from 'mongodb'
+import type { TopGearSetup } from 'shared/gear'
 import type { Character, DroptimizerRequest, Job, JobStatus, JobSummary, JobType, QuickSimResult, SimOptions } from 'shared'
 import type { Progress } from './simc/progress.ts'
 
@@ -19,6 +20,7 @@ type NewJob = {
   items: string[]
   drops?: DroptimizerRequest
   input?: string
+  topGear?: TopGearSetup
   simcTag: string
 }
 

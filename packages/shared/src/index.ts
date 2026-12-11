@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { defaultSimOptions, difficulties, fightStyles, jobTypes, regions, type Difficulty, type JobType } from './options.ts'
+import { defaultSimOptions, difficulties, fightStyles, jobTypes, regions, type Difficulty, type JobType, enchantSlots, type EnchantSlot } from './options.ts'
 
-import type { GearItem } from './gear.ts'
+import type { GearItem, TopGearSetup } from './gear.ts'
 
 export * from './options.ts'
 export type { GearItem, ItemSource } from './gear.ts'
@@ -26,6 +26,17 @@ export const CreateJobBody = z.object({
   items: z.array(z.string().max(32)).max(300).default([]),
   // Droptimizer: which raid or dungeon, and on which difficulty.
   drops: z.object({ instanceId: z.number().int().positive(), difficulty: z.enum(difficulties) }).optional(),
+  // Top Gear: enchants and gems to copy or try, and a minimum item level (shared/gear.ts).
+  topGear: z
+    .object({
+      copyEnchants: z.boolean(),
+      copyGems: z.boolean(),
+      gems: z.array(z.number().int().positive()).max(20),
+      epicGems: z.array(z.number().int().positive()).max(8),
+      enchants: z.partialRecord(z.enum(enchantSlots), z.array(z.number().int().positive()).max(12)),
+      minItemLevel: z.number().int().min(1).max(1000).optional(),
+    })
+    .optional(),
 })
 // What clients send; defaults fill in the rest on the server.
 export type CreateJobBody = z.input<typeof CreateJobBody>
@@ -141,7 +152,8 @@ export type StatWeight = { stat: Stat; value: number; normalized: number }
 export type StatWeights = { weights: StatWeight[]; pawn: string }
 
 // changes: slot and item key for each item that differs from the equipped gear.
-export type TopGearCombo = { dps: number; dpsError: number; changes: { slot: string; key: string }[] }
+// extras: the gems and enchants this combination tried, e.g. "Rings: Thalassian Haste".
+export type TopGearCombo = { dps: number; dpsError: number; changes: { slot: string; key: string }[]; extras?: string[] }
 
 export type TopGear = {
   combos: TopGearCombo[] // finalists, best first; changes = [] is the equipped gear
@@ -213,6 +225,7 @@ export type Job = {
   items: string[] // Top Gear: selected bag and vault item keys
   drops?: DroptimizerRequest // Droptimizer: what to try, resolved when the job is created
   input?: string // Advanced: the checked raw simc input
+  topGear?: TopGearSetup // Top Gear: gems, enchants and item level options
   progress: number
   stage?: string
   ahead?: number // queued jobs: sims that run before this one
@@ -249,8 +262,7 @@ export type JobSummary = {
 }
 
 // This season's gems and enchants, from the SimC build's own data (see apps/server/scripts).
-export const enchantSlots = ['head', 'shoulder', 'chest', 'legs', 'feet', 'finger', 'weapon'] as const
-export type EnchantSlot = (typeof enchantSlots)[number]
 export type CatalogGem = { id: number; name: string; epic: boolean } // epic: unique, one per character
+export { enchantSlots, type EnchantSlot }
 export type CatalogEnchant = { id: number; name: string; slot: EnchantSlot }
 export type Catalog = { gems: CatalogGem[]; enchants: CatalogEnchant[] }

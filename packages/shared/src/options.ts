@@ -49,3 +49,17 @@ export const defaultSimOptions = {
   targets: 1,
   targetError: 0.2,
 }
+
+// Slot groups that take an enchant this season (the SimC catalog's enchants use these).
+export const enchantSlots = ['head', 'shoulder', 'chest', 'legs', 'feet', 'finger', 'weapon'] as const
+export type EnchantSlot = (typeof enchantSlots)[number]
+
+export const enchantSlotLabels: Record<EnchantSlot, string> = {
+  head: 'Head',
+  shoulder: 'Shoulder',
+  chest: 'Chest',
+  legs: 'Legs',
+  feet: 'Feet',
+  finger: 'Rings',
+  weapon: 'Weapon',
+}

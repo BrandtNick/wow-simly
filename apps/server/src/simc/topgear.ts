@@ -1,30 +1,132 @@
-import { comboChanges, type Combo } from 'shared/gear'
-import type { TopGearCombo } from 'shared'
+import { buildVariants, comboChanges, type Combo, type GearItem, type TopGearSetup, type Variant } from 'shared/gear'
+import { enchantSlotLabels, type EnchantSlot } from 'shared/options'
+import type { Catalog, TopGearCombo } from 'shared'
 import { readProfilesets, type SimDps } from './profilesets.ts'
 
-// The profileset for combos[i] is named "c<i>". Combos with no changes are
-// the equipped gear, which simc already sims as the baseline player.
-export const profilesetLines = (combos: Combo[]): string[] =>
-  combos.flatMap((combo, i) =>
-    comboChanges(combo).map(({ slot, item }) => `profileset."c${i}"+=${slot}=${item.item}`),
-  )
+// One thing to sim: a combination of items with one variant of gems and enchants.
+export type Entry = { combo: Combo; variant: Variant }
 
-export const profilesetCount = (combos: Combo[]) => combos.filter((combo) => comboChanges(combo).length > 0).length
-
-export type Ranked = SimDps & { combo: Combo }
-
-// Baseline plus every profileset, best first.
-export const rankCombos = (json: unknown, combos: Combo[]): Ranked[] => {
-  const { baseline, sets } = readProfilesets(json)
-  const ranked = sets.flatMap(({ name, ...dps }): Ranked[] => {
-    const combo = name.startsWith('c') && combos[Number(name.slice(1))]
-    return combo ? [{ combo, ...dps }] : []
-  })
-  return [{ combo: [], ...baseline }, ...ranked].sort((a, b) => b.dps - a.dps)
+export type TopGearContext = {
+  setup: TopGearSetup
+  equipped: GearItem[] // the character's equipped items
+  catalog: Catalog
 }
 
-export const toTopGearCombo = ({ combo, dps, dpsError }: Ranked): TopGearCombo => ({
+const enchantGroups: Record<string, EnchantSlot> = {
+  head: 'head',
+  shoulder: 'shoulder',
+  shoulders: 'shoulder',
+  chest: 'chest',
+  legs: 'legs',
+  feet: 'feet',
+  finger1: 'finger',
+  finger2: 'finger',
+  main_hand: 'weapon',
+  off_hand: 'weapon',
+}
+
+const canonical = (slot: string) => ({ shoulders: 'shoulder', wrists: 'wrist' })[slot] ?? slot
+
+// simc item strings are ",key=value" lists.
+const readOption = (item: string, key: string) => new RegExp(`(?:^|,)${key}=([^,]*)`).exec(item)?.[1]
+const withoutOption = (item: string, key: string) => item.replace(new RegExp(`,${key}=[^,]*`, 'g'), '')
+const withOption = (item: string, key: string, value: string) => `${withoutOption(item, key)},${key}=${value}`
+const hasEnchant = (item: string) => readOption(item, 'enchant_id') !== undefined || readOption(item, 'enchant') !== undefined
+const gemIds = (item: string) => (readOption(item, 'gem_id') ?? '').split('/').filter(Boolean).map(Number)
+
+export const entries = (combos: Combo[], setup: TopGearSetup): Entry[] => {
+  const variants = buildVariants(setup)
+  return combos.flatMap((combo) => variants.map((variant) => ({ combo, variant })))
+}
+
+// The item as it is simmed in this entry. replaced: the equipped item in that slot.
+export const finalItem = (gear: GearItem, slot: string, variant: Variant, context: TopGearContext, replaced?: GearItem) => {
+  if (gear.item === '') return '' // no off hand
+  const { setup, catalog } = context
+  const epic = new Set(catalog.gems.filter((gem) => gem.epic).map((gem) => gem.id))
+  const group = enchantGroups[slot]
+  let item = gear.item
+
+  if (setup.minItemLevel && gear.itemLevel > 0 && gear.itemLevel < setup.minItemLevel) {
+    item = withOption(item, 'ilevel', String(setup.minItemLevel))
+  }
+
+  // A shield or held item cannot take a weapon enchant, so off hands keep their own.
+  const source = replaced && replaced !== gear ? replaced.item : undefined
+  if (setup.copyEnchants && group && slot !== 'off_hand' && source && !hasEnchant(item) && hasEnchant(source)) {
+    const id = readOption(source, 'enchant_id')
+    item = id ? withOption(item, 'enchant_id', id) : withOption(item, 'enchant', readOption(source, 'enchant')!)
+  }
+  const enchant = group && variant.enchants[group]
+  if (enchant && (slot !== 'off_hand' || hasEnchant(item))) {
+    item = withOption(withoutOption(item, 'enchant'), 'enchant_id', String(enchant))
+  }
+
+  // Gems only go into sockets the item has: simc would count any extra gem.
+  const sockets = gear.sockets ?? 0
+  if (sockets === 0) return item
+  let gems = gemIds(item).slice(0, sockets)
+  const donors = source ? gemIds(source).filter((id) => !epic.has(id)) : []
+  if (setup.copyGems && donors.length > 0) {
+    while (gems.length < sockets) gems.push(donors[gems.length % donors.length]!)
+  }
+  if (variant.gem) {
+    gems = gems.map((id) => (epic.has(id) ? id : variant.gem!))
+    while (gems.length < sockets) gems.push(variant.gem)
+  }
+  if (variant.epicGem) gems = gems.map((id) => (epic.has(id) ? variant.epicGem! : id))
+  if (gems.join('/') === gemIds(item).join('/')) return item
+  // Armory items list gem stats (gems=...) instead of ids; ids replace them.
+  return gems.length > 0 ? withOption(withoutOption(item, 'gems'), 'gem_id', gems.join('/')) : item
+}
+
+// Slot -> simc item string for every slot that differs from the equipped gear.
+export const entryChanges = ({ combo, variant }: Entry, context: TopGearContext): [string, string][] => {
+  const equipped = new Map(context.equipped.map((item) => [canonical(item.slot), item]))
+  const placed = new Map<string, GearItem>(equipped)
+  for (const { slot, item } of combo) placed.set(slot, item)
+  return [...placed].flatMap(([slot, gear]) => {
+    if (slot === 'shirt' || slot === 'tabard') return []
+    const original = equipped.get(slot)
+    const final = finalItem(gear, slot, variant, context, original)
+    return final === (original?.item ?? '') ? [] : [[slot, final] as [string, string]]
+  })
+}
+
+// The profileset for entries[i] is named "c<i>". An entry with no changes is
+// the equipped gear, which simc already sims as the baseline player.
+export const profilesetLines = (list: Entry[], context: TopGearContext): string[] =>
+  list.flatMap((entry, i) => entryChanges(entry, context).map(([slot, item]) => `profileset."c${i}"+=${slot}=${item}`))
+
+export const profilesetCount = (list: Entry[], context: TopGearContext) =>
+  list.filter((entry) => entryChanges(entry, context).length > 0).length
+
+export type Ranked = SimDps & { entry: Entry }
+
+// Baseline plus every profileset, best first.
+export const rankEntries = (json: unknown, list: Entry[]): Ranked[] => {
+  const { baseline, sets } = readProfilesets(json)
+  const ranked = sets.flatMap(({ name, ...dps }): Ranked[] => {
+    const entry = name.startsWith('c') && list[Number(name.slice(1))]
+    return entry ? [{ entry, ...dps }] : []
+  })
+  return [{ entry: { combo: [], variant: { enchants: {} } }, ...baseline }, ...ranked].sort((a, b) => b.dps - a.dps)
+}
+
+// What a variant changes, for the results: "Gems: Flawless Deadly Garnet", "Rings: Thalassian Haste".
+export const variantLabels = ({ gem, epicGem, enchants }: Variant, catalog: Catalog): string[] => {
+  const gemName = (id: number) => catalog.gems.find((entry) => entry.id === id)?.name ?? `Gem ${id}`
+  const enchantName = (id: number) => catalog.enchants.find((entry) => entry.id === id)?.name ?? `Enchant ${id}`
+  return [
+    ...(gem ? [`Gems: ${gemName(gem)}`] : []),
+    ...(epicGem ? [`Epic gem: ${gemName(epicGem)}`] : []),
+    ...Object.entries(enchants).map(([slot, id]) => `${enchantSlotLabels[slot as EnchantSlot]}: ${enchantName(id!)}`),
+  ]
+}
+
+export const toTopGearCombo = ({ entry, dps, dpsError }: Ranked, catalog: Catalog): TopGearCombo => ({
   dps,
   dpsError,
-  changes: comboChanges(combo).map(({ slot, item }) => ({ slot, key: item.key })),
+  changes: comboChanges(entry.combo).map(({ slot, item }) => ({ slot, key: item.key })),
+  extras: variantLabels(entry.variant, catalog),
 })
