@@ -4,7 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import type { ParseResult, SimOptions } from 'shared'
 import { countCombos, maxCombos } from 'shared/gear'
 import { defaultSimOptions, fightStyles, jobTypeLabels, type FightStyle, type JobType } from 'shared/options'
-import { createJob, parseSimc } from '../api.ts'
+import { createJob, getSession, parseSimc } from '../api.ts'
 import { ArmoryImport } from '../components/ArmoryImport.tsx'
 import { DropPicker, type DropChoice } from '../components/DropPicker.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
@@ -49,6 +49,11 @@ const simTypes: { type: JobType; label: string; hint: string }[] = [
   { type: 'statweights', label: jobTypeLabels.statweights, hint: 'How much DPS each stat point is worth. About 6× slower.' },
   { type: 'topgear', label: jobTypeLabels.topgear, hint: 'The best mix of your equipped, bag and vault items.' },
   { type: 'droptimizer', label: jobTypeLabels.droptimizer, hint: 'Which drops from a raid or dungeon are upgrades for you.' },
+  {
+    type: 'advanced',
+    label: jobTypeLabels.advanced,
+    hint: 'Your own simc input: add an action list or options. Lines you add override the settings below. Options that read or write files, use the network or set threads are refused.',
+  },
 ]
 
 export const Home = () => {
@@ -89,6 +94,10 @@ export const Home = () => {
   })
 
   const combos = parsed.data ? countCombos(parsed.data.character.items, selected) : 0
+  // The server offers Advanced mode only behind an access token.
+  const session = useQuery({ queryKey: ['session'], queryFn: getSession })
+  const tabs = simTypes.filter(({ type }) => type !== 'advanced' || session.data?.required)
+  const advanced = simType.type === 'advanced'
   const ready: Record<JobType, boolean> = {
     quick: true,
     statweights: true,
@@ -101,7 +110,7 @@ export const Home = () => {
   return (
     <div className="flex flex-col gap-6">
       <nav className="flex gap-2">
-        {simTypes.map((item) => (
+        {tabs.map((item) => (
           <button
             key={item.type}
             type="button"
@@ -124,13 +133,14 @@ export const Home = () => {
           onChange={(event) => changeText(event.target.value)}
           placeholder='warrior="Name" ...'
           spellCheck={false}
-          className={`${fieldClass} h-48 font-mono text-xs`}
+          className={`${fieldClass} ${advanced ? 'h-96' : 'h-48'} font-mono text-xs`}
         />
         <ArmoryImport onImport={changeText} />
       </section>
 
       {parsed.isError && <p className="text-red-400">{parsed.error.message}</p>}
-      {parsed.data && <CharacterCard {...parsed.data} />}
+      {/* Advanced input keeps lines the parser skips, so its warnings do not apply. */}
+      {parsed.data && <CharacterCard character={parsed.data.character} warnings={advanced ? [] : parsed.data.warnings} />}
       {parsed.data && simType.type === 'droptimizer' && <DropPicker value={drops} onChange={setDrops} />}
       {parsed.data && simType.type === 'topgear' && (
         <ItemPicker items={parsed.data.character.items} selected={selected} onToggle={toggleItem} />
@@ -192,7 +202,7 @@ export const Home = () => {
         >
           {run.isPending ? 'Starting…' : `Run ${simType.label}`}
         </button>
-        {run.isError && <p className="text-red-400">{run.error.message}</p>}
+        {run.isError && <p className="whitespace-pre-line text-red-400">{run.error.message}</p>}
       </div>
     </div>
   )
