@@ -2,6 +2,7 @@ import type { GearItem, TopGear as Result } from 'shared'
 import { formatNumber } from '../format.ts'
 import { Panel } from '../ui.tsx'
 import { itemId } from '../wowhead.ts'
+import { DeltaBar } from './DeltaBar.tsx'
 import { ItemLink } from './ItemLink.tsx'
 
 type Props = Result & { items: GearItem[] }
@@ -12,13 +13,17 @@ export const TopGear = ({ combos, tried, items }: Props) => {
   const byKey = new Map(items.map((item) => [item.key, item]))
   const pieces = items.filter((item) => item.source === 'equipped').map((item) => itemId(item.item))
   const baseline = combos.find((combo) => combo.changes.length === 0)?.dps ?? 0
+  const maxDelta = Math.max(...combos.map((combo) => Math.abs(combo.dps - baseline)))
   return (
     <Panel title="Top Gear" aside={`Best ${combos.length} of ${formatNumber(tried)} combinations`}>
       <ol className="-my-2">
         {combos.map((combo, rank) => {
           const delta = combo.dps - baseline
           return (
-            <li key={rank} className="grid grid-cols-[2rem_1fr_auto] gap-x-3 border-b border-border py-2.5 last:border-b-0">
+            <li
+              key={rank}
+              className="grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 border-b border-border py-2.5 last:border-b-0 sm:grid-cols-[2rem_1fr_10rem_auto]"
+            >
               <span className="text-faint tabular-nums">{rank + 1}</span>
               <div className="flex flex-col gap-0.5">
                 {combo.changes.length === 0 ? (
@@ -35,6 +40,9 @@ export const TopGear = ({ combos, tried, items }: Props) => {
                     )
                   })
                 )}
+              </div>
+              <div className="hidden sm:block">
+                {combo.changes.length > 0 && <DeltaBar delta={delta} max={maxDelta} />}
               </div>
               <div className="text-right tabular-nums">
                 <p>{formatNumber(combo.dps)}</p>
