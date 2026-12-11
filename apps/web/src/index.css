@@ -11,6 +11,15 @@
 /* Contrast on surface: text 16:1, muted 8:1, faint 5:1, accent 7:1 or more.
    Borders are translucent so lines stay soft on every surface.
    chart: the accent stepped into the dark-mode data band (OKLCH L 0.48-0.70). */
+:root {
+  /* The header slims down once the page scrolls (Header.tsx sets data-header). */
+  --header-height: 4rem;
+}
+
+:root[data-header='compact'] {
+  --header-height: 3rem;
+}
+
 :root,
 [data-theme='fel'] {
   --bg: #0b0c0c;

@@ -1,4 +1,5 @@
 import { History, Settings, Swords, type LucideIcon } from 'lucide-react'
+import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { jobTypeLabels } from 'shared/options'
@@ -16,7 +17,7 @@ const tabs: { to: '/' | '/history' | '/settings'; label: string; icon: LucideIco
 
 // A game-menu tab: the active one gets an accent bar on the header's bottom edge.
 const tabClass =
-  'group relative flex h-16 items-center gap-2 px-2 text-muted transition-colors hover:text-text sm:px-3 [&.active]:text-text ' +
+  'group relative flex h-full items-center gap-2 px-2 text-muted transition-colors hover:text-text sm:px-3 [&.active]:text-text ' +
   'after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent after:opacity-0 after:transition-opacity [&.active]:after:opacity-100'
 
 // The newest sim from this browser that is still queued or running.
@@ -78,12 +79,28 @@ const StatusLight = () => {
   )
 }
 
+// Past the first bit of scrolling the header slims down; index.css sizes it from data-header.
+// Two thresholds, so it does not flicker at the edge.
+const useCompactHeader = () =>
+  useEffect(() => {
+    const root = document.documentElement
+    const update = () => {
+      const compact = root.dataset.header === 'compact' ? window.scrollY > 4 : window.scrollY > 24
+      const next = compact ? 'compact' : 'full'
+      if (root.dataset.header !== next) root.dataset.header = next
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+
 export const Header = () => {
+  useCompactHeader()
   // Re-renders on navigation, so the running sim stays current.
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   return (
     <header className="sticky top-0 z-10 bg-bg/75 backdrop-blur-md">
-      <div className="flex h-16 items-center gap-3 px-4 sm:gap-8 sm:px-6 lg:px-10">
+      <div className="flex h-(--header-height) items-center gap-3 px-4 motion-safe:transition-[height] sm:gap-8 sm:px-6 lg:px-10">
         <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
           <span className="relative">
             <Logo />

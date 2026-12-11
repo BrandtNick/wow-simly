@@ -109,7 +109,7 @@ const SectionNav = ({ available }: { available: Set<string> }) => {
   return (
     <nav
       aria-label="Sections"
-      className="sticky top-16 z-10 -mx-4 flex gap-1 overflow-x-auto border-b border-border bg-bg/90 px-4 py-2 whitespace-nowrap text-muted backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
+      className="sticky top-(--header-height) z-10 motion-safe:transition-[top] -mx-4 flex gap-1 overflow-x-auto border-b border-border bg-bg/90 px-4 py-2 whitespace-nowrap text-muted backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
     >
       {shown.map(({ id, label }) => (
         <a

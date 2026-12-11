@@ -394,7 +394,7 @@ export const Home = () => {
           )}
         </div>
 
-        <aside className="xl:sticky xl:top-20">
+        <aside className="motion-safe:transition-[top] xl:sticky xl:top-[calc(var(--header-height)+1rem)]">
           <Panel title="Settings">
             <div className="flex flex-col gap-4">
               <Field label="Fight style">
