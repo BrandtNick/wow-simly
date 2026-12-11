@@ -75,3 +75,21 @@ html {
   background: var(--accent);
   color: var(--accent-ink);
 }
+
+/* Tailwind 4 gives buttons the default arrow; show a hand on everything clickable. */
+@layer base {
+  button:not(:disabled),
+  [role='button'],
+  [role='radio'],
+  select:not(:disabled),
+  label:has(> input:not(:disabled)),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+}
