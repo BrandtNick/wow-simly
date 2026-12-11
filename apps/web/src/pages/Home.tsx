@@ -12,6 +12,7 @@ import { GearList } from '../components/GearList.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
 import { titleCase } from '../format.ts'
 import { addToHistory } from '../history.ts'
+import { wowIcon } from '../wowhead.ts'
 import { Button, ErrorText, Field, Panel, Segmented, fieldClass } from '../ui.tsx'
 
 const precisions = [
@@ -20,29 +21,46 @@ const precisions = [
   { label: 'High', value: 0.1 },
 ]
 
-const simTypes: { type: JobType; short: string; hint: string }[] = [
-  { type: 'quick', short: 'Your DPS in the gear you wear', hint: 'A single sim of your character as it is.' },
+// Top Gear first: it is what most people come for.
+const simTypes: { type: JobType; icon: string; short: string; hint: string }[] = [
   {
-    type: 'statweights',
-    short: 'What each stat is worth to you',
-    hint: 'How much DPS each stat point is worth, with a Pawn string. About 6× slower than a Quick Sim.',
+    type: 'topgear',
+    icon: 'inv_misc_bag_10',
+    short: 'Your best mix of items',
+    hint: 'Tries combinations of your equipped, bag and vault items. Paste a /simc export to include bags and vault.',
   },
-  { type: 'topgear', short: 'Your best mix of items', hint: 'Tries combinations of your equipped, bag and vault items.' },
+  { type: 'quick', icon: 'inv_misc_pocketwatch_01', short: 'Your DPS in the gear you wear', hint: 'A single sim of your character as it is.' },
   {
     type: 'droptimizer',
+    icon: 'inv_box_01',
     short: 'Upgrades from a raid or dungeon',
     hint: 'Sims every drop that fits you, at the item level of the chosen difficulty.',
   },
   {
+    type: 'statweights',
+    icon: 'inv_scroll_03',
+    short: 'What each stat is worth to you',
+    hint: 'How much DPS each stat point is worth, with a Pawn string. About 6× slower than a Quick Sim.',
+  },
+  {
     type: 'advanced',
+    icon: 'trade_engineering',
     short: 'Your own SimC input',
     hint: 'Add an action list or options; lines you add override the settings. Options that read or write files, use the network or set threads are refused.',
   },
 ]
 
-const SimTypeCards = ({ types, value, onChange }: { types: typeof simTypes; value: JobType; onChange: (type: JobType) => void }) => (
-  <div role="radiogroup" aria-label="Sim type" className="grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
-    {types.map(({ type, short }) => {
+const SimTypeCards = ({
+  types,
+  value,
+  onChange,
+}: {
+  types: typeof simTypes
+  value: JobType
+  onChange: (type: JobType) => void
+}) => (
+  <div role="radiogroup" aria-label="Sim type" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+    {types.map(({ type, icon, short }) => {
       const active = type === value
       return (
         <button
@@ -51,14 +69,17 @@ const SimTypeCards = ({ types, value, onChange }: { types: typeof simTypes; valu
           role="radio"
           aria-checked={active}
           onClick={() => onChange(type)}
-          className={`flex flex-col gap-1 rounded-sm border px-4 py-3 text-left ${
+          className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
             active
-              ? 'border-accent bg-raised shadow-[inset_0_2px_0_var(--accent)]'
-              : 'border-border bg-surface hover:border-border-strong'
+              ? 'border-accent bg-[color-mix(in_oklab,var(--accent)_8%,var(--surface))]'
+              : 'border-border bg-surface hover:border-border-strong hover:bg-raised'
           }`}
         >
-          <span className="font-semibold">{jobTypeLabels[type]}</span>
-          <span className="text-muted">{short}</span>
+          <img src={wowIcon(icon)} alt="" className="size-11 shrink-0 rounded-lg" />
+          <span className="flex min-w-0 flex-col">
+            <span className="font-semibold">{jobTypeLabels[type]}</span>
+            <span className="text-muted">{short}</span>
+          </span>
         </button>
       )
     })}
@@ -95,7 +116,7 @@ const CharacterPanel = ({ character, warnings }: { character: Character; warning
 }
 
 export const Home = () => {
-  const [simType, setSimType] = useState<JobType>('quick')
+  const [simType, setSimType] = useState<JobType>('topgear')
   const [text, setText] = useState('')
   const [options, setOptions] = useState<SimOptions>(defaultSimOptions)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
@@ -155,7 +176,7 @@ export const Home = () => {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">New sim</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">New sim</h1>
         <SimTypeCards types={types} value={simType} onChange={setSimType} />
         <p className="text-muted">{hint}</p>
       </div>
@@ -192,7 +213,7 @@ export const Home = () => {
             />
           ) : (
             !parsed.isError && (
-              <div className="flex h-full min-h-40 items-center justify-center rounded-sm border border-dashed border-border-strong p-6 text-center text-faint">
+              <div className="flex h-full min-h-40 items-center justify-center rounded-xl border border-dashed border-border-strong p-6 text-center text-faint">
                 Your character and gear show here once you paste or import them.
               </div>
             )

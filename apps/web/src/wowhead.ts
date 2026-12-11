@@ -42,3 +42,6 @@ export const refreshWowheadLinks = () => {
     window.$WowheadPower?.refreshLinks()
   })
 }
+
+// WoW's own icon art, from Wowhead's image host (the tooltip script loads from it too).
+export const wowIcon = (name: string) => `https://wow.zamimg.com/images/wow/icons/large/${name}.jpg`
