@@ -3,13 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { jobTypeLabels } from 'shared/options'
 import { getJobSummaries } from './api.ts'
-import { classColor } from './classes.ts'
-import { titleCase } from './format.ts'
 import { readHistory } from './history.ts'
 import { Logo } from './Logo.tsx'
-import { readRecent } from './recent.ts'
 import { ThemeToggle } from './ThemeToggle.tsx'
-import { wowIcon } from './wowhead.ts'
 
 const tabs: { to: '/' | '/history' | '/settings'; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'Sim', icon: Swords },
@@ -59,30 +55,8 @@ const ActiveSim = ({ pathname }: { pathname: string }) => {
   )
 }
 
-// The last character simmed here, like a game's player frame: class icon and name.
-const PlayerFrame = () => {
-  const character = readRecent()[0]
-  if (!character) return null
-  return (
-    <Link to="/" className="hidden items-center gap-2.5 rounded-lg py-1 pr-3 pl-1 transition-colors hover:bg-raised md:flex">
-      <img
-        src={wowIcon(`classicon_${character.className}`)}
-        alt=""
-        className="size-8 rounded-md"
-        style={{ boxShadow: `0 0 0 1px var(--bg), 0 0 0 2px ${classColor(character.className)}` }}
-      />
-      <span className="flex flex-col leading-tight">
-        <span className="font-display font-semibold" style={{ color: classColor(character.className) }}>
-          {character.name}
-        </span>
-        {character.realm && <span className="text-xs text-faint">{titleCase(character.realm.replaceAll('-', '_'))}</span>}
-      </span>
-    </Link>
-  )
-}
-
 export const Header = () => {
-  // Re-renders on navigation, so the player frame and running sim stay current.
+  // Re-renders on navigation, so the running sim stays current.
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   return (
     <header className="sticky top-0 z-10 bg-bg/75 backdrop-blur-md">
@@ -101,7 +75,6 @@ export const Header = () => {
         </nav>
         <div className="ml-auto flex items-center gap-3 sm:gap-4">
           <ActiveSim pathname={pathname} />
-          <PlayerFrame />
           <ThemeToggle />
         </div>
       </div>
