@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import type { Ability } from 'shared'
 import { displayName, formatCompact, formatNumber, formatPercent } from '../format.ts'
+import { SpellLink } from './ItemLink.tsx'
 
 // A thin bar from a square baseline to a rounded end, length relative to the top row.
 const ShareBar = ({ share, top }: { share: number; top: number }) => (
@@ -23,16 +24,24 @@ const Row = ({ ability, top, depth, open, onToggle }: {
 }) => (
   <tr className={`border-b border-border ${depth > 0 ? 'bg-bg/40 text-muted' : ''}`}>
     <td className="py-2 pr-3" style={{ paddingLeft: 16 + depth * 20 }}>
-      {onToggle ? (
-        <button type="button" onClick={onToggle} aria-expanded={open} className="flex items-center gap-2 text-left hover:text-accent">
-          <span aria-hidden className={`inline-block w-3 text-faint transition-transform ${open ? 'rotate-90' : ''}`}>
-            ›
-          </span>
-          {displayName(ability.label)}
-        </button>
-      ) : (
-        <span className={depth === 0 ? 'pl-5' : ''}>{displayName(ability.label)}</span>
-      )}
+      <span className="flex items-center gap-2">
+        {onToggle ? (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={open}
+            aria-label={`${open ? 'Hide' : 'Show'} parts of ${displayName(ability.label)}`}
+            className="w-4 text-faint hover:text-accent"
+          >
+            <span aria-hidden className={`inline-block transition-transform ${open ? 'rotate-90' : ''}`}>
+              ›
+            </span>
+          </button>
+        ) : (
+          <span className="w-4" />
+        )}
+        <SpellLink spellId={ability.spellId} name={displayName(ability.label)} icon="small" />
+      </span>
     </td>
     <td className="hidden w-40 py-2 pr-3 sm:table-cell">{depth === 0 && <ShareBar share={ability.share} top={top} />}</td>
     <td className={numberCell}>{formatPercent(ability.share)}</td>

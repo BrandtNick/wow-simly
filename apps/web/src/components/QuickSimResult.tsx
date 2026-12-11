@@ -16,7 +16,8 @@ import { Panel, useShowAll } from '../ui.tsx'
 import { itemId } from '../wowhead.ts'
 import { AbilityTable } from './AbilityTable.tsx'
 import { Droptimizer } from './Droptimizer.tsx'
-import { ItemLink } from './ItemLink.tsx'
+import { GearList } from './GearList.tsx'
+import { SpellLink } from './ItemLink.tsx'
 import { StatWeights } from './StatWeights.tsx'
 import { TimelineChart } from './TimelineChart.tsx'
 import { TopGear } from './TopGear.tsx'
@@ -28,16 +29,18 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
   </div>
 )
 
+// A banner in the character's class color: who, how much, and under which conditions.
 const Header = ({ job, result }: { job: Job; result: Result }) => {
   const { player, details } = result
   // Results stored before details existed fall back to the requested options.
   const fight = details ?? job.options
+  const color = classColor(job.character.className)
   return (
-    <header className="flex flex-col gap-6 border-b border-border pb-6">
-      <div className="flex flex-wrap items-end justify-between gap-6">
+    <header className="rounded-sm border border-border border-t-[3px] bg-surface" style={{ borderTopColor: color }}>
+      <div className="flex flex-wrap items-end justify-between gap-6 px-6 pt-5 pb-4">
         <div className="flex flex-col gap-1">
           <p className="text-muted">{jobTypeLabels[job.type]}</p>
-          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: classColor(job.character.className) }}>
+          <h1 className="text-3xl font-semibold tracking-tight" style={{ color }}>
             {player.name}
           </h1>
           <p className="text-muted">
@@ -45,13 +48,13 @@ const Header = ({ job, result }: { job: Job; result: Result }) => {
           </p>
         </div>
         <div className="text-right">
-          <p className="text-5xl font-semibold tracking-tight">{formatNumber(result.dps)}</p>
+          <p className="text-6xl font-semibold tracking-tight">{formatNumber(result.dps)}</p>
           <p className="text-muted">
             DPS <span className="font-mono">± {formatNumber(result.dpsError)}</span>
           </p>
         </div>
       </div>
-      <dl className="flex flex-wrap gap-x-6 gap-y-3">
+      <dl className="flex flex-wrap gap-x-6 gap-y-3 border-t border-border bg-bg/40 px-6 py-3">
         <Fact label="Fight" value={fight.fightStyle} />
         <Fact label="Length" value={`${formatTime(result.fightLength)} average`} />
         <Fact label="Targets" value={String(fight.targets)} />
@@ -89,10 +92,10 @@ const SectionNav = ({ available }: { available: Set<string> }) => (
 const LIST_LIMIT = 12
 
 // A repeated name gets its internal name beside it, so the rows can be told apart.
-const RowName = ({ label, name, repeated }: { label: string; name: string; repeated: Set<string> }) => (
+const RowName = ({ buff, repeated }: { buff: BuffUptime; repeated: Set<string> }) => (
   <>
-    {displayName(label)}
-    {repeated.has(label) && <span className="ml-2 font-mono text-xs text-faint">{name}</span>}
+    <SpellLink spellId={buff.spellId} name={displayName(buff.label)} icon="tiny" />
+    {repeated.has(buff.label) && <span className="ml-2 font-mono text-xs text-faint">{buff.name}</span>}
   </>
 )
 
@@ -114,7 +117,7 @@ const BuffTable = ({ buffs }: { buffs: BuffUptime[] }) => {
           {shown.map((buff) => (
             <tr key={buff.name} className="border-b border-border last:border-b-0">
               <td className="py-1.5 pr-3">
-                <RowName label={buff.label} name={buff.name} repeated={repeated} />
+                <RowName buff={buff} repeated={repeated} />
               </td>
               <td className="py-1.5 pr-3">
                 <div className="h-1.5 bg-raised">
@@ -211,37 +214,6 @@ const StatsList = ({ stats }: { stats: CharacterStats }) => (
   </dl>
 )
 
-const slotOrder = [
-  'head', 'neck', 'shoulder', 'back', 'chest', 'wrist', 'hands', 'waist', 'legs', 'feet',
-  'finger1', 'finger2', 'trinket1', 'trinket2', 'main_hand', 'off_hand',
-]
-// Exports and armory imports name two slots differently.
-const slotName = (slot: string) => ({ shoulders: 'shoulder', wrists: 'wrist' })[slot] ?? slot
-
-// "abyssal_doomhounds_coreguard,id=1" -> "Abyssal Doomhounds Coreguard"; addon exports leave the name out.
-const itemName = (item: string) => {
-  const name = item.split(',')[0]
-  return name ? titleCase(name) : `Item ${itemId(item)}`
-}
-
-const GearList = ({ gear, levels, pieces }: { gear: Record<string, string>; levels: Record<string, number>; pieces: number[] }) => (
-  <ul className="grid gap-x-8 sm:grid-cols-2">
-    {Object.entries(gear)
-      .map(([slot, item]) => ({ slot: slotName(slot), item }))
-      .filter(({ slot }) => slotOrder.includes(slot))
-      .sort((a, b) => slotOrder.indexOf(a.slot) - slotOrder.indexOf(b.slot))
-      .map(({ slot, item }) => (
-        <li key={slot} className="flex items-baseline gap-3 border-b border-border py-1.5">
-          <span className="w-8 shrink-0 text-right font-mono text-xs text-faint tabular-nums">{levels[slot] ?? ''}</span>
-          <span className="min-w-0 truncate">
-            <ItemLink item={item} name={itemName(item)} pieces={pieces} rename />
-          </span>
-          <span className="ml-auto shrink-0 text-xs text-faint">{titleCase(slot)}</span>
-        </li>
-      ))}
-  </ul>
-)
-
 const Opener = ({ steps }: { steps: OpenerStep[] }) => (
   <ol className="grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
     {steps.map((step, index) => (
@@ -273,80 +245,79 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
       <Header job={job} result={result} />
       <SectionNav available={available} />
 
-      {result.droptimizer && <Droptimizer {...result.droptimizer} baseline={result.dps} pieces={pieces} />}
-      {result.topGear && <TopGear {...result.topGear} items={job.character.items} />}
-      {result.statWeights && <StatWeights {...result.statWeights} />}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {result.droptimizer && <Droptimizer {...result.droptimizer} baseline={result.dps} pieces={pieces} />}
+          {result.topGear && <TopGear {...result.topGear} items={job.character.items} />}
+          {result.statWeights && <StatWeights {...result.statWeights} />}
 
-      <Panel
-        id="timeline"
-        title="DPS over time"
-        aside={
-          spread && (
-            <span className="font-mono">
-              min {formatCompact(spread.min)} · median {formatCompact(spread.median)} · max {formatCompact(spread.max)}
-            </span>
-          )
-        }
-      >
-        <TimelineChart values={result.timeline} label="DPS" average={result.dps} />
-      </Panel>
-
-      <Panel id="abilities" title="Damage breakdown" aside="Per fight. Rows with › have parts.">
-        <AbilityTable abilities={result.abilities} />
-      </Panel>
-
-      <div id="buffs" className="grid scroll-mt-20 items-start gap-6 lg:grid-cols-2">
-        <Panel title="Buffs">
-          <BuffTable buffs={result.buffs} />
-        </Panel>
-        {procs.length > 0 && (
-          <Panel title="Procs">
-            <ProcTable procs={procs} />
+          <Panel
+            id="timeline"
+            title="DPS over time"
+            aside={
+              spread && (
+                <span className="font-mono">
+                  min {formatCompact(spread.min)} · median {formatCompact(spread.median)} · max{' '}
+                  {formatCompact(spread.max)}
+                </span>
+              )
+            }
+          >
+            <TimelineChart values={result.timeline} label="DPS" average={result.dps} height={280} />
           </Panel>
-        )}
-      </div>
 
-      {resources.length > 0 && (
-        <div id="resources" className="flex scroll-mt-20 flex-col gap-6">
-          {resources.map((resource) => (
-            <ResourcePanel key={resource.name} resource={resource} />
-          ))}
+          <Panel id="abilities" title="Damage breakdown" aside="Per fight. Rows with › have parts.">
+            <AbilityTable abilities={result.abilities} />
+          </Panel>
+
+          <div id="buffs" className="grid scroll-mt-20 items-start gap-6 2xl:grid-cols-2">
+            <Panel title="Buffs">
+              <BuffTable buffs={result.buffs} />
+            </Panel>
+            {procs.length > 0 && (
+              <Panel title="Procs">
+                <ProcTable procs={procs} />
+              </Panel>
+            )}
+          </div>
+
+          {resources.length > 0 && (
+            <div id="resources" className="flex scroll-mt-20 flex-col gap-6">
+              {resources.map((resource) => (
+                <ResourcePanel key={resource.name} resource={resource} />
+              ))}
+            </div>
+          )}
+
+          {opener.length > 0 && (
+            <Panel id="opener" title="Opener" aside="First 20 seconds of one fight">
+              <Opener steps={opener} />
+            </Panel>
+          )}
         </div>
-      )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
-        <Panel id="gear" title="Gear" aside="Hover an item for its tooltip">
-          <GearList gear={job.character.gear} levels={result.gear ?? {}} pieces={pieces} />
-        </Panel>
-        {stats && (
-          <Panel id="stats" title="Stats in combat">
-            <StatsList stats={stats} />
+        <aside className="flex min-w-0 flex-col gap-6">
+          <Panel id="gear" title="Gear" aside="Hover for tooltips">
+            <GearList gear={job.character.gear} levels={result.gear ?? {}} />
           </Panel>
-        )}
+          {stats && (
+            <Panel id="stats" title="Stats in combat">
+              <StatsList stats={stats} />
+            </Panel>
+          )}
+          <Panel id="details" title="Details">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 [&>div]:border-l-0 [&>div]:pl-0">
+              <Fact label="SimC" value={`${result.simc.version} (${result.simc.gitRevision.slice(0, 7)})`} />
+              {details && <Fact label="Events" value={formatNumber(details.events)} />}
+              {details && <Fact label="Target error" value={`${details.targetError}%`} />}
+              {spread && <Fact label="DPS std dev" value={formatNumber(spread.stdDev)} />}
+            </dl>
+            <a href={reportUrl(job.id)} target="_blank" rel="noreferrer" className="mt-4 inline-block text-accent hover:underline">
+              Open the full SimC report
+            </a>
+          </Panel>
+        </aside>
       </div>
-
-      {opener.length > 0 && (
-        <Panel id="opener" title="Opener" aside="First 20 seconds of one fight">
-          <Opener steps={opener} />
-        </Panel>
-      )}
-
-      <Panel id="details" title="Details">
-        <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
-          <Fact label="SimC" value={`${result.simc.version} (${result.simc.gitRevision.slice(0, 7)})`} />
-          {details && <Fact label="Events" value={formatNumber(details.events)} />}
-          {details && <Fact label="Target error" value={`${details.targetError}%`} />}
-          {spread && <Fact label="DPS std dev" value={formatNumber(spread.stdDev)} />}
-        </dl>
-        <a
-          href={reportUrl(job.id)}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-4 inline-block text-accent hover:underline"
-        >
-          Open the full SimC report
-        </a>
-      </Panel>
     </div>
   )
 }
