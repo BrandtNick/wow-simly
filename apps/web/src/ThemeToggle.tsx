@@ -23,9 +23,9 @@ export const ThemeToggle = () => {
         applyTheme(next)
         setTheme(next)
       }}
-      className="flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-muted hover:text-text"
+      className="flex h-8 items-center gap-2 rounded-sm border border-border-strong px-3 text-muted hover:text-text"
     >
-      <span className="size-2.5 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
+      <span aria-hidden className="size-2 bg-accent" />
       {labels[theme]}
     </button>
   )

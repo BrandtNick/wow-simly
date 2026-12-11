@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getSession, startSession } from '../api.ts'
+import { Button, ErrorText, fieldClass } from '../ui.tsx'
 
 // Shows the token form when the server has an ACCESS_TOKEN and this browser has no session.
 export const AccessGate = ({ children }: { children: ReactNode }) => {
@@ -12,13 +13,13 @@ export const AccessGate = ({ children }: { children: ReactNode }) => {
     onSuccess: () => queryClient.invalidateQueries(),
   })
 
-  if (session.isError) return <p className="text-red-400">{session.error.message}</p>
+  if (session.isError) return <ErrorText>{session.error.message}</ErrorText>
   if (!session.data) return <p className="text-muted">Loading…</p>
   if (session.data.authorized) return children
 
   return (
     <form
-      className="mx-auto flex max-w-sm flex-col gap-3 rounded-lg border border-border bg-surface p-6"
+      className="mx-auto mt-16 flex max-w-sm flex-col gap-3 rounded-sm border border-border bg-surface p-6"
       onSubmit={(event) => {
         event.preventDefault()
         login.mutate()
@@ -35,16 +36,12 @@ export const AccessGate = ({ children }: { children: ReactNode }) => {
         autoFocus
         value={token}
         onChange={(event) => setToken(event.target.value)}
-        className="rounded-md border border-border bg-bg px-3 py-2 focus:border-accent focus:outline-none"
+        className={fieldClass}
       />
-      <button
-        type="submit"
-        disabled={login.isPending}
-        className="rounded-md bg-accent px-4 py-2 font-semibold text-bg disabled:opacity-40"
-      >
+      <Button type="submit" disabled={login.isPending}>
         {login.isPending ? 'Checking…' : 'Enter'}
-      </button>
-      {login.isError && <p className="text-red-400">{login.error.message}</p>}
+      </Button>
+      {login.isError && <ErrorText>{login.error.message}</ErrorText>}
     </form>
   )
 }

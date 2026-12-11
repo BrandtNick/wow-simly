@@ -9,36 +9,49 @@ import { ThemeToggle } from './ThemeToggle.tsx'
 
 const Footer = () => {
   const { data, isError } = useQuery({ queryKey: ['health'], queryFn: getHealth })
-  if (isError) return <footer className="text-red-400">Server unreachable</footer>
-  if (!data) return <footer className="text-muted">Checking server…</footer>
+  const text = isError
+    ? 'Server unreachable'
+    : !data
+      ? 'Checking server…'
+      : data.simc
+        ? `SimC ${data.simc.simc} · WoW ${data.simc.game} · build ${data.simc.tag}${data.mongo === 'down' ? ' · database down' : ''}`
+        : 'SimC not available'
+  const healthy = data?.status === 'ok'
   return (
-    <footer className={data.status === 'ok' ? 'text-muted' : 'text-amber-400'}>
-      {data.simc
-        ? `SimC ${data.simc.simc} · WoW ${data.simc.game} · image ${data.simc.tag}`
-        : 'SimC not available'}
-      {data.mongo === 'down' && ' · database down'}
+    <footer className="border-t border-border">
+      <p className={`mx-auto max-w-6xl px-6 py-4 text-xs ${healthy || !data ? 'text-faint' : 'text-warning'}`}>{text}</p>
     </footer>
   )
 }
 
+const navClass = 'flex h-14 items-center border-b-2 border-transparent text-muted hover:text-text [&.active]:border-accent [&.active]:text-text'
+
 const rootRoute = createRootRoute({
   component: () => (
-    <div className="mx-auto flex min-h-screen max-w-5xl flex-col gap-8 p-6 text-sm">
-      <header className="flex items-center justify-between">
-        <Link to="/" className="text-lg font-semibold tracking-wide text-accent">
-          wow-sim
-        </Link>
-        <div className="flex items-center gap-4">
-          <Link to="/history" className="text-muted hover:text-text [&.active]:text-accent">
-            History
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-10 border-b border-border bg-bg/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center gap-8 px-6">
+          <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
+            <span aria-hidden className="size-3 rotate-45 bg-accent" />
+            wow-sim
           </Link>
-          <Link to="/settings" className="text-muted hover:text-text [&.active]:text-accent">
-            Settings
-          </Link>
-          <ThemeToggle />
+          <nav className="flex gap-6">
+            <Link to="/" className={navClass} activeOptions={{ exact: true }}>
+              Sim
+            </Link>
+            <Link to="/history" className={navClass}>
+              History
+            </Link>
+            <Link to="/settings" className={navClass}>
+              Settings
+            </Link>
+          </nav>
+          <div className="ml-auto">
+            <ThemeToggle />
+          </div>
         </div>
       </header>
-      <main className="flex-1">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
         <AccessGate>
           <Outlet />
         </AccessGate>
