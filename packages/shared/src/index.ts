@@ -159,6 +159,7 @@ export type QuickSimResult = {
   stats?: CharacterStats
   opener?: OpenerStep[]
   details?: SimDetails
+  gear?: Record<string, number> // item level per slot, slots named as in the /simc export
   statWeights?: StatWeights
   topGear?: TopGear
   droptimizer?: Droptimizer

@@ -127,6 +127,8 @@ const OTHER_MIN_SHARE = 0.005
 const MAX_BUFFS = 30
 const OPENER_SECONDS = 20
 const PRIMARY = ['strength', 'agility', 'intellect']
+// json2 slot names that differ from the /simc export's.
+const exportSlots: Record<string, string> = { shoulders: 'shoulder', wrists: 'wrist' }
 
 // WoW counts a two-hander twice when there is no off hand.
 const averageItemLevel = (gear: Record<string, { ilevel: number }>): number => {
@@ -299,5 +301,6 @@ export const parseQuickSimResult = (json: unknown): QuickSimResult => {
     stats: buffed_stats && toStats(buffed_stats),
     opener: action_sequence && toOpener(action_sequence),
     details: toDetails(report),
+    gear: Object.fromEntries(Object.entries(player.gear).map(([slot, item]) => [exportSlots[slot] ?? slot, item.ilevel])),
   }
 }

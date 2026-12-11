@@ -77,6 +77,11 @@ describe('parseQuickSimResult details', () => {
     expect(result.details).toMatchObject({ fightStyle: 'Patchwerk', targets: 1, maxTime: 300, gameVersion: '12.1.7.71319' })
     expect(result.details!.events).toBeGreaterThan(0)
   })
+
+  it('keeps item levels per slot, named as in the export', () => {
+    expect(result.gear).toMatchObject({ head: 334, shoulder: expect.any(Number), wrist: expect.any(Number) })
+    expect(result.gear).not.toHaveProperty('shoulders')
+  })
 })
 
 describe('parseQuickSimResult robustness', () => {
