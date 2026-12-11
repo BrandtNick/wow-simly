@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Link, useParams } from '@tanstack/react-router'
@@ -64,19 +65,38 @@ const Progress = ({ job }: { job: JobData }) => (
   </div>
 )
 
-const Ended = ({ job, title, children }: { job: JobData; title: string; children?: React.ReactNode }) => (
+const Ended = ({ job, title, children }: { job: JobData; title: string; children: React.ReactNode }) => (
   <div className="flex max-w-2xl flex-col gap-6">
     <JobTitle job={job} />
-    <Panel title={title}>
-      <div className="flex flex-col gap-4">
-        {children}
-        <Link to="/" className="text-accent hover:underline">
-          Start a new sim
-        </Link>
-      </div>
-    </Panel>
+    <Panel title={title}>{children}</Panel>
   </div>
 )
+
+// The setup is remembered in this browser, so the sim page links back to it.
+const BackLink = () => (
+  <Link to="/" className="flex w-fit items-center gap-1.5 text-muted transition-colors hover:text-text">
+    <ArrowLeft size={16} aria-hidden /> Back to setup
+  </Link>
+)
+
+const JobBody = ({ job }: { job: JobData }) => {
+  if (job.status === 'failed') {
+    return (
+      <Ended job={job} title="The sim failed">
+        <pre className="whitespace-pre-wrap border-l-2 border-danger pl-3 font-mono text-xs text-muted">{job.error}</pre>
+      </Ended>
+    )
+  }
+  if (job.status === 'cancelled') {
+    return (
+      <Ended job={job} title="The sim was cancelled">
+        <p className="text-muted">Go back to the setup to change it or run it again.</p>
+      </Ended>
+    )
+  }
+  if (job.status === 'done' && job.result) return <QuickSimResult job={job} result={job.result} />
+  return <Progress job={job} />
+}
 
 export const Job = () => {
   const { jobId } = useParams({ from: '/jobs/$jobId' })
@@ -102,14 +122,10 @@ export const Job = () => {
       </div>
     )
   }
-  if (job.status === 'failed') {
-    return (
-      <Ended job={job} title="The sim failed">
-        <pre className="whitespace-pre-wrap border-l-2 border-danger pl-3 font-mono text-xs text-muted">{job.error}</pre>
-      </Ended>
-    )
-  }
-  if (job.status === 'cancelled') return <Ended job={job} title="The sim was cancelled" />
-  if (job.status === 'done' && job.result) return <QuickSimResult job={job} result={job.result} />
-  return <Progress job={job} />
+  return (
+    <div className="flex flex-col gap-4">
+      <BackLink />
+      <JobBody job={job} />
+    </div>
+  )
 }
