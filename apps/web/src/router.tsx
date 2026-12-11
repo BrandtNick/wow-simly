@@ -19,7 +19,7 @@ const Footer = () => {
   const healthy = data?.status === 'ok'
   return (
     <footer className="border-t border-border">
-      <p className={`mx-auto max-w-6xl px-6 py-4 text-xs ${healthy || !data ? 'text-faint' : 'text-warning'}`}>{text}</p>
+      <p className={`px-6 py-4 text-xs lg:px-10 ${healthy || !data ? 'text-faint' : 'text-warning'}`}>{text}</p>
     </footer>
   )
 }
@@ -30,7 +30,7 @@ const rootRoute = createRootRoute({
   component: () => (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-10 border-b border-border bg-bg/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center gap-8 px-6">
+        <div className="flex items-center gap-8 px-6 lg:px-10">
           <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
             <span aria-hidden className="size-3 rotate-45 bg-accent" />
             wow-sim
@@ -51,7 +51,7 @@ const rootRoute = createRootRoute({
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
+      <main className="w-full flex-1 px-6 py-8 lg:px-10">
         <AccessGate>
           <Outlet />
         </AccessGate>

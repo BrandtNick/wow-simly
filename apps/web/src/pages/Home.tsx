@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import type { ParseResult, SimOptions } from 'shared'
+import type { Character, SimOptions } from 'shared'
 import { countCombos, maxCombos } from 'shared/gear'
 import { defaultSimOptions, fightStyles, jobTypeLabels, type FightStyle, type JobType } from 'shared/options'
 import { createJob, getSession, parseSimc } from '../api.ts'
 import { classColor, classLabels } from '../classes.ts'
 import { ArmoryImport } from '../components/ArmoryImport.tsx'
 import { DropPicker, type DropChoice } from '../components/DropPicker.tsx'
+import { GearList } from '../components/GearList.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
 import { titleCase } from '../format.ts'
 import { addToHistory } from '../history.ts'
@@ -19,36 +20,79 @@ const precisions = [
   { label: 'High', value: 0.1 },
 ]
 
-const CharacterSummary = ({ character, warnings }: ParseResult) => (
-  <div className="flex flex-col gap-1">
-    <p className="text-base font-semibold" style={{ color: classColor(character.className) }}>
-      {character.name}
-    </p>
-    <p className="text-muted">
-      {character.level} {titleCase(character.race)} {titleCase(character.spec)}{' '}
-      {classLabels[character.className] ?? titleCase(character.className)}
-    </p>
-    <p className="text-faint">{Object.keys(character.gear).length} items equipped</p>
-    {warnings.length > 0 && (
-      <ul className="mt-2 flex flex-col gap-1 border-l-2 border-warning pl-3 text-xs text-warning">
-        {warnings.map((warning) => (
-          <li key={warning}>{warning}</li>
-        ))}
-      </ul>
-    )}
+const simTypes: { type: JobType; short: string; hint: string }[] = [
+  { type: 'quick', short: 'Your DPS in the gear you wear', hint: 'A single sim of your character as it is.' },
+  {
+    type: 'statweights',
+    short: 'What each stat is worth to you',
+    hint: 'How much DPS each stat point is worth, with a Pawn string. About 6× slower than a Quick Sim.',
+  },
+  { type: 'topgear', short: 'Your best mix of items', hint: 'Tries combinations of your equipped, bag and vault items.' },
+  {
+    type: 'droptimizer',
+    short: 'Upgrades from a raid or dungeon',
+    hint: 'Sims every drop that fits you, at the item level of the chosen difficulty.',
+  },
+  {
+    type: 'advanced',
+    short: 'Your own SimC input',
+    hint: 'Add an action list or options; lines you add override the settings. Options that read or write files, use the network or set threads are refused.',
+  },
+]
+
+const SimTypeCards = ({ types, value, onChange }: { types: typeof simTypes; value: JobType; onChange: (type: JobType) => void }) => (
+  <div role="radiogroup" aria-label="Sim type" className="grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
+    {types.map(({ type, short }) => {
+      const active = type === value
+      return (
+        <button
+          key={type}
+          type="button"
+          role="radio"
+          aria-checked={active}
+          onClick={() => onChange(type)}
+          className={`flex flex-col gap-1 rounded-sm border px-4 py-3 text-left ${
+            active
+              ? 'border-accent bg-raised shadow-[inset_0_2px_0_var(--accent)]'
+              : 'border-border bg-surface hover:border-border-strong'
+          }`}
+        >
+          <span className="font-semibold">{jobTypeLabels[type]}</span>
+          <span className="text-muted">{short}</span>
+        </button>
+      )
+    })}
   </div>
 )
 
-const simTypes: { type: JobType; hint: string }[] = [
-  { type: 'quick', hint: 'Your DPS with the gear you wear.' },
-  { type: 'statweights', hint: 'How much DPS each stat point is worth. About 6× slower than a Quick Sim.' },
-  { type: 'topgear', hint: 'The best mix of your equipped, bag and vault items.' },
-  { type: 'droptimizer', hint: 'Which drops from a raid or dungeon are upgrades for you.' },
-  {
-    type: 'advanced',
-    hint: 'Your own simc input: add an action list or options. Lines you add override the settings. Options that read or write files, use the network or set threads are refused.',
-  },
-]
+const CharacterPanel = ({ character, warnings }: { character: Character; warnings: string[] }) => {
+  const levels = Object.fromEntries(
+    character.items.filter((item) => item.source === 'equipped').map((item) => [item.slot, item.itemLevel]),
+  )
+  return (
+    <Panel
+      title={
+        <span className="text-base" style={{ color: classColor(character.className) }}>
+          {character.name}
+        </span>
+      }
+      aside={`${character.level} ${titleCase(character.race)} ${titleCase(character.spec)} ${
+        classLabels[character.className] ?? titleCase(character.className)
+      }`}
+    >
+      <div className="flex flex-col gap-4">
+        <GearList gear={character.gear} levels={levels} columns={2} />
+        {warnings.length > 0 && (
+          <ul className="flex flex-col gap-1 border-l-2 border-warning pl-3 text-xs text-warning">
+            {warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Panel>
+  )
+}
 
 export const Home = () => {
   const [simType, setSimType] = useState<JobType>('quick')
@@ -96,7 +140,7 @@ export const Home = () => {
   const combos = parsed.data ? countCombos(parsed.data.character.items, selected) : 0
   // The server offers Advanced mode only behind an access token.
   const session = useQuery({ queryKey: ['session'], queryFn: getSession })
-  const tabs = simTypes.filter(({ type }) => type !== 'advanced' || session.data?.required)
+  const types = simTypes.filter(({ type }) => type !== 'advanced' || session.data?.required)
   const hint = simTypes.find(({ type }) => type === simType)?.hint
   const advanced = simType === 'advanced'
   const ready: Record<JobType, boolean> = {
@@ -112,19 +156,14 @@ export const Home = () => {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <h1 className="text-xl font-semibold tracking-tight">New sim</h1>
-        <Segmented
-          label="Sim type"
-          options={tabs.map(({ type }) => ({ value: type, label: jobTypeLabels[type] }))}
-          value={simType}
-          onChange={setSimType}
-        />
-        <p className="max-w-3xl text-muted">{hint}</p>
+        <SimTypeCards types={types} value={simType} onChange={setSimType} />
+        <p className="text-muted">{hint}</p>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
-        <div className="flex flex-col gap-6">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid items-start gap-6 2xl:grid-cols-2">
           <Panel
-            title="Character"
+            title="SimC input"
             aside={
               <>
                 In game, type <code className="font-mono text-text">/simc</code> and paste the export
@@ -138,78 +177,88 @@ export const Home = () => {
                 placeholder='warrior="Name" ...'
                 spellCheck={false}
                 aria-label="SimC input"
-                className={`${fieldClass} ${advanced ? 'h-[32rem]' : 'h-64'} resize-y py-2 font-mono text-xs leading-relaxed`}
+                className={`${fieldClass} ${advanced ? 'h-[36rem]' : 'h-80'} resize-y py-2 font-mono text-xs leading-relaxed`}
               />
               <ArmoryImport onImport={changeText} />
             </div>
           </Panel>
 
-          {parsed.data && simType === 'droptimizer' && <DropPicker value={drops} onChange={setDrops} />}
+          {parsed.isError && <ErrorText>{parsed.error.message}</ErrorText>}
+          {parsed.data ? (
+            <CharacterPanel
+              character={parsed.data.character}
+              // Advanced input keeps lines the parser skips, so its warnings do not apply.
+              warnings={advanced ? [] : parsed.data.warnings}
+            />
+          ) : (
+            !parsed.isError && (
+              <div className="flex h-full min-h-40 items-center justify-center rounded-sm border border-dashed border-border-strong p-6 text-center text-faint">
+                Your character and gear show here once you paste or import them.
+              </div>
+            )
+          )}
+
+          {parsed.data && simType === 'droptimizer' && (
+            <div className="2xl:col-span-2">
+              <DropPicker value={drops} onChange={setDrops} />
+            </div>
+          )}
           {parsed.data && simType === 'topgear' && (
-            <ItemPicker items={parsed.data.character.items} selected={selected} onToggle={toggleItem} />
+            <div className="2xl:col-span-2">
+              <ItemPicker items={parsed.data.character.items} selected={selected} onToggle={toggleItem} />
+            </div>
           )}
         </div>
 
-        <aside className="flex flex-col gap-6 lg:sticky lg:top-20">
+        <aside className="xl:sticky xl:top-20">
           <Panel title="Settings">
             <div className="flex flex-col gap-4">
-              {parsed.isError && <ErrorText>{parsed.error.message}</ErrorText>}
-              {parsed.data ? (
-                <CharacterSummary
-                  character={parsed.data.character}
-                  // Advanced input keeps lines the parser skips, so its warnings do not apply.
-                  warnings={advanced ? [] : parsed.data.warnings}
-                />
-              ) : (
-                !parsed.isError && <p className="text-faint">Paste or import a character to start.</p>
-              )}
-              <div className="flex flex-col gap-4 border-t border-border pt-4">
-                <Field label="Fight style">
-                  <select
-                    value={options.fightStyle}
-                    onChange={(event) => setOption({ fightStyle: event.target.value as FightStyle })}
-                    className={fieldClass}
-                  >
-                    {fightStyles.map((style) => (
-                      <option key={style}>{style}</option>
-                    ))}
-                  </select>
-                </Field>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Length (s)">
-                    <input
-                      type="number"
-                      min={30}
-                      max={900}
-                      value={options.maxTime}
-                      onChange={(event) => setOption({ maxTime: Number(event.target.value) })}
-                      className={`${fieldClass} tabular-nums`}
-                    />
-                  </Field>
-                  <Field label="Targets">
-                    <input
-                      type="number"
-                      min={1}
-                      max={20}
-                      value={options.targets}
-                      onChange={(event) => setOption({ targets: Number(event.target.value) })}
-                      className={`${fieldClass} tabular-nums`}
-                    />
-                  </Field>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-muted">Precision</span>
-                  <Segmented
-                    label="Precision"
-                    options={precisions.map(({ label, value }) => ({ value: String(value), label }))}
-                    value={String(options.targetError)}
-                    onChange={(value) => setOption({ targetError: Number(value) })}
+              <Field label="Fight style">
+                <select
+                  value={options.fightStyle}
+                  onChange={(event) => setOption({ fightStyle: event.target.value as FightStyle })}
+                  className={fieldClass}
+                >
+                  {fightStyles.map((style) => (
+                    <option key={style}>{style}</option>
+                  ))}
+                </select>
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Length (s)">
+                  <input
+                    type="number"
+                    min={30}
+                    max={900}
+                    value={options.maxTime}
+                    onChange={(event) => setOption({ maxTime: Number(event.target.value) })}
+                    className={`${fieldClass} tabular-nums`}
                   />
-                </div>
+                </Field>
+                <Field label="Targets">
+                  <input
+                    type="number"
+                    min={1}
+                    max={20}
+                    value={options.targets}
+                    onChange={(event) => setOption({ targets: Number(event.target.value) })}
+                    className={`${fieldClass} tabular-nums`}
+                  />
+                </Field>
               </div>
-              <Button disabled={!canRun} onClick={() => run.mutate()} className="w-full">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-muted">Precision</span>
+                <Segmented
+                  label="Precision"
+                  options={precisions.map(({ label, value }) => ({ value: String(value), label }))}
+                  value={String(options.targetError)}
+                  onChange={(value) => setOption({ targetError: Number(value) })}
+                />
+              </div>
+              <Button disabled={!canRun} onClick={() => run.mutate()} className="h-11 w-full text-base">
                 {run.isPending ? 'Starting…' : `Run ${jobTypeLabels[simType]}`}
               </Button>
+              {!parsed.data && <p className="text-xs text-faint">Paste or import a character first.</p>}
               {run.isError && <ErrorText>{run.error.message}</ErrorText>}
             </div>
           </Panel>
