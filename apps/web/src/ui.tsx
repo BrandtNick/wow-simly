@@ -18,7 +18,7 @@ export const Panel = ({
   children: ReactNode
   id?: string
 }) => (
-  <section id={id} className="scroll-mt-24 rounded-xl border border-border bg-surface p-5">
+  <section id={id} className="scroll-mt-32 rounded-xl border border-border bg-surface p-5">
     {title && (
       <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="text-lg font-semibold">{title}</h2>
@@ -43,7 +43,7 @@ export const Button = ({
   <button
     type="button"
     {...props}
-    className={`h-10 rounded-lg px-4 transition disabled:cursor-not-allowed ${buttonStyles[variant]} ${className}`}
+    className={`h-10 rounded-lg px-4 transition enabled:active:scale-[0.98] disabled:cursor-not-allowed ${buttonStyles[variant]} ${className}`}
   />
 )
 
@@ -75,7 +75,7 @@ export const Segmented = <T extends string>({
         role="radio"
         aria-checked={option.value === value}
         onClick={() => onChange(option.value)}
-        className={`h-8 rounded-md px-3 transition-colors ${
+        className={`h-8 rounded-md px-3 transition active:scale-[0.97] ${
           option.value === value ? 'bg-raised font-medium text-text shadow-sm' : 'text-muted hover:text-text'
         }`}
       >

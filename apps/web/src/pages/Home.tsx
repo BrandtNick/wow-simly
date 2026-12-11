@@ -70,7 +70,7 @@ const SimTypeCards = ({
           role="radio"
           aria-checked={active}
           onClick={() => onChange(type)}
-          className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
+          className={`flex items-center gap-3 rounded-xl border p-3 text-left transition active:scale-[0.99] ${
             active
               ? 'border-accent bg-[color-mix(in_oklab,var(--accent)_8%,var(--surface))]'
               : 'border-border bg-surface hover:border-border-strong hover:bg-raised'

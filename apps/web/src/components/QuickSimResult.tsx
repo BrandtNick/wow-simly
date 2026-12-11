@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import type { BuffUptime, CharacterStats, Job, OpenerStep, Proc, QuickSimResult as Result, Resource } from 'shared'
 import { jobTypeLabels } from 'shared/options'
 import { reportUrl } from '../api.ts'
@@ -44,7 +45,11 @@ const Header = ({ job, result }: { job: Job; result: Result }) => {
     ...(details?.gameVersion ? [{ label: 'Game data', value: details.gameVersion }] : []),
   ]
   return (
-    <header className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6">
+    <header
+      className="flex flex-col gap-5 rounded-xl border border-border p-6"
+      // A faint wash of the class color over the card surface.
+      style={{ background: `color-mix(in oklab, ${color} 7%, var(--surface))` }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div className="flex items-center gap-4">
           <img
@@ -93,17 +98,58 @@ const sections = [
   { id: 'details', label: 'Details' },
 ]
 
-const SectionNav = ({ available }: { available: Set<string> }) => (
-  <nav aria-label="Sections" className="flex flex-wrap gap-1 text-muted">
-    {sections
-      .filter(({ id }) => available.has(id))
-      .map(({ id, label }) => (
-        <a key={id} href={`#${id}`} className="rounded-lg px-3 py-1.5 transition-colors hover:bg-raised hover:text-text">
+// Below the sticky header and section links.
+const SECTION_OFFSET_PX = 140
+
+// The section whose top is closest above the sticky bars. Closest, not last:
+// the side column's sections start high up the page, beside the main ones.
+const useActiveSection = (ids: string[]) => {
+  const [active, setActive] = useState(ids[0])
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const passed = ids
+        .map((id) => ({ id, top: document.getElementById(id)?.getBoundingClientRect().top ?? Infinity }))
+        .filter(({ top }) => top <= SECTION_OFFSET_PX)
+        .sort((a, b) => b.top - a.top)
+      setActive(passed[0]?.id ?? ids[0])
+    }
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(update)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    update()
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [ids.join()])
+  return active
+}
+
+// Stays under the top bar while scrolling, with the current section highlighted.
+const SectionNav = ({ available }: { available: Set<string> }) => {
+  const shown = sections.filter(({ id }) => available.has(id))
+  const active = useActiveSection(shown.map(({ id }) => id))
+  return (
+    <nav
+      aria-label="Sections"
+      className="sticky top-16 z-10 -mx-6 flex flex-wrap gap-1 border-b border-border bg-bg/90 px-6 py-2 text-muted backdrop-blur-sm lg:-mx-10 lg:px-10"
+    >
+      {shown.map(({ id, label }) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          aria-current={id === active ? 'location' : undefined}
+          className="rounded-lg px-3 py-1.5 transition-colors hover:bg-raised hover:text-text aria-[current]:bg-raised aria-[current]:text-text"
+        >
           {label}
         </a>
       ))}
-  </nav>
-)
+    </nav>
+  )
+}
 
 const LIST_LIMIT = 12
 
@@ -287,7 +333,7 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
             <AbilityTable abilities={result.abilities} />
           </Panel>
 
-          <div id="buffs" className="grid scroll-mt-20 items-start gap-6 lg:grid-cols-2">
+          <div id="buffs" className="grid scroll-mt-32 items-start gap-6 lg:grid-cols-2">
             <Panel title="Buffs">
               <BuffTable buffs={result.buffs} />
             </Panel>
@@ -299,7 +345,7 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
           </div>
 
           {resources.length > 0 && (
-            <div id="resources" className="flex scroll-mt-20 flex-col gap-6">
+            <div id="resources" className="flex scroll-mt-32 flex-col gap-6">
               {resources.map((resource) => (
                 <ResourcePanel key={resource.name} resource={resource} />
               ))}
