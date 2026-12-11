@@ -13,6 +13,22 @@ type Change = TopGearCombo['changes'][number]
 const signed = (value: number) => `${value >= 0 ? '+' : '−'}${formatNumber(Math.abs(value))}`
 const signedPercent = (value: number) => `${value >= 0 ? '+' : '−'}${Math.abs(value).toFixed(2)}%`
 
+// Gold, silver and bronze for the top three.
+const medals = ['#e6b84c', '#c3cad6', '#c98a55']
+
+const Rank = ({ rank }: { rank: number }) => {
+  const medal = medals[rank]
+  if (!medal) return <span className="pl-1 text-faint tabular-nums">{rank + 1}</span>
+  return (
+    <span
+      className="grid size-6 place-items-center rounded-full font-display text-sm font-bold"
+      style={{ color: medal, background: `color-mix(in oklab, ${medal} 18%, transparent)`, boxShadow: `inset 0 0 0 1px ${medal}` }}
+    >
+      {rank + 1}
+    </span>
+  )
+}
+
 const isEquipped = (combo: TopGearCombo) => combo.changes.length === 0 && !combo.extras?.length
 
 // One change: the slot, the new item with its copy tag, and the item it replaces.
@@ -142,7 +158,7 @@ export const TopGear = ({ combos, tried, smart, items }: Props) => {
                     equippedRow ? 'bg-raised/40' : delta < 0 ? 'opacity-70' : ''
                   }`}
                 >
-                  <span className="pl-1 text-faint tabular-nums">{rank + 1}</span>
+                  <Rank rank={rank} />
                   <div className="flex min-w-0 flex-col gap-2">
                     <SetStrip combo={combo} {...lookups} />
                     {equippedRow ? (
