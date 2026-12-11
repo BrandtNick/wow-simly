@@ -1,26 +1,17 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
-import { getHealth } from './api.ts'
 import { AccessGate } from './components/AccessGate.tsx'
 import { Header } from './Header.tsx'
+import { useHealth } from './health.ts'
 import { History } from './pages/History.tsx'
 import { Home } from './pages/Home.tsx'
 import { Settings } from './pages/Settings.tsx'
 
 const Footer = () => {
-  const { data, isError } = useQuery({ queryKey: ['health'], queryFn: getHealth })
-  const text = isError
-    ? 'Server unreachable'
-    : !data
-      ? 'Checking server…'
-      : data.simc
-        ? `SimC ${data.simc.simc} · WoW ${data.simc.game} · build ${data.simc.tag}${data.mongo === 'down' ? ' · database down' : ''}`
-        : 'SimC not available'
-  const healthy = data?.status === 'ok'
+  const { text, tone } = useHealth()
   return (
     <footer className="border-t border-border">
-      <p className={`px-4 py-4 text-xs sm:px-6 lg:px-10 ${healthy || !data ? 'text-faint' : 'text-warning'}`}>{text}</p>
+      <p className={`px-4 py-4 text-xs sm:px-6 lg:px-10 ${tone === 'ok' || tone === 'checking' ? 'text-faint' : 'text-warning'}`}>{text}</p>
     </footer>
   )
 }

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { jobTypeLabels } from 'shared/options'
 import { getJobSummaries } from './api.ts'
+import { useHealth, type HealthTone } from './health.ts'
 import { readHistory } from './history.ts'
 import { Logo } from './Logo.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
@@ -55,6 +56,28 @@ const ActiveSim = ({ pathname }: { pathname: string }) => {
   )
 }
 
+// Status colors, never the theme accent; the text says the same for screen readers and on hover.
+const toneColors: Record<HealthTone, string> = {
+  checking: 'var(--faint)',
+  ok: '#3fb950',
+  warning: 'var(--color-warning)',
+  down: 'var(--color-danger)',
+}
+
+// A light on the logo's corner: is the server ready to sim?
+const StatusLight = () => {
+  const { text, tone } = useHealth()
+  return (
+    <span
+      role="img"
+      aria-label={`Server: ${text}`}
+      title={text}
+      className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-bg"
+      style={{ background: toneColors[tone] }}
+    />
+  )
+}
+
 export const Header = () => {
   // Re-renders on navigation, so the running sim stays current.
   const pathname = useRouterState({ select: (state) => state.location.pathname })
@@ -62,7 +85,10 @@ export const Header = () => {
     <header className="sticky top-0 z-10 bg-bg/75 backdrop-blur-md">
       <div className="flex h-16 items-center gap-3 px-4 sm:gap-8 sm:px-6 lg:px-10">
         <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <Logo />
+          <span className="relative">
+            <Logo />
+            <StatusLight />
+          </span>
           <span className="hidden font-display text-xl min-[420px]:inline">Simly</span>
         </Link>
         <nav className="flex">
