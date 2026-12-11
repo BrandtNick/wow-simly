@@ -89,6 +89,7 @@ export type Ability = {
   school: string
   dps: number
   share: number // of the player's DPS
+  spellId?: number // for the Wowhead icon and tooltip; absent for auto attacks
   casts?: number // per fight
   hits?: number // per fight, direct hits and ticks of this ability and its children
   critRate?: number // 0-1, of hits
@@ -99,6 +100,7 @@ export type BuffUptime = {
   name: string
   label: string
   uptime: number // percent of the fight
+  spellId?: number
   starts?: number // per fight
   refreshes?: number // per fight
   interval?: number // seconds between starts

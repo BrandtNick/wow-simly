@@ -955,6 +955,7 @@
     },
     "stats": [
      {
+      "id": 1264426,
       "name": "augmentation",
       "spell_name": "Void-Touched",
       "type": "damage",
@@ -964,6 +965,7 @@
       }
      },
      {
+      "id": 0,
       "name": "auto_attack_mh",
       "spell_name": "",
       "school": "physical",
@@ -986,6 +988,7 @@
       }
      },
      {
+      "id": 107574,
       "name": "avatar",
       "spell_name": "Avatar",
       "school": "physical",
@@ -996,6 +999,7 @@
       }
      },
      {
+      "id": 386164,
       "name": "battle_stance",
       "spell_name": "Battle Stance",
       "school": "physical",
@@ -1006,6 +1010,7 @@
       }
      },
      {
+      "id": 446035,
       "name": "bladestorm",
       "spell_name": "Bladestorm",
       "school": "physical",
@@ -1016,6 +1021,7 @@
       },
       "children": [
        {
+        "id": 50622,
         "name": "bladestorm_mh",
         "spell_name": "Bladestorm",
         "school": "physical",
@@ -1038,6 +1044,7 @@
         }
        },
        {
+        "id": 12294,
         "name": "mortal_strike_bladestorm_unhinged",
         "spell_name": "Mortal Strike",
         "school": "physical",
@@ -1062,6 +1069,7 @@
       ]
      },
      {
+      "id": 100,
       "name": "charge",
       "spell_name": "Charge",
       "school": "physical",
@@ -1072,6 +1080,7 @@
       }
      },
      {
+      "id": 100,
       "name": "charge_impact",
       "spell_name": "Charge",
       "school": "physical",
@@ -1094,6 +1103,7 @@
       }
      },
      {
+      "id": 845,
       "name": "cleave",
       "spell_name": "Cleave",
       "school": "physical",
@@ -1116,6 +1126,7 @@
       }
      },
      {
+      "id": 167105,
       "name": "colossus_smash",
       "spell_name": "Colossus Smash",
       "school": "physical",
@@ -1138,6 +1149,7 @@
       }
      },
      {
+      "id": 1300660,
       "name": "concussive_slam",
       "spell_name": "Concussive Slam",
       "school": "physical",
@@ -1148,6 +1160,7 @@
       }
      },
      {
+      "id": 262115,
       "name": "deep_wounds",
       "spell_name": "Deep Wounds",
       "school": "physical",
@@ -1170,6 +1183,7 @@
       }
      },
      {
+      "id": 1305374,
       "name": "devour_morsel",
       "spell_name": "Devour Morsel",
       "school": "physical",
@@ -1192,6 +1206,7 @@
       }
      },
      {
+      "id": 163201,
       "name": "execute",
       "spell_name": "Execute",
       "school": "physical",
@@ -1202,6 +1217,7 @@
       },
       "children": [
        {
+        "id": 260798,
         "name": "execute_damage",
         "spell_name": "Execute",
         "school": "physical",
@@ -1224,6 +1240,7 @@
         }
        },
        {
+        "id": 446005,
         "name": "reap_the_storm_execute",
         "spell_name": "Reap the Storm",
         "school": "physical",
@@ -1248,6 +1265,7 @@
       ]
      },
      {
+      "id": 383706,
       "name": "fatality",
       "spell_name": "Fatal Mark",
       "school": "physical",
@@ -1265,6 +1283,7 @@
       }
      },
      {
+      "id": 1235110,
       "name": "flask",
       "spell_name": "Flask of the Blood Knights",
       "type": "damage",
@@ -1274,6 +1293,7 @@
       }
      },
      {
+      "id": 1259658,
       "name": "food",
       "spell_name": "Harandar Celebration",
       "type": "damage",
@@ -1283,6 +1303,7 @@
       }
      },
      {
+      "id": 383104,
       "name": "fueled_by_violence",
       "spell_name": "Fueled by Violence",
       "school": "physical",
@@ -1293,6 +1314,7 @@
       }
      },
      {
+      "id": 12294,
       "name": "mortal_strike",
       "spell_name": "Mortal Strike",
       "school": "physical",
@@ -1315,6 +1337,7 @@
       }
      },
      {
+      "id": 7384,
       "name": "overpower",
       "spell_name": "Overpower",
       "school": "physical",
@@ -1337,6 +1360,7 @@
       }
      },
      {
+      "id": 1306624,
       "name": "perfected_guillotine",
       "spell_name": "Perfected Guillotine",
       "school": "physical",
@@ -1359,6 +1383,7 @@
       }
      },
      {
+      "id": 1236616,
       "name": "potion",
       "spell_name": "Light's Potential",
       "type": "damage",
@@ -1368,6 +1393,7 @@
       }
      },
      {
+      "id": 388539,
       "name": "rend_dot",
       "spell_name": "Rend",
       "school": "physical",
@@ -1390,6 +1416,7 @@
       }
      },
      {
+      "id": 1464,
       "name": "slam",
       "spell_name": "Slam",
       "school": "physical",
@@ -1412,6 +1439,7 @@
       },
       "children": [
        {
+        "id": 1269383,
         "name": "heroic_strike",
         "spell_name": "Heroic Strike",
         "school": "physical",
@@ -1436,6 +1464,7 @@
       ]
      },
      {
+      "id": 445579,
       "name": "slayers_strike",
       "spell_name": "Slayer's Strike",
       "school": "physical",
@@ -1458,6 +1487,7 @@
       }
      },
      {
+      "id": 107570,
       "name": "storm_bolt",
       "spell_name": "Storm Bolt",
       "school": "physical",
@@ -1480,6 +1510,7 @@
       }
      },
      {
+      "id": 1306635,
       "name": "venomfang",
       "spell_name": "Venomfang",
       "school": "nature",
@@ -1502,6 +1533,7 @@
       },
       "children": [
        {
+        "id": 1306639,
         "name": "venomfang_burst",
         "spell_name": "Venomfang Burst",
         "school": "nature",
@@ -1526,6 +1558,7 @@
       ]
      },
      {
+      "id": 384110,
       "name": "wrecking_throw",
       "spell_name": "Wrecking Throw",
       "school": "physical",
@@ -1546,6 +1579,7 @@
     "buffs": [
      {
       "name": "akilzons_rite",
+      "spell": 1297664,
       "spell_name": "Akil'zon's Rite",
       "uptime": 7.791836668933992,
       "start_count": 1.5527638190954773,
@@ -1554,6 +1588,7 @@
      },
      {
       "name": "arcanoweave_insight",
+      "spell": 1229746,
       "spell_name": "Arcanoweave Insight",
       "uptime": 51.94089655604878,
       "start_count": 5.959798994974874,
@@ -1562,6 +1597,7 @@
      },
      {
       "name": "avatar",
+      "spell": 107574,
       "spell_name": "Avatar",
       "uptime": 38.14276350243015,
       "start_count": 5.934673366834171,
@@ -1569,6 +1605,7 @@
      },
      {
       "name": "bladestorm",
+      "spell": 446035,
       "spell_name": "Bladestorm",
       "uptime": 14.868767171147898,
       "start_count": 10.115577889447236,
@@ -1576,12 +1613,14 @@
      },
      {
       "name": "bloodlust",
+      "spell": 2825,
       "spell_name": "Bloodlust",
       "uptime": 13.47819691058106,
       "start_count": 1.0
      },
      {
       "name": "devoured_strength",
+      "spell": 1305376,
       "spell_name": "Devoured Strength",
       "uptime": 20.86407604261683,
       "start_count": 3.236180904522613,
@@ -1590,6 +1629,7 @@
      },
      {
       "name": "executioner",
+      "spell": 445584,
       "spell_name": "Executioner",
       "uptime": 97.960996115315,
       "start_count": 2.2964824120603016,
@@ -1598,6 +1638,7 @@
      },
      {
       "name": "executioners_precision",
+      "spell": 386633,
       "spell_name": "Executioner's Precision",
       "uptime": 41.70821221160224,
       "start_count": 43.69346733668342,
@@ -1606,6 +1647,7 @@
      },
      {
       "name": "fierce_followthrough",
+      "spell": 458689,
       "spell_name": "Fierce Followthrough",
       "uptime": 50.36835618779049,
       "start_count": 51.0,
@@ -1613,6 +1655,7 @@
      },
      {
       "name": "halazzis_rite",
+      "spell": 1297663,
       "spell_name": "Halazzi's Rite",
       "uptime": 42.673101074036765,
       "start_count": 6.809045226130653,
@@ -1621,6 +1664,7 @@
      },
      {
       "name": "heroic_might",
+      "spell": 1292058,
       "spell_name": "Heroic Might",
       "uptime": 33.521160205740394,
       "start_count": 10.27638190954774,
@@ -1628,6 +1672,7 @@
      },
      {
       "name": "heroic_might_accumulator",
+      "spell": 1292058,
       "spell_name": "Heroic Might",
       "uptime": 75.61857750217159,
       "start_count": 11.080402010050252,
@@ -1636,6 +1681,7 @@
      },
      {
       "name": "imminent_demise",
+      "spell": 445606,
       "spell_name": "Imminent Demise",
       "uptime": 92.73073280660488,
       "start_count": 10.894472361809045,
@@ -1644,6 +1690,7 @@
      },
      {
       "name": "janalais_rite",
+      "spell": 1297655,
       "spell_name": "Jan'alai's Rite",
       "uptime": 10.422048664367384,
       "start_count": 2.0,
@@ -1652,6 +1699,7 @@
      },
      {
       "name": "lights_potential",
+      "spell": 1236616,
       "spell_name": "Light's Potential",
       "uptime": 13.23684955471873,
       "start_count": 1.4924623115577889,
@@ -1659,6 +1707,7 @@
      },
      {
       "name": "master_of_warfare",
+      "spell": 1269394,
       "spell_name": "Master of Warfare",
       "uptime": 97.20703120959075,
       "start_count": 1.0,
@@ -1667,6 +1716,7 @@
      },
      {
       "name": "master_of_warfare_proc",
+      "spell": 1269391,
       "spell_name": "Master of Warfare",
       "uptime": 16.68259829494201,
       "start_count": 31.29145728643216,
@@ -1674,6 +1724,7 @@
      },
      {
       "name": "nalorakks_rite",
+      "spell": 1297665,
       "spell_name": "Nalorakk's Rite",
       "uptime": 7.813948713606276,
       "start_count": 1.5728643216080402,
@@ -1682,6 +1733,7 @@
      },
      {
       "name": "sudden_death",
+      "spell": 52437,
       "spell_name": "Sudden Death",
       "uptime": 32.22620466622571,
       "start_count": 34.381909547738694,
@@ -1690,6 +1742,7 @@
      },
      {
       "name": "venomcursed_ascendance",
+      "spell": 1317581,
       "spell_name": "Venomcursed Ascendance",
       "uptime": 38.29540359345319,
       "start_count": 7.271356783919598,
@@ -1698,6 +1751,7 @@
      },
      {
       "name": "venomcursed_critical_strike",
+      "spell": 1307910,
       "spell_name": "Venomcursed Critical Strike",
       "uptime": 39.05193919844601,
       "start_count": 7.407035175879397,
@@ -1706,6 +1760,7 @@
      },
      {
       "name": "violent_euphoria",
+      "spell": 1270731,
       "spell_name": "Violent Euphoria",
       "uptime": 26.174521557173037,
       "start_count": 10.110552763819095,
@@ -1714,6 +1769,7 @@
      },
      {
       "name": "voracious_heart_of_ulatek",
+      "spell": 1297761,
       "spell_name": "Voracious Heart of Ula'tek",
       "uptime": 20.926726403862933,
       "start_count": 3.236180904522613,
@@ -1721,6 +1777,7 @@
      },
      {
       "name": "wild_strikes",
+      "spell": 392778,
       "spell_name": "Wild Strikes",
       "uptime": 82.0264469976351,
       "start_count": 13.522613065326633,
@@ -1729,6 +1786,7 @@
      },
      {
       "name": "winding_up",
+      "spell": 1300670,
       "spell_name": "Winding Up",
       "uptime": 72.37864478263165,
       "start_count": 41.346733668341706,

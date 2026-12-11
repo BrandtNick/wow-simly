@@ -18,6 +18,7 @@ const Mean = z.object({ mean: z.number() })
 const Results = z.record(z.string(), z.object({ count: Mean })).nullish()
 
 type StatJson = {
+  id?: number
   name: string
   spell_name?: string
   school?: string
@@ -31,6 +32,7 @@ type StatJson = {
 
 const Stat: z.ZodType<StatJson> = z.lazy(() =>
   z.object({
+    id: z.number().optional(),
     name: z.string(),
     spell_name: z.string().optional(),
     school: z.string().optional(),
@@ -45,6 +47,7 @@ const Stat: z.ZodType<StatJson> = z.lazy(() =>
 
 const Buff = z.object({
   name: z.string(),
+  spell: z.number().optional(),
   spell_name: z.string().optional(),
   uptime: z.number(),
   start_count: z.number().optional(),
@@ -173,6 +176,7 @@ const toAbility = (stat: StatJson, fightLength: number, playerDps: number): Abil
     school: stat.school ?? '',
     dps,
     share: dps / playerDps,
+    spellId: stat.id || undefined, // simc uses 0 for auto attacks
     casts: stat.num_executes?.mean ?? 0,
     hits,
     critRate: hits > 0 ? crits / hits : 0,
@@ -190,6 +194,7 @@ const toBuffs = (buffs: Player['buffs']): BuffUptime[] =>
       name: buff.name,
       label: buff.spell_name || buff.name,
       uptime: buff.uptime,
+      spellId: buff.spell || undefined,
       starts: buff.start_count,
       refreshes: buff.refresh_count,
       interval: buff.interval,

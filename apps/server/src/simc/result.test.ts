@@ -103,3 +103,15 @@ describe('parseQuickSimResult robustness', () => {
     )
   })
 })
+
+describe('parseQuickSimResult spell ids', () => {
+  const full = JSON.parse(readFileSync(new URL('./fixtures/arms.full.json2.json', import.meta.url), 'utf8'))
+  const result = parseQuickSimResult(full)
+
+  it('keeps spell ids for icons, but none for auto attacks', () => {
+    expect(result.abilities.filter((ability) => ability.spellId).length).toBeGreaterThan(3)
+    const autoAttack = result.abilities.find((ability) => ability.name.startsWith('auto_attack'))
+    expect(autoAttack?.spellId).toBeUndefined()
+    expect(result.buffs[0]!.spellId).toBeGreaterThan(0)
+  })
+})
