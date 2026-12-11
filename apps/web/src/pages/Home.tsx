@@ -14,6 +14,7 @@ import { ItemPicker } from '../components/ItemPicker.tsx'
 import { TopGearOptions } from '../components/TopGearOptions.tsx'
 import { titleCase } from '../format.ts'
 import { addToHistory } from '../history.ts'
+import { addRecent, readRecent } from '../recent.ts'
 import { Button, ErrorText, Field, Panel, Segmented, fieldClass } from '../ui.tsx'
 import { usePersistentState } from '../usePersistentState.ts'
 
@@ -140,6 +141,8 @@ export const Home = () => {
   }))
   const [drops, setDrops] = useState<DropChoice | null>(null)
   const navigate = useNavigate()
+  // Read once: the list only changes when a sim starts, which leaves this page.
+  const [recent] = useState(readRecent)
   // A new character makes the Top Gear selection meaningless.
   const changeText = (value: string) => {
     setText(value)
@@ -173,6 +176,9 @@ export const Home = () => {
       }),
     onSuccess: ({ id }) => {
       const character = parsed.data?.character
+      if (character) {
+        addRecent({ name: character.name, className: character.className, realm: character.fields.server ?? '', text })
+      }
       addToHistory({
         id,
         type: simType,
@@ -227,6 +233,24 @@ export const Home = () => {
             }
           >
             <div className="flex flex-col gap-4">
+              {recent.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-muted">Recent</span>
+                  {recent.map((character) => (
+                    <button
+                      key={`${character.name}-${character.realm}`}
+                      type="button"
+                      onClick={() => changeText(character.text)}
+                      aria-pressed={character.text === text}
+                      title={character.realm ? `${character.name} · ${character.realm}` : character.name}
+                      className="rounded-lg border border-border-strong px-2.5 py-1 font-medium transition-colors hover:bg-raised aria-pressed:border-accent aria-pressed:bg-raised"
+                      style={{ color: classColor(character.className) }}
+                    >
+                      {character.name}
+                    </button>
+                  ))}
+                </div>
+              )}
               <textarea
                 value={text}
                 onChange={(event) => changeText(event.target.value)}
