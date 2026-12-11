@@ -167,7 +167,7 @@ const SectionNav = ({ available }: { available: Set<string> }) => {
   return (
     <nav
       aria-label="Sections"
-      className="sticky top-16 z-10 -mx-6 flex flex-wrap gap-1 border-b border-border bg-bg/90 px-6 py-2 text-muted backdrop-blur-sm lg:-mx-10 lg:px-10"
+      className="sticky top-16 z-10 -mx-4 flex gap-1 overflow-x-auto border-b border-border bg-bg/90 px-4 py-2 whitespace-nowrap text-muted backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
     >
       {shown.map(({ id, label }) => (
         <a
@@ -189,7 +189,7 @@ const LIST_LIMIT = 12
 const RowName = ({ buff, repeated }: { buff: BuffUptime; repeated: Set<string> }) => (
   <>
     <SpellLink spellId={buff.spellId} name={displayName(buff.label)} icon="small" />
-    {repeated.has(buff.label) && <span className="ml-2 font-mono text-xs text-faint">{buff.name}</span>}
+    {repeated.has(buff.label) && <span className="ml-2 hidden font-mono text-xs text-faint sm:inline">{buff.name}</span>}
   </>
 )
 
@@ -198,34 +198,36 @@ const BuffTable = ({ buffs }: { buffs: BuffUptime[] }) => {
   const repeated = repeatedLabels(buffs)
   return (
     <>
-      <table className="w-full">
-        <thead className="text-faint">
-          <tr className="border-b border-border-strong">
-            <th className="py-2 pr-3 text-left font-normal">Buff</th>
-            <th className="w-24 py-2 pr-3 font-normal" />
-            <th className="py-2 text-right font-normal">Uptime</th>
-            <th className="py-2 pl-3 text-right font-normal">Starts</th>
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((buff) => (
-            <tr key={buff.name} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
-              <td className="py-1.5 pr-3">
-                <RowName buff={buff} repeated={repeated} />
-              </td>
-              <td className="py-1.5 pr-3">
-                <div className="h-1.5 rounded-full bg-raised">
-                  <div className="h-full rounded-full bg-chart" style={{ width: `${Math.min(buff.uptime, 100)}%` }} />
-                </div>
-              </td>
-              <td className="py-1.5 text-right tabular-nums">{buff.uptime.toFixed(1)}%</td>
-              <td className="py-1.5 pl-3 text-right text-muted tabular-nums">
-                {buff.starts === undefined ? '–' : buff.starts.toFixed(1)}
-              </td>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead className="text-faint">
+            <tr className="border-b border-border-strong">
+              <th className="py-2 pr-3 text-left font-normal">Buff</th>
+              <th className="hidden w-24 py-2 pr-3 font-normal sm:table-cell" />
+              <th className="py-2 text-right font-normal">Uptime</th>
+              <th className="py-2 pl-3 text-right font-normal">Starts</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {shown.map((buff) => (
+              <tr key={buff.name} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
+                <td className="py-1.5 pr-3">
+                  <RowName buff={buff} repeated={repeated} />
+                </td>
+                <td className="hidden py-1.5 pr-3 sm:table-cell">
+                  <div className="h-1.5 rounded-full bg-raised">
+                    <div className="h-full rounded-full bg-chart" style={{ width: `${Math.min(buff.uptime, 100)}%` }} />
+                  </div>
+                </td>
+                <td className="py-1.5 text-right tabular-nums">{buff.uptime.toFixed(1)}%</td>
+                <td className="py-1.5 pl-3 text-right text-muted tabular-nums">
+                  {buff.starts === undefined ? '–' : buff.starts.toFixed(1)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {toggle}
     </>
   )
@@ -235,24 +237,26 @@ const ProcTable = ({ procs }: { procs: Proc[] }) => {
   const { shown, toggle } = useShowAll(procs, LIST_LIMIT)
   return (
     <>
-      <table className="w-full">
-        <thead className="text-faint">
-          <tr className="border-b border-border-strong">
-            <th className="py-2 pr-3 text-left font-normal">Proc</th>
-            <th className="py-2 text-right font-normal">Count</th>
-            <th className="py-2 pl-3 text-right font-normal">Every</th>
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((proc) => (
-            <tr key={proc.name} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
-              <td className="py-1.5 pr-3">{proc.name.replace(/\b\w+(_\w+)+\b/g, titleCase)}</td>
-              <td className="py-1.5 text-right tabular-nums">{proc.count.toFixed(1)}</td>
-              <td className="py-1.5 pl-3 text-right text-muted tabular-nums">{proc.interval.toFixed(1)} s</td>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead className="text-faint">
+            <tr className="border-b border-border-strong">
+              <th className="py-2 pr-3 text-left font-normal">Proc</th>
+              <th className="py-2 text-right font-normal">Count</th>
+              <th className="py-2 pl-3 text-right font-normal">Every</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {shown.map((proc) => (
+              <tr key={proc.name} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
+                <td className="py-1.5 pr-3">{proc.name.replace(/\b\w+(_\w+)+\b/g, titleCase)}</td>
+                <td className="py-1.5 text-right tabular-nums">{proc.count.toFixed(1)}</td>
+                <td className="py-1.5 pl-3 text-right text-muted tabular-nums">{proc.interval.toFixed(1)} s</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {toggle}
     </>
   )
@@ -267,27 +271,29 @@ const ResourcePanel = ({ resource }: { resource: Resource }) => {
     >
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
         <TimelineChart values={resource.timeline} label={titleCase(resource.name)} height={240} />
-        <table className="w-full self-start">
-          <thead className="text-faint">
-            <tr className="border-b border-border-strong">
-              <th className="py-2 pr-3 text-left font-normal">Source</th>
-              <th className="py-2 text-right font-normal">Gained</th>
-              <th className="py-2 pl-3 text-right font-normal">Lost</th>
-            </tr>
-          </thead>
-          <tbody>
-            {resource.gains.map((gain) => (
-              <tr key={gain.source} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
-                <td className="py-1.5 pr-3">{titleCase(gain.source)}</td>
-                <td className="py-1.5 text-right tabular-nums">
-                  {formatNumber(gain.amount)}
-                  <span className="text-faint"> {formatPercent(gained > 0 ? gain.amount / gained : 0)}</span>
-                </td>
-                <td className="py-1.5 pl-3 text-right text-muted tabular-nums">{formatNumber(gain.overflow)}</td>
+        <div className="self-start overflow-x-auto">
+          <table className="w-full">
+            <thead className="text-faint">
+              <tr className="border-b border-border-strong">
+                <th className="py-2 pr-3 text-left font-normal">Source</th>
+                <th className="py-2 text-right font-normal">Gained</th>
+                <th className="py-2 pl-3 text-right font-normal">Lost</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {resource.gains.map((gain) => (
+                <tr key={gain.source} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
+                  <td className="py-1.5 pr-3">{titleCase(gain.source)}</td>
+                  <td className="py-1.5 text-right tabular-nums">
+                    {formatNumber(gain.amount)}
+                    <span className="text-faint"> {formatPercent(gained > 0 ? gain.amount / gained : 0)}</span>
+                  </td>
+                  <td className="py-1.5 pl-3 text-right text-muted tabular-nums">{formatNumber(gain.overflow)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </Panel>
   )

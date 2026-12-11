@@ -21,23 +21,23 @@ const Footer = () => {
   const healthy = data?.status === 'ok'
   return (
     <footer className="border-t border-border">
-      <p className={`px-6 py-4 text-xs lg:px-10 ${healthy || !data ? 'text-faint' : 'text-warning'}`}>{text}</p>
+      <p className={`px-4 py-4 text-xs sm:px-6 lg:px-10 ${healthy || !data ? 'text-faint' : 'text-warning'}`}>{text}</p>
     </footer>
   )
 }
 
-const navClass = 'rounded-lg px-3 py-1.5 text-muted transition-colors hover:bg-raised hover:text-text [&.active]:bg-raised [&.active]:text-text'
+const navClass = 'rounded-lg px-2 py-1.5 sm:px-3 text-muted transition-colors hover:bg-raised hover:text-text [&.active]:bg-raised [&.active]:text-text'
 
 const rootRoute = createRootRoute({
   component: () => (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-10 border-b border-border bg-bg/95 backdrop-blur-sm">
-        <div className="flex h-16 items-center gap-8 px-6 lg:px-10">
+        <div className="flex h-16 items-center gap-3 px-4 sm:gap-8 sm:px-6 lg:px-10">
           <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
             <Logo />
-            <span className="text-lg">Simly</span>
+            <span className="hidden text-lg min-[420px]:inline">Simly</span>
           </Link>
-          <nav className="flex gap-1">
+          <nav className="flex gap-0.5 sm:gap-1">
             <Link to="/" className={navClass} activeOptions={{ exact: true }}>
               Sim
             </Link>
@@ -53,7 +53,7 @@ const rootRoute = createRootRoute({
           </div>
         </div>
       </header>
-      <main className="w-full flex-1 px-6 py-8 lg:px-10">
+      <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         <AccessGate>
           <Outlet />
         </AccessGate>

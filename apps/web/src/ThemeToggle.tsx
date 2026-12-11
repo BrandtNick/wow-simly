@@ -42,7 +42,8 @@ export const ThemeToggle = () => {
             className={`size-2.5 rotate-45 ${id === theme ? '' : 'opacity-50'}`}
             style={{ background: swatch }}
           />
-          {label}
+          {/* Phones show only the colored diamonds; the name stays for screen readers. */}
+          <span className="sr-only sm:not-sr-only">{label}</span>
         </button>
       ))}
     </div>

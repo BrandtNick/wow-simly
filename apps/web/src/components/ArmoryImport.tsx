@@ -55,7 +55,7 @@ export const ArmoryImport = ({ onImport }: { onImport: (text: string) => void })
           required
           value={form.realm}
           onChange={(event) => setForm({ ...form, realm: event.target.value })}
-          className={`${fieldClass} w-44 flex-1`}
+          className={`${fieldClass} min-w-36 flex-1`}
         />
         <input
           aria-label="Character"
@@ -63,7 +63,7 @@ export const ArmoryImport = ({ onImport }: { onImport: (text: string) => void })
           required
           value={form.name}
           onChange={(event) => setForm({ ...form, name: event.target.value })}
-          className={`${fieldClass} w-44 flex-1`}
+          className={`${fieldClass} min-w-36 flex-1`}
         />
         <Button type="submit" variant="secondary" disabled={run.isPending}>
           {run.isPending ? 'Importing…' : 'Import'}
