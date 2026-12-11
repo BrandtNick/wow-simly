@@ -2,9 +2,13 @@ import { useState } from 'react'
 
 type Theme = 'fel' | 'void'
 
-const labels: Record<Theme, string> = { fel: 'Fel', void: 'Void' }
+// swatch: each theme's own accent (index.css), shown whichever theme is active.
+const themes: { id: Theme; label: string; swatch: string }[] = [
+  { id: 'fel', label: 'Fel', swatch: '#8be36b' },
+  { id: 'void', label: 'Void', swatch: '#8fb0ff' },
+]
 
-// index.html sets data-theme before first paint; this only reads and flips it.
+// index.html sets data-theme before first paint; this only reads and changes it.
 const currentTheme = (): Theme => (document.documentElement.dataset.theme === 'void' ? 'void' : 'fel')
 
 const applyTheme = (theme: Theme) => {
@@ -12,21 +16,33 @@ const applyTheme = (theme: Theme) => {
   localStorage.setItem('theme', theme)
 }
 
+// Both themes side by side, the active one raised: what each click does is visible.
 export const ThemeToggle = () => {
   const [theme, setTheme] = useState(currentTheme)
-  const next: Theme = theme === 'fel' ? 'void' : 'fel'
   return (
-    <button
-      type="button"
-      title={`Switch to ${labels[next]} theme`}
-      onClick={() => {
-        applyTheme(next)
-        setTheme(next)
-      }}
-      className="flex h-8 items-center gap-2 rounded-sm border border-border-strong px-3 text-muted hover:text-text"
-    >
-      <span aria-hidden className="size-2 bg-accent" />
-      {labels[theme]}
-    </button>
+    <div role="radiogroup" aria-label="Theme" className="flex rounded-sm border border-border-strong p-0.5">
+      {themes.map(({ id, label, swatch }) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={id === theme}
+          onClick={() => {
+            applyTheme(id)
+            setTheme(id)
+          }}
+          className={`flex h-7 items-center gap-2 rounded-[2px] px-2.5 ${
+            id === theme ? 'bg-raised text-text' : 'text-faint hover:text-muted'
+          }`}
+        >
+          <span
+            aria-hidden
+            className={`size-2.5 rotate-45 ${id === theme ? '' : 'opacity-50'}`}
+            style={{ background: swatch }}
+          />
+          {label}
+        </button>
+      ))}
+    </div>
   )
 }
