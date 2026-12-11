@@ -38,7 +38,7 @@ const Header = ({ job, result }: { job: Job; result: Result }) => {
   return (
     <CharacterBanner job={job} subtitle={`${titleCase(player.race)} ${player.spec} · item level ${player.itemLevel}`} facts={facts}>
       <div className="text-right">
-        <p className="text-6xl font-semibold tracking-tight">{formatNumber(result.dps)}</p>
+        <p className="font-display text-6xl font-semibold tracking-tight">{formatNumber(result.dps)}</p>
         <p className="text-muted">
           DPS <span className="tabular-nums">± {formatNumber(result.dpsError)}</span>
         </p>

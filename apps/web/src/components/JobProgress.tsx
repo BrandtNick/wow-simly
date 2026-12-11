@@ -81,7 +81,7 @@ export const JobProgress = ({ job, cancel }: { job: Job; cancel: React.ReactNode
         <div className="flex flex-col gap-2">
           <div className="flex items-end justify-between gap-4">
             <p className="text-xl">{running ? (job.stage ?? 'Starting') : queueText(job.ahead ?? 0)}</p>
-            <p className="text-4xl font-semibold tracking-tight tabular-nums">{job.progress}%</p>
+            <p className="font-display text-4xl font-semibold tracking-tight tabular-nums">{job.progress}%</p>
           </div>
           <div
             role="progressbar"

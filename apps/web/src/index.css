@@ -4,6 +4,9 @@
 @import '@fontsource/ibm-plex-sans/600.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/chakra-petch/500.css';
+@import '@fontsource/chakra-petch/600.css';
+@import '@fontsource/chakra-petch/700.css';
 
 /* Contrast on surface: text 16:1, muted 8:1, faint 5:1, accent 7:1 or more.
    Borders are translucent so lines stay soft on every surface.
@@ -56,6 +59,8 @@
   /* rounded-sm is the default control radius: 8px. Cards use rounded-xl. */
   --radius-sm: 0.5rem;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  /* Headings and big numbers; body text stays Plex for reading. */
+  --font-display: 'Chakra Petch', 'IBM Plex Sans', ui-sans-serif, sans-serif;
 }
 
 html {
@@ -80,6 +85,12 @@ html {
 
 /* Tailwind 4 gives buttons the default arrow; show a hand on everything clickable. */
 @layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
   button:not(:disabled),
   [role='button'],
   [role='radio'],

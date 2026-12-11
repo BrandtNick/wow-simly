@@ -49,7 +49,7 @@ const Card = ({ job, result }: { job: Job; result: QuickSimResult }) => {
           </p>
         </div>
         <div className="text-right">
-          <p className="text-5xl font-semibold tracking-tight">{formatNumber(result.dps)}</p>
+          <p className="font-display text-5xl font-semibold tracking-tight">{formatNumber(result.dps)}</p>
           <p className="text-muted">DPS</p>
         </div>
       </div>

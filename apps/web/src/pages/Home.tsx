@@ -88,7 +88,7 @@ const SimTypeCards = ({
             <Icon aria-hidden className="size-5" strokeWidth={1.75} />
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="text-sm leading-tight font-semibold sm:text-base">{jobTypeLabels[type]}</span>
+            <span className="font-display text-sm leading-tight font-semibold sm:text-base">{jobTypeLabels[type]}</span>
             <span className="hidden text-muted sm:block">{short}</span>
           </span>
         </button>

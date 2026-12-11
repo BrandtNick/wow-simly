@@ -35,7 +35,7 @@ const rootRoute = createRootRoute({
         <div className="flex h-16 items-center gap-3 px-4 sm:gap-8 sm:px-6 lg:px-10">
           <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
             <Logo />
-            <span className="hidden text-lg min-[420px]:inline">Simly</span>
+            <span className="hidden font-display text-xl min-[420px]:inline">Simly</span>
           </Link>
           <nav className="flex gap-0.5 sm:gap-1">
             <Link to="/" className={navClass} activeOptions={{ exact: true }}>

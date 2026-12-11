@@ -92,7 +92,7 @@ const Best = ({ combo, baseline, tried, ...lookups }: { combo: TopGearCombo; bas
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="text-muted">Best combination</span>
-          <span className="text-2xl font-semibold text-accent tabular-nums">{signed(delta)} DPS</span>
+          <span className="font-display text-2xl font-semibold text-accent tabular-nums">{signed(delta)} DPS</span>
           <span className="text-muted tabular-nums">({signedPercent((delta / baseline) * 100)})</span>
         </p>
         <p className="text-muted tabular-nums">

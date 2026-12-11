@@ -28,7 +28,7 @@ const SimCard = ({ job, label }: { job: Done; label: string }) => (
     <span className="text-muted">
       {jobTypeLabels[job.type]} · {dateFormat.format(new Date(job.createdAt))}
     </span>
-    <span className="mt-2 text-4xl font-semibold tracking-tight">{formatNumber(job.result.dps)}</span>
+    <span className="mt-2 font-display text-4xl font-semibold tracking-tight">{formatNumber(job.result.dps)}</span>
   </Link>
 )
 
