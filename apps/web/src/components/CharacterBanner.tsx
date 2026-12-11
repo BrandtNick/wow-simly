@@ -13,9 +13,9 @@ export const Fact = ({ label, value }: { label: string; value: string }) => (
   </div>
 )
 
-// The character's full-body render from Blizzard, cropped head to knees.
+// The character's full-body render from Blizzard, or null.
 // Exports and armory imports carry region and server; without them there is none.
-const CharacterRender = ({ job }: { job: Job }) => {
+export const useCharacterRender = (job: Job) => {
   const { region, server } = job.character.fields
   const name = job.character.name
   const { data } = useQuery({
@@ -25,11 +25,17 @@ const CharacterRender = ({ job }: { job: Job }) => {
     staleTime: Infinity,
     retry: false,
   })
-  if (!data?.render) return null
+  return data?.render ?? null
+}
+
+// The render in the banner, cropped head to knees.
+const CharacterRender = ({ job }: { job: Job }) => {
+  const render = useCharacterRender(job)
+  if (!render) return null
   return (
     <div aria-hidden className="relative -my-6 hidden h-52 w-80 shrink-0 self-end overflow-hidden lg:block">
       <img
-        src={data.render}
+        src={render}
         alt=""
         className="absolute top-[-22%] left-1/2 h-[155%] max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_75%,transparent)]"
       />

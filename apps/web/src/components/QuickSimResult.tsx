@@ -15,8 +15,8 @@ import { Panel, useShowAll } from '../ui.tsx'
 import { itemId } from '../wowhead.ts'
 import { AbilityTable } from './AbilityTable.tsx'
 import { CharacterBanner, Fact } from './CharacterBanner.tsx'
+import { CharacterSheet } from './CharacterSheet.tsx'
 import { Droptimizer } from './Droptimizer.tsx'
-import { GearList } from './GearList.tsx'
 import { ShareCard } from './ShareCard.tsx'
 import { SpellLink } from './ItemLink.tsx'
 import { StatWeights } from './StatWeights.tsx'
@@ -55,7 +55,7 @@ const sections = [
   { id: 'abilities', label: 'Abilities' },
   { id: 'buffs', label: 'Buffs' },
   { id: 'resources', label: 'Resources' },
-  { id: 'gear', label: 'Gear' },
+  { id: 'gear', label: 'Character' },
   { id: 'stats', label: 'Stats' },
   { id: 'opener', label: 'Opener' },
   { id: 'details', label: 'Details' },
@@ -321,6 +321,10 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
             </div>
           )}
 
+          <Panel id="gear" title="Character" aside="Hover for tooltips">
+            <CharacterSheet job={job} levels={result.gear ?? {}} />
+          </Panel>
+
           {opener.length > 0 && (
             <Panel id="opener" title="Opener" aside="First 20 seconds of one fight">
               <Opener steps={opener} />
@@ -329,9 +333,6 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">
-          <Panel id="gear" title="Gear" aside="Hover for tooltips">
-            <GearList gear={job.character.gear} levels={result.gear ?? {}} columnsClass="sm:grid-cols-2 2xl:grid-cols-1" />
-          </Panel>
           {stats && (
             <Panel id="stats" title="Stats in combat">
               <StatsList stats={stats} />

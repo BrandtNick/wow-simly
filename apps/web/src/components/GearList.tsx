@@ -37,7 +37,7 @@ export const slotLabel = (slot: string) => slotLabels[slotName(slot)] ?? titleCa
 
 // "abyssal_doomhounds_coreguard,id=1" -> "Abyssal Doomhounds Coreguard"; addon exports leave the name out.
 // Wowhead replaces it with the real name once its script has loaded.
-const itemName = (item: string) => {
+export const itemName = (item: string) => {
   const name = item.split(',')[0]
   return name ? titleCase(name) : `Item ${itemId(item)}`
 }
