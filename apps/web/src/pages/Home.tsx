@@ -108,7 +108,7 @@ const CharacterPanel = ({ character, warnings }: { character: Character; warning
       }`}
     >
       <div className="flex flex-col gap-4">
-        <GearList gear={character.gear} levels={levels} columns={2} />
+        <GearList gear={character.gear} levels={levels} columnsClass="sm:grid-cols-2" />
         {warnings.length > 0 && (
           <ul className="flex flex-col gap-1 border-l-2 border-warning pl-3 text-xs text-warning">
             {warnings.map((warning) => (

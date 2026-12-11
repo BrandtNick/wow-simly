@@ -43,18 +43,18 @@ const itemName = (item: string) => {
 type Props = {
   gear: Record<string, string> // slot -> simc item string
   levels: Record<string, number> // slot -> item level; 0 or missing shows nothing
-  columns?: 1 | 2
+  columnsClass?: string // grid columns, e.g. 'sm:grid-cols-2'
 }
 
 // Equipped items with icons; hovering one shows its Wowhead tooltip, set bonus included.
-export const GearList = ({ gear, levels, columns = 1 }: Props) => {
+export const GearList = ({ gear, levels, columnsClass = '' }: Props) => {
   const pieces = Object.values(gear).map(itemId)
   const rows = Object.entries(gear)
     .map(([original, item]) => ({ slot: slotName(original), original, item }))
     .filter(({ slot }) => slotOrder.includes(slot))
     .sort((a, b) => slotOrder.indexOf(a.slot) - slotOrder.indexOf(b.slot))
   return (
-    <ul className={`-mx-2 grid gap-x-4 gap-y-0.5 ${columns === 2 ? 'sm:grid-cols-2' : ''}`}>
+    <ul className={`-mx-2 grid gap-x-4 gap-y-0.5 ${columnsClass}`}>
       {rows.map(({ slot, original, item }) => (
         <li key={slot} className="flex min-w-0 items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-raised/60">
           <span className="min-w-0 flex-1 truncate">

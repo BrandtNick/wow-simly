@@ -10,7 +10,7 @@ type Props = {
 
 // One series per chart: a 2px line over a faint wash, hairline grid, and a
 // crosshair tooltip. Colors come from the theme's chart token.
-export const TimelineChart = ({ values, label, average, height = 240 }: Props) => {
+export const TimelineChart = ({ values, label, average, height = 280 }: Props) => {
   const data = values.map((value, second) => ({ second, value }))
   return (
     <ResponsiveContainer width="100%" height={height}>
@@ -19,14 +19,14 @@ export const TimelineChart = ({ values, label, average, height = 240 }: Props) =
         <XAxis
           dataKey="second"
           tickFormatter={formatTime}
-          tick={{ fill: 'var(--faint)', fontSize: 12 }}
+          tick={{ fill: 'var(--faint)', fontSize: 13 }}
           stroke="var(--border)"
           tickLine={false}
           minTickGap={48}
         />
         <YAxis
           tickFormatter={formatCompact}
-          tick={{ fill: 'var(--faint)', fontSize: 12 }}
+          tick={{ fill: 'var(--faint)', fontSize: 13 }}
           stroke="var(--border)"
           tickLine={false}
           axisLine={false}
@@ -50,7 +50,7 @@ export const TimelineChart = ({ values, label, average, height = 240 }: Props) =
               value: `Average ${formatCompact(average)}`,
               position: 'right',
               fill: 'var(--muted)',
-              fontSize: 12,
+              fontSize: 13,
             }}
           />
         )}

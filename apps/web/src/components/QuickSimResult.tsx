@@ -110,7 +110,7 @@ const LIST_LIMIT = 12
 // A repeated name gets its internal name beside it, so the rows can be told apart.
 const RowName = ({ buff, repeated }: { buff: BuffUptime; repeated: Set<string> }) => (
   <>
-    <SpellLink spellId={buff.spellId} name={displayName(buff.label)} icon="tiny" />
+    <SpellLink spellId={buff.spellId} name={displayName(buff.label)} icon="small" />
     {repeated.has(buff.label) && <span className="ml-2 font-mono text-xs text-faint">{buff.name}</span>}
   </>
 )
@@ -188,7 +188,7 @@ const ResourcePanel = ({ resource }: { resource: Resource }) => {
       aside={`${formatPercent(resource.overflow)} of gains lost to the cap`}
     >
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <TimelineChart values={resource.timeline} label={titleCase(resource.name)} height={200} />
+        <TimelineChart values={resource.timeline} label={titleCase(resource.name)} height={240} />
         <table className="w-full self-start">
           <thead className="text-faint">
             <tr className="border-b border-border-strong">
@@ -261,7 +261,8 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
       <Header job={job} result={result} />
       <SectionNav available={available} />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
+      {/* The side column needs a wide screen; below that everything stacks full width. */}
+      <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {result.droptimizer && <Droptimizer {...result.droptimizer} baseline={result.dps} pieces={pieces} />}
           {result.topGear && <TopGear {...result.topGear} items={job.character.items} />}
@@ -279,14 +280,14 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
               )
             }
           >
-            <TimelineChart values={result.timeline} label="DPS" average={result.dps} height={280} />
+            <TimelineChart values={result.timeline} label="DPS" average={result.dps} height={320} />
           </Panel>
 
           <Panel id="abilities" title="Damage breakdown" aside="Per fight. Rows with › have parts.">
             <AbilityTable abilities={result.abilities} />
           </Panel>
 
-          <div id="buffs" className="grid scroll-mt-20 items-start gap-6 2xl:grid-cols-2">
+          <div id="buffs" className="grid scroll-mt-20 items-start gap-6 lg:grid-cols-2">
             <Panel title="Buffs">
               <BuffTable buffs={result.buffs} />
             </Panel>
@@ -314,7 +315,7 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
 
         <aside className="flex min-w-0 flex-col gap-6">
           <Panel id="gear" title="Gear" aside="Hover for tooltips">
-            <GearList gear={job.character.gear} levels={result.gear ?? {}} />
+            <GearList gear={job.character.gear} levels={result.gear ?? {}} columnsClass="sm:grid-cols-2 2xl:grid-cols-1" />
           </Panel>
           {stats && (
             <Panel id="stats" title="Stats in combat">
