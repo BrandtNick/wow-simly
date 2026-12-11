@@ -35,6 +35,9 @@ export const CreateJobBody = z.object({
       epicGems: z.array(z.number().int().positive()).max(8),
       enchants: z.partialRecord(z.enum(enchantSlots), z.array(z.number().int().positive()).max(12)),
       minItemLevel: z.number().int().min(1).max(1000).optional(),
+      upgrades: z.record(z.string().max(48), z.number().int().min(1).max(8)).optional(),
+      addSockets: z.array(z.string().max(48)).max(40).optional(),
+      catalyst: z.array(z.string().max(48)).max(20).optional(),
     })
     .optional(),
 })
@@ -266,4 +269,13 @@ export type JobSummary = {
 export type CatalogGem = { id: number; name: string; epic: boolean } // epic: unique, one per character
 export { enchantSlots, type EnchantSlot }
 export type CatalogEnchant = { id: number; name: string; slot: EnchantSlot }
-export type Catalog = { gems: CatalogGem[]; enchants: CatalogEnchant[] }
+// An upgrade track (e.g. Hero): the bonus id of each rank, rank 1 first.
+export type UpgradeTrack = { name: string; ranks: number[] }
+export type TierPiece = { id: number; name: string }
+export type Catalog = {
+  gems: CatalogGem[]
+  enchants: CatalogEnchant[]
+  upgradeTracks: UpgradeTrack[]
+  tier: Record<string, Record<string, TierPiece>> // class -> slot -> this season's tier piece
+  socketBonus: number | null // bonus id that adds one socket (a jeweler's setting)
+}

@@ -9,12 +9,24 @@ import type { ServerCatalog } from '../scripts/simc-catalog.ts'
 const File = z.object({
   gems: z.array(z.object({ id: z.number(), name: z.string(), epic: z.boolean() })),
   enchants: z.array(z.object({ id: z.number(), name: z.string(), slot: z.enum(['head', 'shoulder', 'chest', 'legs', 'feet', 'finger', 'weapon']) })),
+  upgradeTracks: z.array(z.object({ name: z.string(), ranks: z.array(z.number()) })),
+  tier: z.record(z.string(), z.record(z.string(), z.object({ id: z.number(), name: z.string() }))),
+  socketBonus: z.number().nullable(),
   sockets: z.object({ items: z.record(z.string(), z.number()), bonuses: z.record(z.string(), z.number()) }),
   twoHand: z.array(z.number()),
   oneHand: z.array(z.number()),
 })
 
-export const emptyCatalog: ServerCatalog = { gems: [], enchants: [], sockets: { items: {}, bonuses: {} }, twoHand: [], oneHand: [] }
+export const emptyCatalog: ServerCatalog = {
+  gems: [],
+  enchants: [],
+  upgradeTracks: [],
+  tier: {},
+  socketBonus: null,
+  sockets: { items: {}, bonuses: {} },
+  twoHand: [],
+  oneHand: [],
+}
 
 export const loadCatalog = (path: string): ServerCatalog | null => {
   try {
@@ -24,7 +36,13 @@ export const loadCatalog = (path: string): ServerCatalog | null => {
   }
 }
 
-export const publicCatalog = ({ gems, enchants }: ServerCatalog): Catalog => ({ gems, enchants })
+export const publicCatalog = ({ gems, enchants, upgradeTracks, tier, socketBonus }: ServerCatalog): Catalog => ({
+  gems,
+  enchants,
+  upgradeTracks,
+  tier,
+  socketBonus,
+})
 
 const itemId = (item: string) => Number(/(?:^|,)id=(\d+)/.exec(item)?.[1] ?? 0)
 const bonusIds = (item: string) => (/(?:^|,)bonus_id=([\d/]+)/.exec(item)?.[1] ?? '').split('/').filter(Boolean).map(Number)

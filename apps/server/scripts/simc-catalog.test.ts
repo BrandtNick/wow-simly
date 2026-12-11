@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { enchantName, parseEnchants, parseItems, parseSocketBonuses } from './simc-catalog.ts'
+import { enchantName, parseEnchants, parseItems, parseSocketBonuses, parseUpgradeTracks } from './simc-catalog.ts'
 
 // Lines in the format of SimC's engine/dbc/generated files.
 const items = [
@@ -9,6 +9,8 @@ const items = [
   '  { "Aqirbane Reliquary", 268265, 0x00000000, 0x00002000, 0x00, 219, 90, 0, 0, 4, 2, 4, 0, 1, 0, 0.000000f, 0.000000f, &__item_stats_data[67462], 5, 0xffff, 0xffffffffffffffff, { 7, 0, 0 }, 0, 0, 0, 0, 0, 0 },',
   '  { "Big Axe", 1001, 0x00000000, 0x00002000, 0x00, 219, 90, 0, 0, 4, 17, 2, 1, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },',
   '  { "Small Dagger", 1002, 0x00000000, 0x00002000, 0x00, 219, 90, 0, 0, 4, 13, 2, 15, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },',
+  '  { "Abyssal Doomhound\'s Relentless Stare", 271537, 0x00001000, 0x00002000, 0x00, 219, 90, 0, 0, 4, 1, 4, 2, 1, 0, 0.000000f, 0.000000f, &__item_stats_data[67893], 4, 0x0800, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 2056, 0, 0, 0 },',
+  '  { "Abyssal Doomhound\'s Footpads", 271539, 0x00000000, 0x00002000, 0x00, 219, 90, 0, 0, 4, 8, 4, 2, 1, 0, 0.000000f, 0.000000f, &__item_stats_data[67901], 4, 0x0800, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },',
   '  { "Tome", 1003, 0x00000000, 0x00002000, 0x00, 219, 90, 0, 0, 4, 23, 4, 0, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },',
 ].join('\n')
 
@@ -25,6 +27,19 @@ describe('simc catalog', () => {
     expect(socketItems).toEqual({ 268265: 1 })
     expect(twoHand).toEqual([1001])
     expect(oneHand).toEqual([1002, 1003])
+  })
+
+  it('finds each class\'s tier pieces by slot', () => {
+    expect(parseItems(items).tier).toEqual({
+      demonhunter: { head: { id: 271537, name: "Abyssal Doomhound's Relentless Stare" } },
+    })
+  })
+
+  it('reads this season\'s upgrade tracks, six ranks each', () => {
+    const rows = [12841, 12842, 12843, 12844, 12845, 12846, 12847, 12848].map(
+      (bonus, i) => `  { ${i}, ${bonus}, 34,     617,     974,       0,       0,  0 },`,
+    )
+    expect(parseUpgradeTracks(rows.join('\n'))).toEqual([{ name: 'Hero', ranks: [12841, 12842, 12843, 12844, 12845, 12846] }])
   })
 
   it('counts sockets that bonus ids add', () => {
