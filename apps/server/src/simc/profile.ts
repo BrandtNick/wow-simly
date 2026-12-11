@@ -23,6 +23,11 @@ export const optionLines = (options: SimOptions): string[] => [
 export const buildProfile = (character: Character, options: SimOptions, extra: string[] = []): string =>
   [...characterLines(character), ...optionLines(options), ...extra].join('\n') + '\n'
 
+// simc cannot unset a fight style, and a fight style replaces custom raid
+// events, so the form's one is left out when the input sets either.
+const setsFight = (input: string) => /(^|\s)(fight_style|raid_events)\+?=/m.test(input)
+
 // Advanced mode: the form options first, so lines in the input override them.
 export const advancedProfile = (input: string, options: SimOptions): string =>
-  [...optionLines(options), input].join('\n') + '\n'
+  [...optionLines(options).filter((line) => !(line.startsWith('fight_style=') && setsFight(input))), input].join('\n') +
+  '\n'

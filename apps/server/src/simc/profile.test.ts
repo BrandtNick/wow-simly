@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildProfile } from './profile.ts'
+import { advancedProfile, buildProfile } from './profile.ts'
 
 const character = {
   className: 'warrior',
@@ -36,4 +36,19 @@ describe('buildProfile', () => {
       ].join('\n'),
     )
   })
+})
+
+describe('advancedProfile', () => {
+  it('puts the form options before the input', () => {
+    expect(advancedProfile('actions=auto_attack', options)).toBe(
+      'fight_style=Patchwerk\nmax_time=300\ndesired_targets=1\ntarget_error=0.2\nactions=auto_attack\n',
+    )
+  })
+
+  it.each(['raid_events+=/adds,count=3', 'max_time=200 fight_style=HecticAddCleave'])(
+    'leaves out the form fight style when the input sets %s',
+    (input) => {
+      expect(advancedProfile(input, options)).not.toContain('fight_style=Patchwerk')
+    },
+  )
 })
