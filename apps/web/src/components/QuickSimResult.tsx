@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Trophy } from 'lucide-react'
 import type { BuffUptime, CharacterStats, Job, OpenerStep, Proc, QuickSimResult as Result, Resource } from 'shared'
 import { reportUrl } from '../api.ts'
+import { beatenBest } from '../bests.ts'
 import {
   displayName,
   formatCompact,
@@ -12,6 +14,7 @@ import {
   titleCase,
 } from '../format.ts'
 import { Panel, useShowAll } from '../ui.tsx'
+import { useCountUp } from '../useCountUp.ts'
 import { itemId } from '../wowhead.ts'
 import { AbilityTable } from './AbilityTable.tsx'
 import { CharacterBanner, Fact } from './CharacterBanner.tsx'
@@ -35,10 +38,18 @@ const Header = ({ job, result }: { job: Job; result: Result }) => {
     ...(details ? [{ label: 'Sim time', value: `${formatDecimal(details.elapsedSeconds)} s` }] : []),
     ...(details?.gameVersion ? [{ label: 'Game data', value: details.gameVersion }] : []),
   ]
+  const dps = useCountUp(result.dps)
+  // Read once: checking records this sim as the new best.
+  const [beaten] = useState(() => beatenBest(job, result.dps))
   return (
     <CharacterBanner job={job} subtitle={`${titleCase(player.race)} ${player.spec} · item level ${player.itemLevel}`} facts={facts}>
       <div className="text-right">
-        <p className="font-display text-6xl font-semibold tracking-tight">{formatNumber(result.dps)}</p>
+        {beaten !== undefined && (
+          <p className="mb-1 inline-flex items-center gap-1.5 rounded-md bg-accent/15 px-2 py-0.5 text-sm font-medium text-accent">
+            <Trophy aria-hidden className="size-4" /> New best · +{formatNumber(result.dps - beaten)}
+          </p>
+        )}
+        <p className="font-display text-6xl font-semibold tracking-tight tabular-nums">{formatNumber(dps)}</p>
         <p className="text-muted">
           DPS <span className="tabular-nums">± {formatNumber(result.dpsError)}</span>
         </p>
