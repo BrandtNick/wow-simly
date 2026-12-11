@@ -1,0 +1,2063 @@
+{
+ "version": "1210-01",
+ "git_revision": "77b9685",
+ "sim": {
+  "options": {
+   "iterations": 35,
+   "fight_style": "Patchwerk",
+   "desired_targets": 1,
+   "max_time": 300.0,
+   "target_error": 0.0,
+   "dbc": {
+    "Live": {
+     "wow_version": "12.1.7.71319"
+    },
+    "PTR": {
+     "wow_version": "12.2.0.71371"
+    },
+    "version_used": "Live"
+   }
+  },
+  "statistics": {
+   "elapsed_time_seconds": 0.186346423,
+   "total_events_processed": 808357
+  },
+  "players": [
+   {
+    "name": "Zirr",
+    "race": "night_elf",
+    "level": 90,
+    "specialization": "Devourer Demon Hunter",
+    "collected_data": {
+     "fight_length": {
+      "mean": 303.1935161290323
+     },
+     "dps": {
+      "mean": 154323.1385381813,
+      "mean_std_dev": 1019.6945757267569,
+      "min": 143830.7127548948,
+      "median": 155262.24378396553,
+      "max": 165537.06443331472,
+      "std_dev": 5677.419119702516
+     },
+     "timeline_dmg": {
+      "data": [
+       68648,
+       178563,
+       101033,
+       3572,
+       74726,
+       183419,
+       64657,
+       244832,
+       9655,
+       100011,
+       122662,
+       141548,
+       101714,
+       198944,
+       334500,
+       349717,
+       166800,
+       237206,
+       227174,
+       438909,
+       280999,
+       295577,
+       316933,
+       313735,
+       309346,
+       273842,
+       348267,
+       319856,
+       354256,
+       277934,
+       310032,
+       252113,
+       325696,
+       288540,
+       262923,
+       294736,
+       256727,
+       344181,
+       327587,
+       289691,
+       345460,
+       284498,
+       164603,
+       243780,
+       244296,
+       273385,
+       157287,
+       171194,
+       278160,
+       233844,
+       183124,
+       241459,
+       234424,
+       362266,
+       330257,
+       212406,
+       157683,
+       108019,
+       116907,
+       110763,
+       130875,
+       153169,
+       150029,
+       76732,
+       98486,
+       83173,
+       101958,
+       128677,
+       70090,
+       105169,
+       68042,
+       63726,
+       99675,
+       85535,
+       98887,
+       77684,
+       93403,
+       102039,
+       82677,
+       105574,
+       133967,
+       126346,
+       96119,
+       128335,
+       153872,
+       121843,
+       129074,
+       154808,
+       220332,
+       179941,
+       189449,
+       163572,
+       159616,
+       222080,
+       184769,
+       184046,
+       185273,
+       218642,
+       186024,
+       220907,
+       232137,
+       166428,
+       189665,
+       233632,
+       190206,
+       211792,
+       213520,
+       205908,
+       199175,
+       249303,
+       141090,
+       229630,
+       228002,
+       211538,
+       217984,
+       275013,
+       223529,
+       189789,
+       227690,
+       186290,
+       263626,
+       213705,
+       174662,
+       208481,
+       176684,
+       194806,
+       138785,
+       129502,
+       194440,
+       128388,
+       111956,
+       139860,
+       110439,
+       96873,
+       115834,
+       100308,
+       92719,
+       110236,
+       109753,
+       100246,
+       107083,
+       80680,
+       91309,
+       106170,
+       81868,
+       96204,
+       75022,
+       96056,
+       106591,
+       139683,
+       151254,
+       114934,
+       147868,
+       178117,
+       128177,
+       144231,
+       167840,
+       153597,
+       175712,
+       199485,
+       197176,
+       221070,
+       149227,
+       213062,
+       152174,
+       227461,
+       177768,
+       170296,
+       281590,
+       185194,
+       227037,
+       186774,
+       154828,
+       263765,
+       213936,
+       189454,
+       248015,
+       195830,
+       237534,
+       267039,
+       195136,
+       146950,
+       186894,
+       258980,
+       321800,
+       160285,
+       254711,
+       196038,
+       155127,
+       186146,
+       200282,
+       169186,
+       138635,
+       228434,
+       234423,
+       144857,
+       124281,
+       146478,
+       100162,
+       148239,
+       86861,
+       95079,
+       86736,
+       78455,
+       88617,
+       109861,
+       92091,
+       87142,
+       84992,
+       102432,
+       86540,
+       94531,
+       72204,
+       106869,
+       131557,
+       90343,
+       113086,
+       136307,
+       101444,
+       104716,
+       155001,
+       117644,
+       152636,
+       200335,
+       171235,
+       225671,
+       145971,
+       161677,
+       142703,
+       184887,
+       259349,
+       193777,
+       198391,
+       203588,
+       213462,
+       235492,
+       154192,
+       247206,
+       153173,
+       106954,
+       286021,
+       153718,
+       249638,
+       200535,
+       182284,
+       311469,
+       183234,
+       207573,
+       281479,
+       141205,
+       246739,
+       280653,
+       230336,
+       158976,
+       183720,
+       237383,
+       169944,
+       241820,
+       193998,
+       179327,
+       222883,
+       212673,
+       185824,
+       100369,
+       235447,
+       139699,
+       211719,
+       131226,
+       89268,
+       236279,
+       111922,
+       77912,
+       106306,
+       78110,
+       114932,
+       101628,
+       99067,
+       107377,
+       71193,
+       94396,
+       110243,
+       124920,
+       115385,
+       112056,
+       139662,
+       77522,
+       138282,
+       97900,
+       121908,
+       139537,
+       116215,
+       114197,
+       181608,
+       186044,
+       209024,
+       168846,
+       245722,
+       173806,
+       144436,
+       169472,
+       14638,
+       80228,
+       306724,
+       175783,
+       84812,
+       204180,
+       276836,
+       75106,
+       111588,
+       351205,
+       272398,
+       164347,
+       87738,
+       243119,
+       138991,
+       34906,
+       652491,
+       167603,
+       164406,
+       602197,
+       108722,
+       193501,
+       226763,
+       271246,
+       123097,
+       226751,
+       0,
+       65575,
+       53558,
+       57220,
+       252515,
+       86036,
+       113939,
+       21323,
+       67215,
+       56779,
+       0,
+       147892,
+       0,
+       75133,
+       72514
+      ]
+     },
+     "resource_timelines": {
+      "fury": {
+       "data": [
+        0.0,
+        16.9,
+        47.5,
+        68.6,
+        74.1,
+        93.4,
+        66.5,
+        35.3,
+        84.6,
+        92.3,
+        103.4,
+        99.8,
+        76.1,
+        106.3,
+        116.7,
+        114.9,
+        113.7,
+        112.8,
+        116.6,
+        115.4,
+        116.3,
+        114.8,
+        116.1,
+        112.9,
+        111.9,
+        115.7,
+        114.6,
+        113.0,
+        113.5,
+        112.5,
+        114.5,
+        112.5,
+        112.8,
+        111.2,
+        112.4,
+        109.5,
+        108.5,
+        112.2,
+        110.8,
+        108.4,
+        105.3,
+        101.4,
+        100.1,
+        98.6,
+        97.8,
+        93.9,
+        89.7,
+        81.6,
+        73.8,
+        70.8,
+        66.8,
+        66.9,
+        62.9,
+        67.6,
+        63.4,
+        47.7,
+        48.5,
+        49.6,
+        65.2,
+        69.0,
+        73.2,
+        71.7,
+        70.0,
+        78.2,
+        78.9,
+        77.0,
+        72.4,
+        67.4,
+        69.6,
+        73.1,
+        79.5,
+        79.5,
+        70.0,
+        69.8,
+        73.3,
+        77.0,
+        76.2,
+        78.1,
+        80.0,
+        82.3,
+        87.2,
+        89.9,
+        93.9,
+        98.0,
+        98.1,
+        108.1,
+        108.8,
+        107.2,
+        105.9,
+        110.0,
+        112.1,
+        111.7,
+        111.6,
+        110.6,
+        112.0,
+        110.5,
+        111.5,
+        109.7,
+        110.6,
+        109.7,
+        109.9,
+        109.0,
+        110.1,
+        108.7,
+        109.8,
+        108.5,
+        106.2,
+        103.6,
+        102.7,
+        101.7,
+        99.0,
+        99.5,
+        98.8,
+        92.1,
+        91.5,
+        87.4,
+        87.2,
+        86.6,
+        77.1,
+        68.0,
+        69.7,
+        74.6,
+        65.5,
+        58.8,
+        56.1,
+        54.0,
+        47.5,
+        66.1,
+        63.2,
+        61.0,
+        61.5,
+        61.6,
+        71.7,
+        76.9,
+        77.6,
+        74.9,
+        71.4,
+        66.5,
+        69.4,
+        75.5,
+        77.5,
+        76.3,
+        65.8,
+        71.2,
+        77.0,
+        79.2,
+        84.3,
+        84.5,
+        77.5,
+        77.0,
+        85.4,
+        97.3,
+        102.3,
+        101.9,
+        101.0,
+        104.6,
+        103.5,
+        106.0,
+        106.7,
+        108.7,
+        109.0,
+        108.8,
+        109.3,
+        108.1,
+        108.5,
+        110.7,
+        111.6,
+        110.7,
+        111.2,
+        112.2,
+        109.7,
+        108.6,
+        105.9,
+        107.1,
+        107.7,
+        107.3,
+        103.6,
+        104.8,
+        101.6,
+        101.7,
+        96.5,
+        92.3,
+        87.1,
+        85.0,
+        82.7,
+        81.8,
+        83.5,
+        85.7,
+        78.2,
+        73.5,
+        70.2,
+        65.4,
+        68.4,
+        73.3,
+        68.1,
+        72.2,
+        77.4,
+        68.8,
+        61.0,
+        55.3,
+        58.7,
+        64.1,
+        77.9,
+        80.4,
+        75.4,
+        76.1,
+        77.9,
+        78.1,
+        74.6,
+        72.4,
+        74.5,
+        75.7,
+        74.4,
+        65.5,
+        71.7,
+        80.0,
+        80.9,
+        81.6,
+        88.8,
+        87.5,
+        90.2,
+        94.9,
+        98.9,
+        101.0,
+        107.5,
+        106.0,
+        105.3,
+        107.9,
+        110.6,
+        111.5,
+        110.5,
+        110.5,
+        111.5,
+        110.8,
+        109.2,
+        108.8,
+        109.7,
+        108.1,
+        109.2,
+        107.2,
+        107.5,
+        108.6,
+        109.4,
+        108.0,
+        106.1,
+        103.9,
+        102.6,
+        96.1,
+        97.0,
+        95.9,
+        94.8,
+        92.2,
+        89.7,
+        86.2,
+        85.2,
+        80.9,
+        82.0,
+        74.2,
+        70.0,
+        68.0,
+        61.9,
+        64.4,
+        63.8,
+        64.3,
+        61.1,
+        67.3,
+        68.8,
+        66.6,
+        68.1,
+        72.8,
+        72.8,
+        71.0,
+        72.8,
+        73.9,
+        73.8,
+        74.1,
+        76.4,
+        76.6,
+        84.4,
+        79.1,
+        73.7,
+        75.5,
+        78.4,
+        77.4,
+        80.2,
+        79.9,
+        88.8,
+        95.7,
+        94.6,
+        89.4,
+        90.7,
+        94.8,
+        98.4,
+        103.6,
+        104.9,
+        104.0,
+        103.9,
+        106.0,
+        106.4,
+        106.2,
+        13.5,
+        105.5,
+        108.0,
+        104.5,
+        112.0,
+        101.0,
+        77.0,
+        110.0,
+        111.3,
+        112.0,
+        108.7,
+        104.0,
+        99.3,
+        93.3,
+        82.7,
+        65.3,
+        99.0,
+        97.0,
+        87.0,
+        88.0,
+        81.0,
+        70.0,
+        62.0,
+        53.0,
+        53.0,
+        45.0,
+        32.0,
+        50.5,
+        97.0,
+        65.0,
+        35.5,
+        80.0,
+        88.0,
+        104.0,
+        92.0,
+        79.5,
+        17.5,
+        41.0,
+        67.0,
+        73.0,
+        89.0,
+        105.0
+       ]
+      }
+     },
+     "buffed_stats": {
+      "attribute": {
+       "strength": 513.0,
+       "agility": 622.0,
+       "stamina": 34639.0,
+       "intellect": 3032.0
+      },
+      "resources": {
+       "fury": 120.0
+      },
+      "stats": {
+       "spell_power": 3032.0,
+       "attack_power": 653.0,
+       "spell_crit": 0.11043478260869564,
+       "attack_crit": 0.11043478260869564,
+       "spell_haste": 0.8215039870949191,
+       "attack_haste": 0.8215039870949191,
+       "spell_cast_speed": 0.8215039870949191,
+       "auto_attack_speed": 0.8215039870949191,
+       "mastery_value": 0.49736956521739134,
+       "damage_versatility": 0.0898148148148148,
+       "heal_versatility": 0.0898148148148148,
+       "mitigation_versatility": 0.044907407407407396,
+       "crit_rating": 278.0,
+       "crit_pct": 0.11043478260869564,
+       "haste_rating": 903.0,
+       "haste_pct": 0.21727954545454553,
+       "mastery_rating": 1571.0,
+       "mastery_pct": 0.49736956521739134,
+       "versatility_rating": 323.0,
+       "versatility_pct": 0.0898148148148148,
+       "avoidance_rating": 135.0,
+       "avoidance_pct": 0.03668425895086768,
+       "leech_rating": 252.0,
+       "leech_pct": 0.13652121780328297,
+       "speed_pct": 9.228952173913044,
+       "armor": 955.0,
+       "dodge": 0.08251481325348557,
+       "parry": 0.03
+      }
+     },
+     "action_sequence": [
+      {
+       "time": 0.0,
+       "id": 473662,
+       "name": "consume",
+       "spell_name": "Consume",
+       "resources": {
+        "fury": 16.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 1.106,
+       "id": 1226019,
+       "name": "reap",
+       "spell_name": "Reap",
+       "resources": {
+        "fury": 32.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 1.856,
+       "id": 473662,
+       "name": "consume",
+       "spell_name": "Consume",
+       "resources": {
+        "fury": 48.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 2.962,
+       "id": 473662,
+       "name": "consume",
+       "spell_name": "Consume",
+       "resources": {
+        "fury": 64.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 4.0680000000000005,
+       "id": 473662,
+       "name": "consume",
+       "spell_name": "Consume",
+       "resources": {
+        "fury": 86.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 5.174,
+       "id": 473728,
+       "name": "void_ray",
+       "spell_name": "Void Ray",
+       "resources": {
+        "fury": 110.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 7.167,
+       "id": 1225826,
+       "name": "eradicate",
+       "spell_name": "Eradicate",
+       "resources": {
+        "fury": 36.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 7.917,
+       "id": 1241937,
+       "name": "soul_immolation",
+       "spell_name": "Soul Immolation",
+       "resources": {
+        "fury": 76.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 8.819,
+       "id": 473662,
+       "name": "consume",
+       "spell_name": "Consume",
+       "resources": {
+        "fury": 82.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 9.872,
+       "id": 473662,
+       "name": "consume",
+       "spell_name": "Consume",
+       "resources": {
+        "fury": 98.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 10.925,
+       "id": 473728,
+       "name": "void_ray",
+       "spell_name": "Void Ray",
+       "resources": {
+        "fury": 120.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 12.805,
+       "id": 0,
+       "name": "pick_up_fragment",
+       "spell_name": "",
+       "resources": {
+        "fury": 52.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 12.811,
+       "id": 1225826,
+       "name": "eradicate",
+       "spell_name": "Eradicate",
+       "resources": {
+        "fury": 52.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 13.561,
+       "id": 1217605,
+       "name": "metamorphosis",
+       "spell_name": "Void Metamorphosis",
+       "resources": {
+        "fury": 98.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 14.678,
+       "id": 1236994,
+       "name": "potion",
+       "spell_name": "Potion of Recklessness",
+       "resources": {
+        "fury": 112.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 14.678,
+       "id": 1217610,
+       "name": "devour",
+       "spell_name": "Devour",
+       "resources": {
+        "fury": 112.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 15.428,
+       "id": 1245453,
+       "name": "cull",
+       "spell_name": "Cull",
+       "resources": {
+        "fury": 114.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 16.178,
+       "id": 473728,
+       "name": "void_ray",
+       "spell_name": "Void Ray",
+       "resources": {
+        "fury": 112.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 17.987000000000002,
+       "id": 1221150,
+       "name": "collapsing_star",
+       "spell_name": "Collapsing Star",
+       "resources": {
+        "fury": 118.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      },
+      {
+       "time": 19.67,
+       "id": 1217610,
+       "name": "devour",
+       "spell_name": "Devour",
+       "resources": {
+        "fury": 114.0
+       },
+       "resources_max": {
+        "fury": 120.0
+       }
+      }
+     ]
+    },
+    "stats": [
+     {
+      "id": 1264426,
+      "name": "augmentation",
+      "spell_name": "Void-Touched",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "id": 1256676,
+      "name": "catastrophe",
+      "spell_name": "Catastrophe",
+      "school": "cosmic",
+      "type": "damage",
+      "compound_amount": 926032.4561612903,
+      "num_executes": {
+       "mean": 0.0
+      },
+      "tick_results": {
+       "hit": {
+        "count": {
+         "mean": 128.83870967741936
+        }
+       }
+      }
+     },
+     {
+      "id": 1221150,
+      "name": "collapsing_star",
+      "spell_name": "Collapsing Star",
+      "school": "cosmic",
+      "type": "damage",
+      "compound_amount": 11061374.98499349,
+      "num_executes": {
+       "mean": 16.129032258064516
+      },
+      "children": [
+       {
+        "id": 1221162,
+        "name": "collapsing_star_damage",
+        "spell_name": "Collapsing Star",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 10535804.718581025,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 16.129032258064516
+          }
+         }
+        }
+       },
+       {
+        "id": 1264126,
+        "name": "meteor_shower",
+        "spell_name": "Meteor Shower",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 525570.2664124643,
+        "num_executes": {
+         "mean": 4.774193548387097
+        },
+        "children": [
+         {
+          "id": 1264129,
+          "name": "meteor_shower_damage",
+          "spell_name": "Meteor Shower",
+          "school": "cosmic",
+          "type": "damage",
+          "compound_amount": 525570.2664124643,
+          "num_executes": {
+           "mean": 0.0
+          },
+          "direct_results": {
+           "crit": {
+            "count": {
+             "mean": 5.806451612903226
+            }
+           },
+           "hit": {
+            "count": {
+             "mean": 50.645161290322584
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 473662,
+      "name": "consume",
+      "spell_name": "Consume",
+      "school": "cosmic",
+      "type": "damage",
+      "compound_amount": 2568996.2885260507,
+      "num_executes": {
+       "mean": 31.032258064516128
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 3.935483870967742
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 28.096774193548388
+        }
+       }
+      },
+      "children": [
+       {
+        "id": 1297432,
+        "name": "soulburst_consume",
+        "spell_name": "Soulburst",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 224588.40746530407,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 0.3548387096774194
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 2.6774193548387095
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": 1266301,
+      "name": "consume_soul_lesser",
+      "spell_name": "Consume Soul",
+      "school": "cosmic",
+      "type": "heal",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 679.8064516129032
+      }
+     },
+     {
+      "id": 1245453,
+      "name": "cull",
+      "spell_name": "Cull",
+      "school": "cosmic",
+      "type": "damage",
+      "compound_amount": 4550144.303781196,
+      "num_executes": {
+       "mean": 20.580645161290324
+      },
+      "children": [
+       {
+        "id": 1245455,
+        "name": "cull_damage",
+        "spell_name": "Cull",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 4550144.303781196,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 2.129032258064516
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 18.451612903225808
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": 1217610,
+      "name": "devour",
+      "spell_name": "Devour",
+      "school": "cosmic",
+      "type": "damage",
+      "compound_amount": 8974523.13848084,
+      "num_executes": {
+       "mean": 86.25806451612904
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 9.290322580645162
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 76.96774193548387
+        }
+       }
+      },
+      "children": [
+       {
+        "id": 1297432,
+        "name": "soulburst_devour",
+        "spell_name": "Soulburst",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 755483.6863181501,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 0.8064516129032258
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 7.838709677419355
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": 1225826,
+      "name": "eradicate",
+      "spell_name": "Eradicate",
+      "school": "spellshadow",
+      "type": "damage",
+      "compound_amount": 8141351.484476635,
+      "num_executes": {
+       "mean": 37.70967741935484
+      },
+      "children": [
+       {
+        "id": 1225827,
+        "name": "eradicate_reap",
+        "spell_name": "Eradicate",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 2792641.403698364,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 2.2903225806451615
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 14.548387096774194
+          }
+         }
+        }
+       },
+       {
+        "id": 1279200,
+        "name": "eradicate_cull",
+        "spell_name": "Eradicate",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 5348710.080778271,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 2.032258064516129
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 18.774193548387096
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": 1235108,
+      "name": "flask",
+      "spell_name": "Flask of the Magisters",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "id": 1259656,
+      "name": "food",
+      "spell_name": "Blooming Feast",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.0
+      }
+     },
+     {
+      "id": 1217605,
+      "name": "metamorphosis",
+      "spell_name": "Void Metamorphosis",
+      "school": "physical",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 4.903225806451613
+      }
+     },
+     {
+      "id": 0,
+      "name": "pick_up_fragment",
+      "spell_name": "",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 26.967741935483872
+      }
+     },
+     {
+      "id": 1236994,
+      "name": "potion",
+      "spell_name": "Potion of Recklessness",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1.064516129032258
+      }
+     },
+     {
+      "id": 1226019,
+      "name": "reap",
+      "spell_name": "Reap",
+      "school": "cosmic",
+      "type": "damage",
+      "compound_amount": 667492.8458815896,
+      "num_executes": {
+       "mean": 4.903225806451613
+      },
+      "children": [
+       {
+        "id": 1225823,
+        "name": "reap_damage",
+        "spell_name": "Reap",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 667492.8458815896,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 0.6129032258064516
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 4.290322580645161
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": 1296876,
+      "name": "searing_lightblast",
+      "spell_name": "Searing Lightblast",
+      "school": "holy",
+      "type": "damage",
+      "compound_amount": 197150.57325668455,
+      "num_executes": {
+       "mean": 15.580645161290322
+      },
+      "direct_results": {
+       "crit": {
+        "count": {
+         "mean": 1.6451612903225807
+        }
+       },
+       "hit": {
+        "count": {
+         "mean": 13.935483870967742
+        }
+       }
+      }
+     },
+     {
+      "id": 1241937,
+      "name": "soul_immolation",
+      "spell_name": "Soul Immolation",
+      "school": "fire",
+      "type": "heal",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 11.129032258064516
+      }
+     },
+     {
+      "id": 473671,
+      "name": "void_buildup",
+      "spell_name": "Void Metamorphosis",
+      "school": "cosmic",
+      "type": "damage",
+      "compound_amount": 0.0,
+      "num_executes": {
+       "mean": 1534.6129032258063
+      }
+     },
+     {
+      "id": 473728,
+      "name": "void_ray",
+      "spell_name": "Void Ray",
+      "school": "spellshadow",
+      "type": "damage",
+      "compound_amount": 6423122.647486677,
+      "num_executes": {
+       "mean": 38.0
+      },
+      "children": [
+       {
+        "id": 1213649,
+        "name": "void_ray_tick",
+        "spell_name": "Void Ray",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 2101937.5083151953,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 40.54838709677419
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 327.2258064516129
+          }
+         }
+        }
+       },
+       {
+        "id": 1214595,
+        "name": "void_ray_tick_meta",
+        "spell_name": "Void Ray",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 4321185.139171482,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 42.774193548387096
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 384.80645161290323
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": 1256304,
+      "name": "voidfall_meteor",
+      "spell_name": "Voidfall Meteor",
+      "school": "cosmic",
+      "type": "damage",
+      "compound_amount": 3292100.4785568714,
+      "num_executes": {
+       "mean": 58.064516129032256
+      },
+      "children": [
+       {
+        "id": 1256305,
+        "name": "voidfall_meteor_damage",
+        "spell_name": "Voidfall Meteor",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 1873089.7254629368,
+        "num_executes": {
+         "mean": 0.0
+        },
+        "direct_results": {
+         "crit": {
+          "count": {
+           "mean": 6.67741935483871
+          }
+         },
+         "hit": {
+          "count": {
+           "mean": 51.32258064516129
+          }
+         }
+        }
+       },
+       {
+        "id": 1256618,
+        "name": "world_killer",
+        "spell_name": "World Killer",
+        "school": "cosmic",
+        "type": "damage",
+        "compound_amount": 1419010.7530939349,
+        "num_executes": {
+         "mean": 29.0
+        },
+        "children": [
+         {
+          "id": 1256619,
+          "name": "world_killer_damage",
+          "spell_name": "World Killer",
+          "school": "cosmic",
+          "type": "damage",
+          "compound_amount": 1419010.7530939349,
+          "num_executes": {
+           "mean": 0.0
+          },
+          "direct_results": {
+           "crit": {
+            "count": {
+             "mean": 3.5806451612903225
+            }
+           },
+           "hit": {
+            "count": {
+             "mean": 25.419354838709676
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "stats_pets": {},
+    "buffs": [
+     {
+      "name": "alnscorned_essence",
+      "spell": 1266687,
+      "spell_name": "Alnscorned Essence",
+      "uptime": 59.69117092610545,
+      "start_count": 5.129032258064516,
+      "refresh_count": 107.83870967741936,
+      "interval": 21.09514620187305
+     },
+     {
+      "name": "alnsight",
+      "spell": 1266686,
+      "spell_name": "Alnsight",
+      "uptime": 39.58378918781517,
+      "start_count": 7.354838709677419,
+      "refresh_count": 4.064516129032258,
+      "interval": 38.929945701357475
+     },
+     {
+      "name": "arcanoweave_insight",
+      "spell": 1229746,
+      "spell_name": "Arcanoweave Insight",
+      "uptime": 53.012791576057886,
+      "start_count": 5.67741935483871,
+      "refresh_count": 5.580645161290323,
+      "interval": 52.852607361963194
+     },
+     {
+      "name": "bloodlust",
+      "spell": 2825,
+      "spell_name": "Bloodlust",
+      "uptime": 13.205516472884405,
+      "start_count": 1.0
+     },
+     {
+      "name": "collapsing_star",
+      "spell": 1221171,
+      "spell_name": "Collapsing Star",
+      "uptime": 21.312222069942578,
+      "start_count": 16.612903225806452,
+      "refresh_count": 4.903225806451613,
+      "interval": 17.974858974358977
+     },
+     {
+      "name": "collapsing_star_stacking",
+      "spell": 1227702,
+      "spell_name": "Collapsing Star",
+      "uptime": 62.082094964672415,
+      "start_count": 7.193548387096774,
+      "refresh_count": 437.35483870967744,
+      "interval": 45.48253521126761
+     },
+     {
+      "name": "dark_matter",
+      "spell": 1256308,
+      "spell_name": "Dark Matter",
+      "uptime": 10.646777247704673,
+      "start_count": 4.903225806451613,
+      "interval": 69.13165693430659
+     },
+     {
+      "name": "emptiness",
+      "spell": 1242504,
+      "spell_name": "Emptiness",
+      "uptime": 61.18603984070274,
+      "start_count": 4.838709677419355,
+      "refresh_count": 434.80645161290323,
+      "interval": 69.17750370370372
+     },
+     {
+      "name": "eradicate",
+      "spell": 1239524,
+      "spell_name": "Eradicate",
+      "uptime": 13.83192447222177,
+      "start_count": 37.774193548387096,
+      "interval": 7.956908171206227
+     },
+     {
+      "name": "fanatical_inspiration_Mastery",
+      "spell": 1266299,
+      "spell_name": "Fanatical Inspiration",
+      "uptime": 45.04263638095698,
+      "start_count": 7.290322580645161,
+      "refresh_count": 4.67741935483871,
+      "interval": 41.59947222222222
+     },
+     {
+      "name": "feast_of_souls",
+      "spell": 1232310,
+      "spell_name": "Feast of Souls",
+      "uptime": 99.62123432524271,
+      "start_count": 1.1290322580645162,
+      "refresh_count": 678.6774193548387,
+      "interval": 143.01555359022953
+     },
+     {
+      "name": "genius_insight",
+      "spell": 1241759,
+      "spell_name": "Genius Insight",
+      "uptime": 58.62533635240472,
+      "start_count": 8.258064516129032,
+      "refresh_count": 8.580645161290322,
+      "interval": 34.67650980392157
+     },
+     {
+      "name": "impending_apocalypse",
+      "spell": 1227338,
+      "spell_name": "Impending Apocalypse",
+      "uptime": 50.151362948183994,
+      "start_count": 4.774193548387097,
+      "refresh_count": 10.67741935483871,
+      "interval": 68.92527272727274
+     },
+     {
+      "name": "metamorphosis",
+      "spell": 1217607,
+      "spell_name": "Void Metamorphosis",
+      "uptime": 62.86666763001159,
+      "start_count": 4.903225806451613,
+      "interval": 69.13165693430659
+     },
+     {
+      "name": "moment_of_craving",
+      "spell": 1238495,
+      "spell_name": "Moment of Craving",
+      "uptime": 17.983462797100987,
+      "start_count": 49.32258064516129,
+      "refresh_count": 0.12903225806451613,
+      "interval": 6.046691037735848
+     },
+     {
+      "name": "potion_of_recklessness_Mastery",
+      "spell": 1236994,
+      "spell_name": "Potion of Recklessness",
+      "uptime": 10.402260602060398,
+      "start_count": 1.064516129032258,
+      "interval": 300.1175
+     },
+     {
+      "name": "potion_of_recklessness_penalty_Crit",
+      "spell": 1236994,
+      "spell_name": "Potion of Recklessness",
+      "uptime": 10.402260602060398,
+      "start_count": 1.064516129032258,
+      "interval": 300.1175
+     },
+     {
+      "name": "reap",
+      "spell": 1226019,
+      "spell_name": "Reap",
+      "uptime": 20.80255991628086,
+      "start_count": 63.193548387096776,
+      "interval": 4.80916275862069
+     },
+     {
+      "name": "rolling_torment",
+      "spell": 1244235,
+      "spell_name": "Rolling Torment",
+      "uptime": 16.044915736705303,
+      "start_count": 4.064516129032258,
+      "interval": 69.05035514018691
+     },
+     {
+      "name": "soul_fragments",
+      "spell": 1245577,
+      "spell_name": "Soul Fragments",
+      "uptime": 89.9013138886602,
+      "start_count": 55.16129032258065,
+      "refresh_count": 629.1935483870968,
+      "interval": 5.529382105263158
+     },
+     {
+      "name": "soulburst",
+      "spell": 1297433,
+      "spell_name": "Soulburst",
+      "uptime": 3.4707544715845997,
+      "start_count": 11.709677419354838,
+      "interval": 24.10703926701571
+     },
+     {
+      "name": "void_metamorphosis_stack",
+      "spell": 1225789,
+      "spell_name": "Void Metamorphosis",
+      "uptime": 34.22568202082205,
+      "start_count": 5.064516129032258,
+      "refresh_count": 236.09677419354838,
+      "interval": 66.62511267605635
+     },
+     {
+      "name": "voidfall_building",
+      "spell": 1256301,
+      "spell_name": "Voidfall",
+      "uptime": 62.48042820032305,
+      "start_count": 29.35483870967742,
+      "refresh_count": 52.96774193548387,
+      "interval": 10.395629778672031
+     },
+     {
+      "name": "voidfall_final_hour",
+      "spell": 1256322,
+      "spell_name": "Voidfall",
+      "uptime": 57.82766302179356,
+      "start_count": 25.129032258064516,
+      "refresh_count": 59.935483870967744,
+      "interval": 4.270303267528932
+     },
+     {
+      "name": "voidfall_spending",
+      "spell": 1256302,
+      "spell_name": "Voidfall",
+      "uptime": 14.749299822487748,
+      "start_count": 28.387096774193548,
+      "refresh_count": 0.3870967741935484,
+      "interval": 10.537525600835947
+     }
+    ],
+    "procs": [
+     {
+      "name": "Shattered Souls: world_killer_damage",
+      "interval": 80.98072,
+      "count": 2.4193548387096775
+     },
+     {
+      "name": "Shattered Souls: voidfall_meteor_damage",
+      "interval": 46.55615,
+      "count": 4.935483870967742
+     },
+     {
+      "name": "Shattered Souls: meteor_shower_damage",
+      "interval": 44.446953020134224,
+      "count": 5.225806451612903
+     },
+     {
+      "name": "Shattered Souls: consume",
+      "interval": 79.6430294117647,
+      "count": 3.032258064516129
+     },
+     {
+      "name": "Shattered Souls: soulburst_consume",
+      "interval": 190.9745,
+      "count": 0.25806451612903225
+     },
+     {
+      "name": "Shattered Souls: devour",
+      "interval": 33.85193777777778,
+      "count": 7.516129032258065
+     },
+     {
+      "name": "Shattered Souls: soulburst_devour",
+      "interval": 102.59442857142858,
+      "count": 0.7419354838709677
+     },
+     {
+      "name": "Shattered Souls: collapsing_star_damage",
+      "interval": 75.70596296296296,
+      "count": 1.4193548387096775
+     },
+     {
+      "name": "Shattered Souls: void_ray_tick",
+      "interval": 2.9082408865558484,
+      "count": 99.0
+     },
+     {
+      "name": "Shattered Souls: void_ray_tick_meta",
+      "interval": 2.427365932966483,
+      "count": 115.61290322580645
+     },
+     {
+      "name": "Shattered Souls: eradicate_reap",
+      "interval": 87.10834615384616,
+      "count": 1.5161290322580645
+     },
+     {
+      "name": "Shattered Souls: eradicate_cull",
+      "interval": 69.41871428571429,
+      "count": 1.7096774193548387
+     },
+     {
+      "name": "Shattered Souls: cull_damage",
+      "interval": 73.10539473684211,
+      "count": 2.032258064516129
+     },
+     {
+      "name": "Shattered Souls: reap_damage",
+      "interval": 150.60660000000001,
+      "count": 0.6129032258064516
+     },
+     {
+      "name": "Soul Fragment",
+      "interval": 0.6676320040383649,
+      "count": 684.8064516129032
+     },
+     {
+      "name": "Soul Fragment from Soul Splitter",
+      "interval": 16.15462103505843,
+      "count": 18.29032258064516
+     },
+     {
+      "name": "Soul Fragment overflow",
+      "interval": 2.0687211065573776,
+      "count": 139.83870967741936
+     },
+     {
+      "name": "Soul Fragment from Consume",
+      "interval": 9.302287028518858,
+      "count": 64.06451612903226
+     },
+     {
+      "name": "Soul Fragment from Devour",
+      "interval": 3.25285431352803,
+      "count": 172.51612903225808
+     },
+     {
+      "name": "Soul Fragment from Soul Immolation",
+      "interval": 8.78030538393645,
+      "count": 33.32258064516129
+     },
+     {
+      "name": "Soul Fragment from Shattered Souls",
+      "interval": 1.2144921006436515,
+      "count": 246.03225806451613
+     },
+     {
+      "name": "Soul Fragment from Star Fragments",
+      "interval": 17.986688090737243,
+      "count": 48.38709677419355
+     },
+     {
+      "name": "Soul Fragment from Void Metamorphosis",
+      "interval": 69.13165693430659,
+      "count": 24.516129032258064
+     },
+     {
+      "name": "Soul Fragment from Entropy",
+      "interval": 12.0,
+      "count": 25.322580645161292
+     },
+     {
+      "name": "Soul Fragment Auto Pickup",
+      "interval": 8.794885389326335,
+      "count": 33.74193548387097
+     },
+     {
+      "name": "Soul Fragment from World Killer",
+      "interval": 10.44179754601227,
+      "count": 29.0
+     },
+     {
+      "name": "Voidfall from Builder",
+      "interval": 7.578854397634886,
+      "count": 39.645161290322584
+     },
+     {
+      "name": "Voidfall from Mass Acceleration",
+      "interval": 69.13165693430659,
+      "count": 4.903225806451613
+     },
+     {
+      "name": "Voidfall from Meteoric Rise",
+      "interval": 7.956908171206227,
+      "count": 37.774193548387096
+     },
+     {
+      "name": "Soul Fragment from Soulburst (MID2)",
+      "interval": 24.151173228346455,
+      "count": 23.35483870967742
+     }
+    ],
+    "gains": [
+     {
+      "name": "consume_energize",
+      "fury": {
+       "actual": 317.9714285714286,
+       "overflow": 2.6,
+       "count": 32.05714285714286
+      }
+     },
+     {
+      "name": "consume_soul_lesser_energize",
+      "fury": {
+       "actual": 1972.3428571428572,
+       "overflow": 745.3714285714286,
+       "count": 679.4285714285714
+      }
+     },
+     {
+      "name": "devour_energize",
+      "fury": {
+       "actual": 1339.0857142857142,
+       "overflow": 210.97142857142856,
+       "count": 86.11428571428571
+      }
+     },
+     {
+      "name": "metamorphosis",
+      "fury": {
+       "actual": 215.62857142857143,
+       "overflow": 767.2285714285714,
+       "count": 4.914285714285715
+      }
+     },
+     {
+      "name": "rolling_torment_energize",
+      "fury": {
+       "actual": 353.8857142857143,
+       "overflow": 17.8,
+       "count": 4.057142857142857
+      }
+     },
+     {
+      "name": "soul_immolation_energize",
+      "fury": {
+       "actual": 385.0857142857143,
+       "overflow": 15.2,
+       "count": 66.71428571428571
+      }
+     },
+     {
+      "name": "voidglare_boon_energize",
+      "fury": {
+       "actual": 330.1714285714286,
+       "overflow": 46.97142857142857,
+       "count": 37.714285714285715
+      }
+     }
+    ],
+    "gear": {
+     "head": {
+      "ilevel": 305
+     },
+     "neck": {
+      "ilevel": 305
+     },
+     "shoulders": {
+      "ilevel": 292
+     },
+     "chest": {
+      "ilevel": 311
+     },
+     "waist": {
+      "ilevel": 285
+     },
+     "legs": {
+      "ilevel": 321
+     },
+     "feet": {
+      "ilevel": 292
+     },
+     "wrists": {
+      "ilevel": 289
+     },
+     "hands": {
+      "ilevel": 308
+     },
+     "finger1": {
+      "ilevel": 321
+     },
+     "finger2": {
+      "ilevel": 321
+     },
+     "trinket1": {
+      "ilevel": 308
+     },
+     "trinket2": {
+      "ilevel": 298
+     },
+     "back": {
+      "ilevel": 308
+     },
+     "main_hand": {
+      "ilevel": 321
+     },
+     "off_hand": {
+      "ilevel": 308
+     }
+    }
+   }
+  ]
+ }
+}

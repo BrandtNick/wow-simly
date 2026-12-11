@@ -136,7 +136,14 @@ export type CharacterStats = {
   primary: { name: string; value: number }
   secondary: CharacterStat[] // crit, haste, mastery, versatility
 }
-export type OpenerStep = { time: number; name: string; label: string }
+// resource: the main resource right after the cast (max 0 when unknown).
+export type OpenerStep = {
+  time: number
+  name: string
+  label: string
+  spellId?: number
+  resource?: { name: string; value: number; max: number }
+}
 export type DpsSpread = { min: number; median: number; max: number; stdDev: number }
 export type SimDetails = {
   fightStyle: string

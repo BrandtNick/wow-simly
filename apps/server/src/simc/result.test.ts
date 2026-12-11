@@ -134,3 +134,26 @@ describe('parseQuickSimResult pets', () => {
     expect(result.abilities.find((ability) => ability.name === 'other')?.share ?? 0).toBeLessThan(0.01)
   })
 })
+
+describe('parseQuickSimResult opener', () => {
+  const devourer = JSON.parse(readFileSync(new URL('./fixtures/devourer.full.json2.json', import.meta.url), 'utf8'))
+  const opener = parseQuickSimResult(devourer).opener!
+
+  it('gives each cast its spell id and the main resource after it', () => {
+    const casts = opener.filter((step) => step.name !== 'wait')
+    // SimC's own helper actions, like picking up a soul fragment, are not spells.
+    const spells = casts.filter((step) => step.name !== 'pick_up_fragment')
+    expect(spells.every((step) => (step.spellId ?? 0) > 0)).toBe(true)
+    expect(casts.find((step) => step.name === 'pick_up_fragment')?.spellId).toBeUndefined()
+    const reap = casts.find((step) => step.name === 'reap')!
+    expect(reap.resource).toMatchObject({ name: 'fury', max: 120 })
+    expect(reap.resource!.value).toBeGreaterThanOrEqual(0)
+  })
+
+  it('reads older sequences without ids or resources', () => {
+    const arms = JSON.parse(readFileSync(new URL('./fixtures/arms.full.json2.json', import.meta.url), 'utf8'))
+    const steps = parseQuickSimResult(arms).opener!
+    expect(steps.length).toBeGreaterThan(0)
+    expect(steps.every((step) => step.spellId === undefined && step.resource === undefined)).toBe(true)
+  })
+})

@@ -103,9 +103,13 @@ const Json2 = z.object({
               .array(
                 z.object({
                   time: z.number(),
+                  id: z.number().optional(),
                   name: z.string().optional(),
                   spell_name: z.string().optional(),
                   wait: z.number().optional(),
+                  // Resources right after the cast, e.g. { fury: 32 }, and their caps.
+                  resources: z.record(z.string(), z.number()).optional(),
+                  resources_max: z.record(z.string(), z.number()).optional(),
                 }),
               )
               .optional()
@@ -240,14 +244,35 @@ const toStats = ({ attribute, stats }: { attribute: Record<string, number>; stat
   }
 }
 
-type SequenceStep = { time: number; name?: string; spell_name?: string; wait?: number }
+type SequenceStep = {
+  time: number
+  id?: number
+  name?: string
+  spell_name?: string
+  wait?: number
+  resources?: Record<string, number>
+  resources_max?: Record<string, number>
+}
+
+// The resource a rotation spends: rage, fury, focus and the like before mana, which hybrids also have.
+const mainResource = (resources: Record<string, number> = {}) =>
+  Object.keys(resources).find((name) => name !== 'mana' && name !== 'health') ??
+  Object.keys(resources).find((name) => name === 'mana')
 
 const toOpener = (sequence: SequenceStep[]): OpenerStep[] =>
   sequence
     .filter((step) => step.time <= OPENER_SECONDS)
-    .map(({ time, name, spell_name, wait }) =>
-      name ? { time, name, label: spell_name || name } : { time, name: 'wait', label: `Wait ${(wait ?? 0).toFixed(1)} s` },
-    )
+    .map(({ time, id, name, spell_name, wait, resources, resources_max }) => {
+      if (!name) return { time, name: 'wait', label: `Wait ${(wait ?? 0).toFixed(1)} s` }
+      const resource = mainResource(resources)
+      return {
+        time,
+        name,
+        label: spell_name || name,
+        ...(id ? { spellId: id } : {}),
+        ...(resource && resources ? { resource: { name: resource, value: resources[resource]!, max: resources_max?.[resource] ?? 0 } } : {}),
+      }
+    })
 
 const toDetails = (report: z.infer<typeof Json2>): SimDetails | undefined => {
   const { options, statistics } = report.sim
