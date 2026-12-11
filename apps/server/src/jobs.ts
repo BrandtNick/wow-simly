@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Collection } from 'mongodb'
-import type { Character, DroptimizerRequest, Job, JobStatus, JobType, QuickSimResult, SimOptions } from 'shared'
+import type { Character, DroptimizerRequest, Job, JobStatus, JobSummary, JobType, QuickSimResult, SimOptions } from 'shared'
 import type { Progress } from './simc/progress.ts'
 
 export type JobDoc = Omit<Job, 'id' | 'createdAt' | 'startedAt' | 'finishedAt'> & {
@@ -39,6 +39,25 @@ export const createJob = async (jobs: Jobs, job: NewJob): Promise<string> => {
 }
 
 export const findJob = (jobs: Jobs, id: string) => jobs.findOne({ _id: id })
+
+// Jobs that no longer exist (deleted after RESULTS_TTL_DAYS) are left out.
+export const findSummaries = async (jobs: Jobs, ids: string[]): Promise<JobSummary[]> => {
+  const found = await jobs
+    .find(
+      { _id: { $in: ids } },
+      { projection: { type: 1, status: 1, 'character.name': 1, 'character.className': 1, 'result.dps': 1, createdAt: 1 } },
+    )
+    .toArray()
+  return found.map((job) => ({
+    id: job._id,
+    type: job.type,
+    status: job.status,
+    name: job.character.name,
+    className: job.character.className,
+    dps: job.result?.dps,
+    createdAt: job.createdAt.toISOString(),
+  }))
+}
 
 // The running sim plus the sims queued before this one.
 export const countAhead = (jobs: Jobs, job: JobDoc) =>

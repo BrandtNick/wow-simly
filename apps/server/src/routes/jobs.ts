@@ -17,7 +17,7 @@ import {
 import { countCombos, maxCombos } from 'shared/gear'
 import { z } from 'zod'
 import { findInstance, type Instances } from '../gamedata.ts'
-import { cancelJob, countAhead, createJob, findJob, toJob, type Jobs } from '../jobs.ts'
+import { cancelJob, countAhead, createJob, findJob, findSummaries, toJob, type Jobs } from '../jobs.ts'
 import { reportPath } from '../runner.ts'
 import { parseAddonString } from '../simc/addon.ts'
 import { checkAdvanced } from '../simc/advanced.ts'
@@ -36,6 +36,8 @@ type Deps = {
 }
 
 const JobParams = z.object({ id: z.uuid() })
+// History asks for the sims started in one browser, newest 50 at most.
+const SummaryQuery = z.object({ ids: z.string().transform((ids) => ids.split(',')).pipe(z.array(z.uuid()).max(50)) })
 
 const PING_EVERY_MS = 20_000
 
@@ -99,6 +101,8 @@ export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsD
     events.emit('queued')
     return reply.code(201).send({ id })
   })
+
+  app.get('/api/jobs', async (request) => findSummaries(jobs, SummaryQuery.parse(request.query).ids))
 
   app.get('/api/jobs/:id', async (request, reply) => {
     const job = await findJob(jobs, JobParams.parse(request.params).id)

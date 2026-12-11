@@ -236,3 +236,14 @@ export type Health = {
 }
 
 export type ApiError = { error: { code: string; message: string; details?: unknown } }
+
+// A sim in a list: enough for History without loading every result.
+export type JobSummary = {
+  id: string
+  type: JobType
+  status: JobStatus
+  name: string
+  className: string
+  dps?: number
+  createdAt: string
+}
