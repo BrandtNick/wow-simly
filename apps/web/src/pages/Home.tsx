@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CodeXml, Gem, Layers, Scale, Zap, type LucideIcon } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { Character, SimOptions } from 'shared'
@@ -12,7 +13,6 @@ import { GearList } from '../components/GearList.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
 import { titleCase } from '../format.ts'
 import { addToHistory } from '../history.ts'
-import { wowIcon } from '../wowhead.ts'
 import { Button, ErrorText, Field, Panel, Segmented, fieldClass } from '../ui.tsx'
 
 const precisions = [
@@ -22,29 +22,29 @@ const precisions = [
 ]
 
 // Top Gear first: it is what most people come for.
-const simTypes: { type: JobType; icon: string; short: string; hint: string }[] = [
+const simTypes: { type: JobType; icon: LucideIcon; short: string; hint: string }[] = [
   {
     type: 'topgear',
-    icon: 'inv_misc_bag_10',
+    icon: Layers,
     short: 'Your best mix of items',
     hint: 'Tries combinations of your equipped, bag and vault items. Paste a /simc export to include bags and vault.',
   },
-  { type: 'quick', icon: 'inv_misc_pocketwatch_01', short: 'Your DPS in the gear you wear', hint: 'A single sim of your character as it is.' },
+  { type: 'quick', icon: Zap, short: 'Your DPS in the gear you wear', hint: 'A single sim of your character as it is.' },
   {
     type: 'droptimizer',
-    icon: 'inv_box_01',
+    icon: Gem,
     short: 'Upgrades from a raid or dungeon',
     hint: 'Sims every drop that fits you, at the item level of the chosen difficulty.',
   },
   {
     type: 'statweights',
-    icon: 'inv_scroll_03',
+    icon: Scale,
     short: 'What each stat is worth to you',
     hint: 'How much DPS each stat point is worth, with a Pawn string. About 6× slower than a Quick Sim.',
   },
   {
     type: 'advanced',
-    icon: 'trade_engineering',
+    icon: CodeXml,
     short: 'Your own SimC input',
     hint: 'Add an action list or options; lines you add override the settings. Options that read or write files, use the network or set threads are refused.',
   },
@@ -60,7 +60,7 @@ const SimTypeCards = ({
   onChange: (type: JobType) => void
 }) => (
   <div role="radiogroup" aria-label="Sim type" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-    {types.map(({ type, icon, short }) => {
+    {types.map(({ type, icon: Icon, short }) => {
       const active = type === value
       return (
         <button
@@ -75,10 +75,12 @@ const SimTypeCards = ({
               : 'border-border bg-surface hover:border-border-strong hover:bg-raised'
           }`}
         >
-          {/* Greyscale art under an accent layer in "color" blend: the icon takes the theme's hue. */}
-          <span className={`relative size-11 shrink-0 overflow-hidden rounded-lg ${active ? '' : 'opacity-75'}`}>
-            <img src={wowIcon(icon)} alt="" className="size-full grayscale contrast-125" />
-            <span aria-hidden className="absolute inset-0 bg-accent mix-blend-color" />
+          <span
+            className={`grid size-11 shrink-0 place-items-center rounded-lg transition-colors ${
+              active ? 'bg-accent text-accent-ink' : 'bg-[color-mix(in_oklab,var(--accent)_12%,transparent)] text-accent'
+            }`}
+          >
+            <Icon aria-hidden className="size-5" strokeWidth={1.75} />
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="font-semibold">{jobTypeLabels[type]}</span>
