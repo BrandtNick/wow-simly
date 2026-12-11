@@ -7,7 +7,7 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   MONGO_URL: z.string().default('mongodb://localhost:27017/wowsim'),
   SIMC_PATH: z.string().default('simc'),
-  SIMC_TAG: z.string().default('unknown'),
+  SIMC_REF: z.string().default('unknown'), // SimC commit the binary was built from
   SIMC_THREADS: z.coerce.number().int().positive().default(availableParallelism()),
   SIMC_TIMEOUT_SEC: z.coerce.number().int().positive().default(900),
   REPORTS_DIR: z.string().default('data/reports'),

@@ -2,7 +2,7 @@ services:
   server:
     build:
       context: .
-      args: [SIMC_TAG]
+      args: [SIMC_REF]
     environment:
       - MONGO_URL=mongodb://mongo:27017/wowsim
       - SIMC_THREADS

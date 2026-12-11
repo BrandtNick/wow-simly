@@ -36,6 +36,7 @@ const instances: Instances = db.collection('instances')
 const events = new EventEmitter().setMaxListeners(0)
 
 const simc = await readSimcVersion(config.SIMC_PATH)
+const simcTag = config.SIMC_REF.slice(0, 7)
 if (!simc) app.log.warn(`simc not runnable at "${config.SIMC_PATH}"`)
 
 await mkdir(config.REPORTS_DIR, { recursive: true })
@@ -43,7 +44,7 @@ await ensureIndexes(jobs)
 await requeueRunning(jobs)
 
 await setupAccess(app, config.ACCESS_TOKEN ?? null)
-await app.register(healthRoutes({ db, jobs, simc, simcTag: config.SIMC_TAG }))
+await app.register(healthRoutes({ db, jobs, simc, simcTag }))
 await app.register(settingsRoutes({ settings }))
 await app.register(gamedataRoutes({ instances }))
 
@@ -56,7 +57,7 @@ await app.register(
     instances,
     settings,
     events,
-    simcTag: config.SIMC_TAG,
+    simcTag,
     reportsDir: config.REPORTS_DIR,
     advanced: config.ACCESS_TOKEN !== undefined,
   }),

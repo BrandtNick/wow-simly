@@ -38,7 +38,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 
 | Var                      | Default                 | Used by                                         |
 | ------------------------ | ----------------------- | ----------------------------------------------- |
-| `SIMC_TAG`               | see `Dockerfile`        | Build: `simulationcraftorg/simc` image tag      |
+| `SIMC_REF`               | see `Dockerfile`        | Build: SimC commit to compile (branch midnight) |
 | `DOMAIN`                 | none (required in prod) | nginx-proxy host + certificate                  |
 | `PROXY_NETWORK`          | `nginx-proxy`           | Docker network of the host's nginx-proxy        |
 | `BLIZZARD_CLIENT_ID`     | none                    | Droptimizer: Blizzard Game Data API             |
@@ -51,5 +51,6 @@ Blizzard keys: create a client at develop.battle.net (API Access). The app
 uses the client credentials flow, so the redirect URL is never called; any
 URL of your site will do.
 
-Update SimC: set `SIMC_TAG` in `.env` to a newer tag from Docker Hub, then
-rebuild with `docker compose up -d --build`.
+Update SimC: set `SIMC_REF` in `.env` to a newer commit from
+github.com/simulationcraft/simc (branch `midnight`), then rebuild with
+`docker compose up -d --build`. Compiling takes about 10 minutes.
