@@ -14,7 +14,16 @@ import {
   type JobEvent,
   type ParseResult,
 } from 'shared'
-import { countTopGear, defaultTopGearSetup, expandItems, maxCombos, type GearItem, type TopGearSetup } from 'shared/gear'
+import {
+  countSingleChecks,
+  countTopGear,
+  defaultTopGearSetup,
+  expandItems,
+  maxCombos,
+  maxSingleChecks,
+  type GearItem,
+  type TopGearSetup,
+} from 'shared/gear'
 import { z } from 'zod'
 import { withItemData } from '../catalog.ts'
 import { findInstance, type Instances } from '../gamedata.ts'
@@ -49,7 +58,9 @@ const notFound = apiError('NOT_FOUND', 'Sim not found')
 const topGearError = (gear: GearItem[], items: string[], setup: TopGearSetup) => {
   const combos = countTopGear(gear, new Set(items), setup)
   if (combos < 2 && !setup.minItemLevel) return 'Pick at least one item, gem or enchant to try'
-  if (combos > maxCombos) return `${combos} combinations is too many (max ${maxCombos}). Pick fewer items, gems or enchants.`
+  // Above maxCombos Smart Top Gear checks each change alone; that count has its own limit.
+  const singles = combos > maxCombos ? countSingleChecks(gear, new Set(items), setup) : 0
+  if (singles > maxSingleChecks) return `${singles} changes to check is too many (max ${maxSingleChecks}). Pick fewer.`
   return null
 }
 

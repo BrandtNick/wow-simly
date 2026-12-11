@@ -161,7 +161,8 @@ export type TopGearCombo = { dps: number; dpsError: number; changes: { slot: str
 
 export type TopGear = {
   combos: TopGearCombo[] // finalists, best first; changes = [] is the equipped gear
-  tried: number // combinations in stage 1
+  tried: number // combinations possible
+  smart?: { singles: number; combined: number } // Smart Top Gear: changes checked alone, combinations simmed
 }
 
 export type QuickSimResult = {

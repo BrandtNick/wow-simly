@@ -1,4 +1,14 @@
-import { buildVariants, comboChanges, type Combo, type GearItem, type TopGearSetup, type Variant } from 'shared/gear'
+import {
+  buildVariants,
+  comboChanges,
+  comboDimensions,
+  mergeVariants,
+  variantDimensions,
+  type Combo,
+  type GearItem,
+  type TopGearSetup,
+  type Variant,
+} from 'shared/gear'
 import { enchantSlotLabels, type EnchantSlot } from 'shared/options'
 import type { Catalog, TopGearCombo } from 'shared'
 import { readProfilesets, type SimDps } from './profilesets.ts'
@@ -162,3 +172,57 @@ export const toTopGearCombo = ({ entry, dps, dpsError, baseline }: Ranked, catal
   changes: comboChanges(entry.combo).map(({ slot, item }) => ({ slot, key: item.key })),
   extras: [...variantLabels(entry.variant, catalog), ...(minItemLevel && !baseline ? [`Item level ${minItemLevel}`] : [])],
 })
+
+// Smart Top Gear, for selections too large to sim whole: each change is simmed
+// alone, the best ones per dimension survive within a budget, and only their
+// combinations are simmed. A dimension is a slot group or a gem or enchant choice;
+// its first choice is the current one.
+
+export type Choice = { combo: Combo; variant: Variant }
+export type Single = { dimension: number; choice: Choice; entry: Entry }
+
+export const smartDimensions = (items: GearItem[], selected: ReadonlySet<string>, setup: TopGearSetup): Choice[][] => [
+  ...comboDimensions(items, selected).map((options) => options.map((combo): Choice => ({ combo, variant: { enchants: {} } }))),
+  ...variantDimensions(setup).map((options) => options.map((variant): Choice => ({ combo: [], variant }))),
+]
+
+const merge = (choices: Choice[]): Entry => ({
+  combo: choices.flatMap((choice) => choice.combo),
+  variant: mergeVariants(choices.map((choice) => choice.variant)),
+})
+
+// Each non-current choice with everything else as it is.
+export const singleChecks = (dimensions: Choice[][]): Single[] =>
+  dimensions.flatMap((options, index) =>
+    options.slice(1).map((choice) => ({
+      dimension: index,
+      choice,
+      entry: merge(dimensions.map((other, i) => (i === index ? choice : other[0]!))),
+    })),
+  )
+
+type SurvivorRules = {
+  budget: number // most combinations of the survivors
+  tolerance: number // DPS a choice may lose alone and still be tried
+  keep: (choice: Choice) => boolean // tried whatever it does alone: set pieces
+}
+
+// Best choices first, each added while the combinations stay within the budget.
+export const pickSurvivors = (dimensions: Choice[][], singles: (Single & { gain: number })[], rules: SurvivorRules) => {
+  const survivors = dimensions.map((options) => [options[0]!])
+  const ordered = singles
+    .filter((single) => single.gain > -rules.tolerance || rules.keep(single.choice))
+    .sort((a, b) => Number(rules.keep(b.choice)) - Number(rules.keep(a.choice)) || b.gain - a.gain)
+  for (const { dimension, choice } of ordered) {
+    const size = survivors.reduce((count, options) => count * options.length, 1)
+    const own = survivors[dimension]!
+    if ((size / own.length) * (own.length + 1) <= rules.budget) own.push(choice)
+  }
+  return survivors
+}
+
+// Every combination of one choice per dimension.
+export const combine = (dimensions: Choice[][]): Entry[] =>
+  dimensions
+    .reduce<Choice[][]>((sets, options) => sets.flatMap((set) => options.map((choice) => [...set, choice])), [[]])
+    .map(merge)

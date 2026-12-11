@@ -11,6 +11,10 @@ import {
   toTopGearCombo,
   variantLabels,
   uniqueEntries,
+  combine,
+  pickSurvivors,
+  singleChecks,
+  type Choice,
   type TopGearContext,
 } from './topgear.ts'
 
@@ -172,5 +176,32 @@ describe('rankEntries', () => {
 
   it('labels enchants by slot group', () => {
     expect(variantLabels({ enchants: { finger: 8021 } }, catalog)).toEqual(['Rings: Thalassian Haste'])
+  })
+})
+
+describe('Smart Top Gear', () => {
+  const choice = (key: string, slot = 'head'): Choice => ({ combo: [{ slot, item: item(key, slot, `,id=${key.length}`) }], variant: { enchants: {} } })
+  const current = { combo: [], variant: { enchants: {} } }
+  const dimensions: Choice[][] = [
+    [current, choice('bag:a'), choice('bag:b'), choice('bag:c')],
+    [current, { combo: [], variant: { gem: 901, enchants: {} } }],
+  ]
+
+  it('checks each change alone, with everything else as it is', () => {
+    const singles = singleChecks(dimensions)
+    expect(singles).toHaveLength(4)
+    expect(singles[3]).toMatchObject({ dimension: 1, entry: { combo: [], variant: { gem: 901 } } })
+  })
+
+  it('combines the best changes within the budget, drops losers and keeps set pieces', () => {
+    const singles = singleChecks(dimensions)
+    const gains = [500, -900, 100, 300] // bag:a, bag:b, bag:c, the gem
+    const scored = singles.map((single, i) => ({ ...single, gain: gains[i]! }))
+    const keep = (picked: Choice) => picked.combo.some(({ item }) => item.key === 'bag:b')
+    const survivors = pickSurvivors(dimensions, scored, { budget: 6, tolerance: 200, keep })
+    // bag:b is a set piece: kept despite its loss. Then bag:a (+500) and the gem (+300) fit; bag:c does not.
+    expect(survivors[0]!.map((picked) => picked.combo[0]?.item.key ?? 'current')).toEqual(['current', 'bag:b', 'bag:a'])
+    expect(survivors[1]).toHaveLength(2)
+    expect(combine(survivors)).toHaveLength(6)
   })
 })

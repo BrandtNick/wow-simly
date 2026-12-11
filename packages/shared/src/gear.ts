@@ -17,8 +17,11 @@ export type GearItem = {
   derived?: string // a copy Top Gear made: "Hero 6/6", "+ socket" or "Catalyst"
 }
 
-// Stage 1 runs every combination at low precision; this keeps it to a few minutes.
+// Up to this many combinations Top Gear sims them all. Above it, Smart Top Gear
+// sims each change alone first and combines only the best (see the server's topgear.ts).
 export const maxCombos = 1000
+// Smart Top Gear's own limit: changes to check one at a time.
+export const maxSingleChecks = 400
 
 export type GearGroup = { id: string; label: string; slots: string[] }
 
@@ -210,3 +213,37 @@ export const buildVariants = (setup: TopGearSetup): Variant[] => {
 
 export const countTopGear = (items: GearItem[], selected: ReadonlySet<string>, setup: TopGearSetup) =>
   countCombos(items, selected) * buildVariants(setup).length
+
+// Smart Top Gear works per dimension: a slot group's options, or one gem or enchant
+// choice. The first option of each is the current one.
+
+// A slot group's options, the current arrangement first; groups without a choice are left out.
+export const comboDimensions = (items: GearItem[], selected: ReadonlySet<string>): Combo[][] =>
+  allGroupOptions(items, selected)
+    .filter((options) => options.length > 1)
+    .map((options) => [...options].sort((a, b) => comboChanges(a).length - comboChanges(b).length))
+
+export const variantDimensions = (setup: TopGearSetup): Variant[][] => {
+  const current: Variant = { enchants: {} }
+  const enchantChoices = Object.entries(setup.enchants).filter(([, ids]) => ids && ids.length > 0) as [EnchantSlot, number[]][]
+  return [
+    [current, ...setup.gems.map((gem): Variant => ({ gem, enchants: {} }))],
+    [current, ...setup.epicGems.map((epicGem): Variant => ({ epicGem, enchants: {} }))],
+    ...enchantChoices.map(([slot, ids]) => [current, ...ids.map((id): Variant => ({ enchants: { [slot]: id } }))]),
+  ].filter((options) => options.length > 1)
+}
+
+// One variant from one choice per variant dimension.
+export const mergeVariants = (variants: Variant[]): Variant =>
+  variants.reduce<Variant>(
+    (merged, variant) => ({
+      gem: variant.gem ?? merged.gem,
+      epicGem: variant.epicGem ?? merged.epicGem,
+      enchants: { ...merged.enchants, ...variant.enchants },
+    }),
+    { enchants: {} },
+  )
+
+// How many single checks Smart Top Gear would run: every option that is not the current one.
+export const countSingleChecks = (items: GearItem[], selected: ReadonlySet<string>, setup: TopGearSetup) =>
+  [...comboDimensions(items, selected), ...variantDimensions(setup)].reduce((sum, options) => sum + options.length - 1, 0)
