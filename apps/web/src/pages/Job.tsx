@@ -6,9 +6,12 @@ import { Link, useParams } from '@tanstack/react-router'
 import type { Job as JobData, JobEvent } from 'shared'
 import { jobTypeLabels } from 'shared/options'
 import { cancelJob, getJob, jobEventsUrl } from '../api.ts'
-import { classColor } from '../classes.ts'
+import { classColor, classLabels } from '../classes.ts'
+import { CharacterBanner } from '../components/CharacterBanner.tsx'
+import { JobContents } from '../components/JobContents.tsx'
 import { JobProgress, useFinishNotification, useJobTitle } from '../components/JobProgress.tsx'
 import { QuickSimResult } from '../components/QuickSimResult.tsx'
+import { formatDecimal, titleCase } from '../format.ts'
 import { Button, ErrorText, Panel, Skeleton } from '../ui.tsx'
 
 const isActive = (job?: JobData) => job?.status === 'queued' || job?.status === 'running'
@@ -58,12 +61,27 @@ const JobTitle = ({ job }: { job: JobData }) => (
   </h1>
 )
 
-const Progress = ({ job }: { job: JobData }) => (
-  <div className="flex max-w-3xl flex-col gap-6">
-    <JobTitle job={job} />
-    <JobProgress job={job} cancel={<CancelButton jobId={job.id} />} />
-  </div>
-)
+// While it runs: who and what, the progress, then what is being simmed.
+const Progress = ({ job }: { job: JobData }) => {
+  const { level, race, spec, className } = job.character
+  const facts = [
+    { label: 'Fight', value: job.options.fightStyle },
+    { label: 'Length', value: `${formatDecimal(job.options.maxTime / 60)} min` },
+    { label: 'Targets', value: String(job.options.targets) },
+    { label: 'Target error', value: `${job.options.targetError}%` },
+  ]
+  return (
+    <div className="flex flex-col gap-6">
+      <CharacterBanner
+        job={job}
+        subtitle={`${level} ${titleCase(race)} ${titleCase(spec)} ${classLabels[className] ?? titleCase(className)}`}
+        facts={facts}
+      />
+      <JobProgress job={job} cancel={<CancelButton jobId={job.id} />} />
+      <JobContents job={job} />
+    </div>
+  )
+}
 
 const Ended = ({ job, title, children }: { job: JobData; title: string; children: React.ReactNode }) => (
   <div className="flex max-w-2xl flex-col gap-6">

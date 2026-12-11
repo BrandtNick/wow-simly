@@ -36,8 +36,8 @@ const Steps = ({ current }: { current: number }) => (
       const done = index < current
       const active = index === current
       return (
-        <li key={step} className="flex items-center gap-3">
-          {index > 0 && <span aria-hidden className={`h-px w-8 sm:w-16 ${done || active ? 'bg-accent' : 'bg-border-strong'}`} />}
+        <li key={step} className={`flex items-center gap-3 ${index > 0 ? 'flex-1' : ''}`}>
+          {index > 0 && <span aria-hidden className={`h-px min-w-6 flex-1 ${done || active ? 'bg-accent' : 'bg-border-strong'}`} />}
           <span className="flex items-center gap-2">
             <span
               className={`grid size-7 place-items-center rounded-full text-sm font-semibold ${
@@ -79,16 +79,16 @@ export const JobProgress = ({ job, cancel }: { job: Job; cancel: React.ReactNode
       <div className="flex flex-col gap-6">
         <Steps current={running ? 1 : 0} />
         <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-4">
-            <p className="text-lg">{running ? (job.stage ?? 'Starting') : queueText(job.ahead ?? 0)}</p>
-            <p className="text-lg tabular-nums">{job.progress}%</p>
+          <div className="flex items-end justify-between gap-4">
+            <p className="text-xl">{running ? (job.stage ?? 'Starting') : queueText(job.ahead ?? 0)}</p>
+            <p className="text-4xl font-semibold tracking-tight tabular-nums">{job.progress}%</p>
           </div>
           <div
             role="progressbar"
             aria-valuenow={job.progress}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-2 overflow-hidden rounded-full bg-raised"
+            className="h-3 overflow-hidden rounded-full bg-raised"
           >
             <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${job.progress}%` }} />
           </div>
