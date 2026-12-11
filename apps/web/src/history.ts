@@ -1,7 +1,7 @@
 import type { JobType } from 'shared/options'
 
 // Sims started in this browser, newest first. No accounts, so history is per browser.
-export type HistoryEntry = { id: string; type: JobType; name: string; createdAt: string }
+export type HistoryEntry = { id: string; type: JobType; name: string; className?: string; createdAt: string }
 
 const STORAGE_KEY = 'history'
 const MAX_ENTRIES = 50

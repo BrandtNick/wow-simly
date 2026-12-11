@@ -3,8 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import type { ImportBody } from 'shared'
 import { regions, type Region } from 'shared/options'
 import { importCharacter } from '../api.ts'
-
-const fieldClass = 'rounded-md border border-border bg-bg px-3 py-2 focus:border-accent focus:outline-none'
+import { Button, ErrorText, fieldClass } from '../ui.tsx'
 
 // Guild members share a realm, so region and realm are remembered.
 const STORAGE_KEY = 'armory'
@@ -28,19 +27,19 @@ export const ArmoryImport = ({ onImport }: { onImport: (text: string) => void })
 
   return (
     <form
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-2 border-t border-border pt-4"
       onSubmit={(event) => {
         event.preventDefault()
         run.mutate()
       }}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-muted">Or import from the armory:</span>
+      <span className="text-muted">Or import from the armory</span>
+      <div className="flex flex-wrap gap-2">
         <select
           aria-label="Region"
           value={form.region}
           onChange={(event) => setForm({ ...form, region: event.target.value as Region })}
-          className={fieldClass}
+          className={`${fieldClass} w-20`}
         >
           {regions.map((region) => (
             <option key={region} value={region}>
@@ -54,7 +53,7 @@ export const ArmoryImport = ({ onImport }: { onImport: (text: string) => void })
           required
           value={form.realm}
           onChange={(event) => setForm({ ...form, realm: event.target.value })}
-          className={`${fieldClass} w-40`}
+          className={`${fieldClass} w-44 flex-1`}
         />
         <input
           aria-label="Character"
@@ -62,19 +61,15 @@ export const ArmoryImport = ({ onImport }: { onImport: (text: string) => void })
           required
           value={form.name}
           onChange={(event) => setForm({ ...form, name: event.target.value })}
-          className={`${fieldClass} w-40`}
+          className={`${fieldClass} w-44 flex-1`}
         />
-        <button
-          type="submit"
-          disabled={run.isPending}
-          className="rounded-md border border-accent px-4 py-2 text-accent hover:bg-accent hover:text-bg disabled:opacity-40"
-        >
+        <Button type="submit" variant="secondary" disabled={run.isPending}>
           {run.isPending ? 'Importing…' : 'Import'}
-        </button>
+        </Button>
       </div>
-      {run.isError && <p className="text-red-400">{run.error.message}</p>}
+      {run.isError && <ErrorText>{run.error.message}</ErrorText>}
       {run.isSuccess && (
-        <p className="text-xs text-muted">Imported. The armory has no bag or vault items, so Top Gear needs the /simc paste.</p>
+        <p className="text-xs text-faint">Imported. The armory has no bag or vault items, so Top Gear needs the /simc paste.</p>
       )}
     </form>
   )

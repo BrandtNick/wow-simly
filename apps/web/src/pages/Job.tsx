@@ -2,8 +2,11 @@ import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
 import type { Job as JobData, JobEvent } from 'shared'
+import { jobTypeLabels } from 'shared/options'
 import { cancelJob, getJob, jobEventsUrl } from '../api.ts'
+import { classColor } from '../classes.ts'
 import { QuickSimResult } from '../components/QuickSimResult.tsx'
+import { Button, ErrorText, Panel } from '../ui.tsx'
 
 const isActive = (job?: JobData) => job?.status === 'queued' || job?.status === 'running'
 
@@ -36,15 +39,10 @@ const CancelButton = ({ jobId }: { jobId: string }) => {
   })
   return (
     <div className="flex items-center gap-3">
-      <button
-        type="button"
-        disabled={cancel.isPending}
-        onClick={() => cancel.mutate()}
-        className="rounded-md border border-border px-4 py-2 text-muted hover:border-red-400 hover:text-red-400 disabled:opacity-40"
-      >
-        {cancel.isPending ? 'Cancelling…' : 'Cancel'}
-      </button>
-      {cancel.isError && <p className="text-red-400">{cancel.error.message}</p>}
+      <Button variant="danger" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+        {cancel.isPending ? 'Cancelling…' : 'Cancel sim'}
+      </Button>
+      {cancel.isError && <ErrorText>{cancel.error.message}</ErrorText>}
     </div>
   )
 }
@@ -52,40 +50,48 @@ const CancelButton = ({ jobId }: { jobId: string }) => {
 const queueText = (ahead: number) =>
   ahead === 0 ? 'Starting soon' : `Waiting in queue: ${ahead} ${ahead === 1 ? 'sim' : 'sims'} ahead`
 
+const JobTitle = ({ job }: { job: JobData }) => (
+  <h1 className="text-xl font-semibold tracking-tight">
+    <span style={{ color: classColor(job.character.className) }}>{job.character.name}</span>
+    <span className="text-muted"> · {jobTypeLabels[job.type]}</span>
+  </h1>
+)
+
 const Progress = ({ job }: { job: JobData }) => (
-  <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
-    <p>
-      Simming <span className="text-accent">{job.character.name}</span>…
-    </p>
-    <div className="h-2 overflow-hidden rounded-full bg-bg">
-      <div
-        className="h-full bg-accent shadow-[0_0_12px_var(--accent)] transition-[width] duration-300"
-        style={{ width: `${job.progress}%` }}
-      />
-    </div>
-    <p className="text-muted">
-      {job.status === 'queued' ? queueText(job.ahead ?? 0) : `${job.stage ?? 'Starting'} · ${job.progress}%`}
-    </p>
-    <CancelButton jobId={job.id} />
+  <div className="flex max-w-2xl flex-col gap-6">
+    <JobTitle job={job} />
+    <Panel>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-baseline justify-between gap-4">
+          <p>{job.status === 'queued' ? queueText(job.ahead ?? 0) : (job.stage ?? 'Starting')}</p>
+          <p className="font-mono tabular-nums text-muted">{job.progress}%</p>
+        </div>
+        <div
+          role="progressbar"
+          aria-valuenow={job.progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="h-1.5 bg-raised"
+        >
+          <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${job.progress}%` }} />
+        </div>
+        <CancelButton jobId={job.id} />
+      </div>
+    </Panel>
   </div>
 )
 
-const Cancelled = () => (
-  <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
-    <p className="font-semibold">The sim was cancelled</p>
-    <Link to="/" className="text-accent">
-      Back to Quick Sim
-    </Link>
-  </div>
-)
-
-const Failed = ({ job }: { job: JobData }) => (
-  <div className="flex flex-col gap-3 rounded-lg border border-red-900 bg-surface p-6">
-    <p className="font-semibold text-red-400">The sim failed</p>
-    <pre className="whitespace-pre-wrap text-xs text-muted">{job.error}</pre>
-    <Link to="/" className="text-accent">
-      Back to Quick Sim
-    </Link>
+const Ended = ({ job, title, children }: { job: JobData; title: string; children?: React.ReactNode }) => (
+  <div className="flex max-w-2xl flex-col gap-6">
+    <JobTitle job={job} />
+    <Panel title={title}>
+      <div className="flex flex-col gap-4">
+        {children}
+        <Link to="/" className="text-accent hover:underline">
+          Start a new sim
+        </Link>
+      </div>
+    </Panel>
   </div>
 )
 
@@ -99,10 +105,16 @@ export const Job = () => {
   })
   useJobEvents(jobId, isActive(job))
 
-  if (error) return <p className="text-red-400">{error.message}</p>
+  if (error) return <ErrorText>{error.message}</ErrorText>
   if (!job) return <p className="text-muted">Loading…</p>
-  if (job.status === 'failed') return <Failed job={job} />
-  if (job.status === 'cancelled') return <Cancelled />
+  if (job.status === 'failed') {
+    return (
+      <Ended job={job} title="The sim failed">
+        <pre className="whitespace-pre-wrap border-l-2 border-danger pl-3 font-mono text-xs text-muted">{job.error}</pre>
+      </Ended>
+    )
+  }
+  if (job.status === 'cancelled') return <Ended job={job} title="The sim was cancelled" />
   if (job.status === 'done' && job.result) return <QuickSimResult job={job} result={job.result} />
   return <Progress job={job} />
 }
