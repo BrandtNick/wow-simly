@@ -3,7 +3,7 @@ import { CodeXml, Gem, Layers, Scale, Zap, type LucideIcon } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { Character, SimOptions } from 'shared'
-import { countCombos, maxCombos } from 'shared/gear'
+import { countTopGear, defaultTopGearSetup, maxCombos, type TopGearSetup } from 'shared/gear'
 import { defaultSimOptions, fightStyles, jobTypeLabels, jobTypes, type FightStyle, type JobType } from 'shared/options'
 import { createJob, getSession, parseSimc } from '../api.ts'
 import { classColor, classLabels } from '../classes.ts'
@@ -11,6 +11,7 @@ import { ArmoryImport } from '../components/ArmoryImport.tsx'
 import { DropPicker, type DropChoice } from '../components/DropPicker.tsx'
 import { GearList } from '../components/GearList.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
+import { TopGearOptions } from '../components/TopGearOptions.tsx'
 import { titleCase } from '../format.ts'
 import { addToHistory } from '../history.ts'
 import { Button, ErrorText, Field, Panel, Segmented, fieldClass } from '../ui.tsx'
@@ -133,6 +134,10 @@ export const Home = () => {
     ...(typeof stored === 'object' ? stored : {}),
   }))
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  const [topGear, setTopGear] = usePersistentState<TopGearSetup>('sim.topgear', (stored) => ({
+    ...defaultTopGearSetup,
+    ...(typeof stored === 'object' ? stored : {}),
+  }))
   const [drops, setDrops] = useState<DropChoice | null>(null)
   const navigate = useNavigate()
   // A new character makes the Top Gear selection meaningless.
@@ -157,7 +162,15 @@ export const Home = () => {
   })
 
   const run = useMutation({
-    mutationFn: () => createJob({ type: simType, text, options, items: [...selected], drops: drops ?? undefined }),
+    mutationFn: () =>
+      createJob({
+        type: simType,
+        text,
+        options,
+        items: [...selected],
+        drops: drops ?? undefined,
+        topGear: simType === 'topgear' ? topGear : undefined,
+      }),
     onSuccess: ({ id }) => {
       const character = parsed.data?.character
       addToHistory({
@@ -171,7 +184,7 @@ export const Home = () => {
     },
   })
 
-  const combos = parsed.data ? countCombos(parsed.data.character.items, selected) : 0
+  const combos = parsed.data ? countTopGear(parsed.data.character.items, selected, topGear) : 0
   // The server offers Advanced mode only behind an access token.
   const session = useQuery({ queryKey: ['session'], queryFn: getSession })
   const types = simTypes.filter(({ type }) => type !== 'advanced' || session.data?.required)
@@ -180,7 +193,7 @@ export const Home = () => {
   const ready: Record<JobType, boolean> = {
     quick: true,
     statweights: true,
-    topgear: combos > 1 && combos <= maxCombos,
+    topgear: (combos > 1 || topGear.minItemLevel !== undefined) && combos <= maxCombos,
     droptimizer: drops !== null,
     advanced: true,
   }
@@ -248,7 +261,12 @@ export const Home = () => {
           )}
           {parsed.data && simType === 'topgear' && (
             <div className="2xl:col-span-2">
-              <ItemPicker items={parsed.data.character.items} selected={selected} onToggle={toggleItem} />
+              <ItemPicker items={parsed.data.character.items} selected={selected} onToggle={toggleItem} combos={combos} />
+            </div>
+          )}
+          {parsed.data && simType === 'topgear' && (
+            <div className="2xl:col-span-2">
+              <TopGearOptions character={parsed.data.character} setup={topGear} onChange={setTopGear} />
             </div>
           )}
         </div>

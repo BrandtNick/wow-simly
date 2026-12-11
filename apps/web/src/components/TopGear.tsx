@@ -12,13 +12,16 @@ const signed = (value: number) => `${value >= 0 ? '+' : '−'}${formatNumber(Mat
 export const TopGear = ({ combos, tried, items }: Props) => {
   const byKey = new Map(items.map((item) => [item.key, item]))
   const pieces = items.filter((item) => item.source === 'equipped').map((item) => itemId(item.item))
-  const baseline = combos.find((combo) => combo.changes.length === 0)?.dps ?? 0
+  const baseline = combos.find((combo) => combo.changes.length === 0 && !combo.extras?.length)?.dps ?? 0
   const maxDelta = Math.max(...combos.map((combo) => Math.abs(combo.dps - baseline)))
   return (
     <Panel title="Top Gear" aside={`Best ${combos.length} of ${formatNumber(tried)} combinations`}>
       <ol className="-my-2">
         {combos.map((combo, rank) => {
           const delta = combo.dps - baseline
+          const extras = combo.extras ?? []
+          // The baseline: equipped gear with nothing changed.
+          const isBaseline = combo.changes.length === 0 && extras.length === 0
           return (
             <li
               key={rank}
@@ -26,28 +29,35 @@ export const TopGear = ({ combos, tried, items }: Props) => {
             >
               <span className="text-faint tabular-nums">{rank + 1}</span>
               <div className="flex flex-col gap-0.5">
-                {combo.changes.length === 0 ? (
-                  <span className="text-muted">Equipped gear</span>
-                ) : (
-                  combo.changes.map(({ slot, key }) => {
-                    const item = byKey.get(key)
-                    return (
-                      <span key={slot}>
-                        <span className="text-xs text-faint tabular-nums">{item?.itemLevel}</span>{' '}
-                        {item ? <ItemLink item={item.item} name={item.name} pieces={pieces} /> : key}
-                        <span className="text-faint"> · {slot.replace('_', ' ')}</span>
+                {combo.changes.length === 0 && <span className="text-muted">Equipped gear</span>}
+                {combo.changes.map(({ slot, key }) => {
+                  const item = byKey.get(key)
+                  if (key === 'empty:off_hand') return <span key={slot} className="text-muted">No off hand</span>
+                  return (
+                    <span key={slot}>
+                      <span className="text-xs text-faint tabular-nums">{item?.itemLevel || ''}</span>{' '}
+                      {item ? <ItemLink item={item.item} name={item.name} pieces={pieces} /> : key}
+                      <span className="text-faint"> · {slot.replace('_', ' ')}</span>
+                    </span>
+                  )
+                })}
+                {extras.length > 0 && (
+                  <span className="flex flex-wrap gap-1.5 pt-0.5">
+                    {extras.map((extra) => (
+                      <span key={extra} className="rounded-md bg-raised px-2 py-0.5 text-sm text-muted">
+                        {extra}
                       </span>
-                    )
-                  })
+                    ))}
+                  </span>
                 )}
               </div>
               <div className="hidden sm:block">
-                {combo.changes.length > 0 && <DeltaBar delta={delta} max={maxDelta} />}
+                {!isBaseline && <DeltaBar delta={delta} max={maxDelta} />}
               </div>
               <div className="text-right tabular-nums">
                 <p>{formatNumber(combo.dps)}</p>
                 <p className={delta > 0 ? 'text-accent' : 'text-faint'}>
-                  {combo.changes.length === 0 ? `± ${formatNumber(combo.dpsError)}` : signed(delta)}
+                  {isBaseline ? `± ${formatNumber(combo.dpsError)}` : signed(delta)}
                 </p>
               </div>
             </li>

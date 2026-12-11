@@ -1,5 +1,6 @@
 import type {
   ApiError,
+  Catalog,
   CharacterMedia,
   CreateJobBody,
   Health,
@@ -59,3 +60,5 @@ export const getCharacterMedia = (query: { region: string; realm: string; name: 
 
 export const getJobSummaries = (ids: string[]) =>
   fetchJson<JobSummary[]>(`/api/jobs?${new URLSearchParams({ ids: ids.join(',') })}`)
+
+export const getCatalog = () => fetchJson<Catalog>('/api/catalog')

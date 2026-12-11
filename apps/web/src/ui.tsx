@@ -102,3 +102,15 @@ export const useShowAll = <T,>(items: T[], limit: number) => {
     ) : null
   return { shown: all ? items : items.slice(0, limit), toggle }
 }
+
+// A chip that toggles. The hidden checkbox handles keyboard and screen readers.
+export const ToggleChip = ({ checked, onToggle, children }: { checked: boolean; onToggle?: () => void; children: ReactNode }) => (
+  <label
+    className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
+      checked ? 'border-accent bg-raised' : 'border-border-strong hover:border-text'
+    }`}
+  >
+    <input type="checkbox" className="sr-only" checked={checked} disabled={!onToggle} onChange={onToggle} />
+    {children}
+  </label>
+)
