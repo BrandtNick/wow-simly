@@ -43,7 +43,7 @@ const ItemLevelForm = ({ initial, saved }: { initial: ItemLevels; saved: boolean
                   required
                   value={itemLevels[difficulty]}
                   onChange={(event) => setItemLevels({ ...itemLevels, [difficulty]: Number(event.target.value) })}
-                  className={`${fieldClass} font-mono tabular-nums`}
+                  className={`${fieldClass} tabular-nums`}
                 />
               </Field>
             ))}

@@ -19,7 +19,7 @@ export const TopGear = ({ combos, tried, items }: Props) => {
           const delta = combo.dps - baseline
           return (
             <li key={rank} className="grid grid-cols-[2rem_1fr_auto] gap-x-3 border-b border-border py-2.5 last:border-b-0">
-              <span className="font-mono text-faint">{rank + 1}</span>
+              <span className="text-faint tabular-nums">{rank + 1}</span>
               <div className="flex flex-col gap-0.5">
                 {combo.changes.length === 0 ? (
                   <span className="text-muted">Equipped gear</span>
@@ -28,7 +28,7 @@ export const TopGear = ({ combos, tried, items }: Props) => {
                     const item = byKey.get(key)
                     return (
                       <span key={slot}>
-                        <span className="font-mono text-xs text-faint">{item?.itemLevel}</span>{' '}
+                        <span className="text-xs text-faint tabular-nums">{item?.itemLevel}</span>{' '}
                         {item ? <ItemLink item={item.item} name={item.name} pieces={pieces} /> : key}
                         <span className="text-faint"> · {slot.replace('_', ' ')}</span>
                       </span>
@@ -36,7 +36,7 @@ export const TopGear = ({ combos, tried, items }: Props) => {
                   })
                 )}
               </div>
-              <div className="text-right font-mono tabular-nums">
+              <div className="text-right tabular-nums">
                 <p>{formatNumber(combo.dps)}</p>
                 <p className={delta > 0 ? 'text-accent' : 'text-faint'}>
                   {combo.changes.length === 0 ? `± ${formatNumber(combo.dpsError)}` : signed(delta)}

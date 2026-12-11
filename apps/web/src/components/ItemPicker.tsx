@@ -18,7 +18,7 @@ const ItemChip = ({ item, active, pieces, onToggle }: ChipProps) => (
     } ${onToggle ? 'cursor-pointer' : ''}`}
   >
     <input type="checkbox" className="sr-only" checked={active} disabled={!onToggle} onChange={onToggle} />
-    <span className={`font-mono text-xs tabular-nums ${active ? 'text-accent' : 'text-faint'}`}>{item.itemLevel}</span>
+    <span className={`text-xs tabular-nums ${active ? 'text-accent' : 'text-faint'}`}>{item.itemLevel}</span>
     <ItemLink
       item={item.item}
       name={item.name}

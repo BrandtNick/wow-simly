@@ -6,14 +6,14 @@ import { SpellLink } from './ItemLink.tsx'
 // A thin bar from a square baseline to a rounded end, length relative to the top row.
 const ShareBar = ({ share, top }: { share: number; top: number }) => (
   <div className="h-2 w-full">
-    <div className="h-full rounded-r-[4px] bg-chart" style={{ width: formatPercent(share / top) }} />
+    <div className="h-full rounded-full bg-chart" style={{ width: formatPercent(share / top) }} />
   </div>
 )
 
 const optional = (value: number | undefined, format: (value: number) => string) =>
   value === undefined ? '–' : format(value)
 
-const numberCell = 'px-3 py-2 text-right font-mono tabular-nums'
+const numberCell = 'px-3 py-2.5 text-right tabular-nums'
 
 const Row = ({ ability, top, depth, open, onToggle }: {
   ability: Ability
@@ -22,8 +22,8 @@ const Row = ({ ability, top, depth, open, onToggle }: {
   open: boolean
   onToggle?: () => void
 }) => (
-  <tr className={`border-b border-border ${depth > 0 ? 'bg-bg/40 text-muted' : ''}`}>
-    <td className="py-2 pr-3" style={{ paddingLeft: 16 + depth * 20 }}>
+  <tr className={`border-b border-border transition-colors last:border-b-0 hover:bg-raised/50 ${depth > 0 ? 'bg-bg/40 text-muted' : ''}`}>
+    <td className="py-2.5 pr-3" style={{ paddingLeft: 20 + depth * 20 }}>
       <span className="flex items-center gap-2">
         {onToggle ? (
           <button
@@ -83,21 +83,21 @@ export const AbilityTable = ({ abilities }: { abilities: Ability[] }) => {
     })
 
   return (
-    <div className="-mx-4 -my-4 overflow-x-auto">
+    <div className="-mx-5 -mb-5 overflow-x-auto">
       <table className="w-full">
         <thead className="text-faint">
           <tr className="border-b border-border-strong">
-            <th className="py-2 pl-4 pr-3 text-left font-normal">Ability</th>
+            <th className="py-2 pl-5 pr-3 text-left font-normal">Ability</th>
             <th className="hidden py-2 pr-3 font-normal sm:table-cell" />
             <th className="px-3 py-2 text-right font-normal">Share</th>
             <th className="px-3 py-2 text-right font-normal">DPS</th>
             <th className="hidden px-3 py-2 text-right font-normal md:table-cell">Casts</th>
             <th className="hidden px-3 py-2 text-right font-normal md:table-cell">Hits</th>
             <th className="hidden px-3 py-2 text-right font-normal lg:table-cell">Crit</th>
-            <th className="hidden px-3 py-2 pr-4 text-right font-normal lg:table-cell">Avg hit</th>
+            <th className="hidden px-3 py-2 pr-5 text-right font-normal lg:table-cell">Avg hit</th>
           </tr>
         </thead>
-        <tbody className="[&_td:last-child]:pr-4">{rows(abilities, 0)}</tbody>
+        <tbody className="[&_td:last-child]:pr-5">{rows(abilities, 0)}</tbody>
       </table>
     </div>
   )

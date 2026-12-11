@@ -13,7 +13,7 @@ import {
   titleCase,
 } from '../format.ts'
 import { Panel, useShowAll } from '../ui.tsx'
-import { itemId } from '../wowhead.ts'
+import { itemId, wowIcon } from '../wowhead.ts'
 import { AbilityTable } from './AbilityTable.tsx'
 import { Droptimizer } from './Droptimizer.tsx'
 import { GearList } from './GearList.tsx'
@@ -23,44 +23,60 @@ import { TimelineChart } from './TimelineChart.tsx'
 import { TopGear } from './TopGear.tsx'
 
 const Fact = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex flex-col gap-0.5 border-l border-border pl-3 first:border-l-0 first:pl-0">
+  <div className="flex flex-col gap-0.5">
     <dt className="text-xs text-faint">{label}</dt>
     <dd>{value}</dd>
   </div>
 )
 
-// A banner in the character's class color: who, how much, and under which conditions.
+// The banner: who, how much, and under which conditions.
 const Header = ({ job, result }: { job: Job; result: Result }) => {
   const { player, details } = result
   // Results stored before details existed fall back to the requested options.
   const fight = details ?? job.options
   const color = classColor(job.character.className)
+  const facts = [
+    { label: 'Fight', value: fight.fightStyle },
+    { label: 'Length', value: `${formatTime(result.fightLength)} avg` },
+    { label: 'Targets', value: String(fight.targets) },
+    { label: 'Iterations', value: formatNumber(result.iterations) },
+    ...(details ? [{ label: 'Sim time', value: `${formatDecimal(details.elapsedSeconds)} s` }] : []),
+    ...(details?.gameVersion ? [{ label: 'Game data', value: details.gameVersion }] : []),
+  ]
   return (
-    <header className="rounded-sm border border-border border-t-[3px] bg-surface" style={{ borderTopColor: color }}>
-      <div className="flex flex-wrap items-end justify-between gap-6 px-6 pt-5 pb-4">
-        <div className="flex flex-col gap-1">
-          <p className="text-muted">{jobTypeLabels[job.type]}</p>
-          <h1 className="text-3xl font-semibold tracking-tight" style={{ color }}>
-            {player.name}
-          </h1>
-          <p className="text-muted">
-            {titleCase(player.race)} {player.spec} · item level {player.itemLevel}
-          </p>
+    <header className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6">
+      <div className="flex flex-wrap items-center justify-between gap-6">
+        <div className="flex items-center gap-4">
+          <img
+            src={wowIcon(`classicon_${job.character.className}`)}
+            alt=""
+            className="size-16 rounded-xl"
+            // A ring in the class color, with a gap in the surface color.
+            style={{ boxShadow: `0 0 0 2px var(--surface), 0 0 0 4px ${color}` }}
+          />
+          <div className="flex flex-col gap-0.5">
+            <p className="text-muted">{jobTypeLabels[job.type]}</p>
+            <h1 className="text-3xl font-semibold tracking-tight" style={{ color }}>
+              {player.name}
+            </h1>
+            <p className="text-muted">
+              {titleCase(player.race)} {player.spec} · item level {player.itemLevel}
+            </p>
+          </div>
         </div>
         <div className="text-right">
           <p className="text-6xl font-semibold tracking-tight">{formatNumber(result.dps)}</p>
           <p className="text-muted">
-            DPS <span className="font-mono">± {formatNumber(result.dpsError)}</span>
+            DPS <span className="tabular-nums">± {formatNumber(result.dpsError)}</span>
           </p>
         </div>
       </div>
-      <dl className="flex flex-wrap gap-x-6 gap-y-3 border-t border-border bg-bg/40 px-6 py-3">
-        <Fact label="Fight" value={fight.fightStyle} />
-        <Fact label="Length" value={`${formatTime(result.fightLength)} average`} />
-        <Fact label="Targets" value={String(fight.targets)} />
-        <Fact label="Iterations" value={formatNumber(result.iterations)} />
-        {details && <Fact label="Sim time" value={`${formatDecimal(details.elapsedSeconds)} s`} />}
-        {details?.gameVersion && <Fact label="Game data" value={details.gameVersion} />}
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {facts.map(({ label, value }) => (
+          <div key={label} className="rounded-lg bg-bg/60 px-3 py-2">
+            <Fact label={label} value={value} />
+          </div>
+        ))}
       </dl>
     </header>
   )
@@ -78,11 +94,11 @@ const sections = [
 ]
 
 const SectionNav = ({ available }: { available: Set<string> }) => (
-  <nav aria-label="Sections" className="flex flex-wrap gap-x-5 gap-y-2 text-muted">
+  <nav aria-label="Sections" className="flex flex-wrap gap-1 text-muted">
     {sections
       .filter(({ id }) => available.has(id))
       .map(({ id, label }) => (
-        <a key={id} href={`#${id}`} className="hover:text-text">
+        <a key={id} href={`#${id}`} className="rounded-lg px-3 py-1.5 transition-colors hover:bg-raised hover:text-text">
           {label}
         </a>
       ))}
@@ -115,17 +131,17 @@ const BuffTable = ({ buffs }: { buffs: BuffUptime[] }) => {
         </thead>
         <tbody>
           {shown.map((buff) => (
-            <tr key={buff.name} className="border-b border-border last:border-b-0">
+            <tr key={buff.name} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
               <td className="py-1.5 pr-3">
                 <RowName buff={buff} repeated={repeated} />
               </td>
               <td className="py-1.5 pr-3">
-                <div className="h-1.5 bg-raised">
-                  <div className="h-full bg-chart" style={{ width: `${Math.min(buff.uptime, 100)}%` }} />
+                <div className="h-1.5 rounded-full bg-raised">
+                  <div className="h-full rounded-full bg-chart" style={{ width: `${Math.min(buff.uptime, 100)}%` }} />
                 </div>
               </td>
-              <td className="py-1.5 text-right font-mono tabular-nums">{buff.uptime.toFixed(1)}%</td>
-              <td className="py-1.5 pl-3 text-right font-mono text-muted tabular-nums">
+              <td className="py-1.5 text-right tabular-nums">{buff.uptime.toFixed(1)}%</td>
+              <td className="py-1.5 pl-3 text-right text-muted tabular-nums">
                 {buff.starts === undefined ? '–' : buff.starts.toFixed(1)}
               </td>
             </tr>
@@ -151,10 +167,10 @@ const ProcTable = ({ procs }: { procs: Proc[] }) => {
         </thead>
         <tbody>
           {shown.map((proc) => (
-            <tr key={proc.name} className="border-b border-border last:border-b-0">
+            <tr key={proc.name} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
               <td className="py-1.5 pr-3">{proc.name.replace(/\b\w+(_\w+)+\b/g, titleCase)}</td>
-              <td className="py-1.5 text-right font-mono tabular-nums">{proc.count.toFixed(1)}</td>
-              <td className="py-1.5 pl-3 text-right font-mono text-muted tabular-nums">{proc.interval.toFixed(1)} s</td>
+              <td className="py-1.5 text-right tabular-nums">{proc.count.toFixed(1)}</td>
+              <td className="py-1.5 pl-3 text-right text-muted tabular-nums">{proc.interval.toFixed(1)} s</td>
             </tr>
           ))}
         </tbody>
@@ -183,13 +199,13 @@ const ResourcePanel = ({ resource }: { resource: Resource }) => {
           </thead>
           <tbody>
             {resource.gains.map((gain) => (
-              <tr key={gain.source} className="border-b border-border last:border-b-0">
+              <tr key={gain.source} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
                 <td className="py-1.5 pr-3">{titleCase(gain.source)}</td>
-                <td className="py-1.5 text-right font-mono tabular-nums">
+                <td className="py-1.5 text-right tabular-nums">
                   {formatNumber(gain.amount)}
                   <span className="text-faint"> {formatPercent(gained > 0 ? gain.amount / gained : 0)}</span>
                 </td>
-                <td className="py-1.5 pl-3 text-right font-mono text-muted tabular-nums">{formatNumber(gain.overflow)}</td>
+                <td className="py-1.5 pl-3 text-right text-muted tabular-nums">{formatNumber(gain.overflow)}</td>
               </tr>
             ))}
           </tbody>
@@ -202,13 +218,13 @@ const ResourcePanel = ({ resource }: { resource: Resource }) => {
 const StatsList = ({ stats }: { stats: CharacterStats }) => (
   <dl className="grid grid-cols-[1fr_auto_auto] gap-x-6 gap-y-2">
     <dt>{titleCase(stats.primary.name)}</dt>
-    <dd className="text-right font-mono tabular-nums">{formatNumber(stats.primary.value)}</dd>
+    <dd className="text-right tabular-nums">{formatNumber(stats.primary.value)}</dd>
     <dd />
     {stats.secondary.map((stat) => (
       <div key={stat.name} className="contents">
         <dt className="border-t border-border pt-2">{titleCase(stat.name)}</dt>
-        <dd className="border-t border-border pt-2 text-right font-mono text-muted tabular-nums">{formatNumber(stat.rating)}</dd>
-        <dd className="border-t border-border pt-2 text-right font-mono tabular-nums">{formatPercent(stat.percent)}</dd>
+        <dd className="border-t border-border pt-2 text-right text-muted tabular-nums">{formatNumber(stat.rating)}</dd>
+        <dd className="border-t border-border pt-2 text-right tabular-nums">{formatPercent(stat.percent)}</dd>
       </div>
     ))}
   </dl>
@@ -218,7 +234,7 @@ const Opener = ({ steps }: { steps: OpenerStep[] }) => (
   <ol className="grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
     {steps.map((step, index) => (
       <li key={index} className="flex gap-3">
-        <span className="w-12 shrink-0 text-right font-mono text-faint tabular-nums">{step.time.toFixed(1)}s</span>
+        <span className="w-12 shrink-0 text-right text-faint tabular-nums">{step.time.toFixed(1)}s</span>
         <span className={step.name === 'wait' ? 'text-faint' : undefined}>{displayName(step.label)}</span>
       </li>
     ))}
@@ -256,7 +272,7 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
             title="DPS over time"
             aside={
               spread && (
-                <span className="font-mono">
+                <span className="tabular-nums">
                   min {formatCompact(spread.min)} · median {formatCompact(spread.median)} · max{' '}
                   {formatCompact(spread.max)}
                 </span>
@@ -306,7 +322,7 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
             </Panel>
           )}
           <Panel id="details" title="Details">
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 [&>div]:border-l-0 [&>div]:pl-0">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
               <Fact label="SimC" value={`${result.simc.version} (${result.simc.gitRevision.slice(0, 7)})`} />
               {details && <Fact label="Events" value={formatNumber(details.events)} />}
               {details && <Fact label="Target error" value={`${details.targetError}%`} />}

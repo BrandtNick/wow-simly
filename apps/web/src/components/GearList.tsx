@@ -54,14 +54,14 @@ export const GearList = ({ gear, levels, columns = 1 }: Props) => {
     .filter(({ slot }) => slotOrder.includes(slot))
     .sort((a, b) => slotOrder.indexOf(a.slot) - slotOrder.indexOf(b.slot))
   return (
-    <ul className={`grid gap-x-8 ${columns === 2 ? 'sm:grid-cols-2' : ''}`}>
+    <ul className={`-mx-2 grid gap-x-4 gap-y-0.5 ${columns === 2 ? 'sm:grid-cols-2' : ''}`}>
       {rows.map(({ slot, original, item }) => (
-        <li key={slot} className="flex min-w-0 items-center gap-3 border-b border-border py-1.5 last:border-b-0">
+        <li key={slot} className="flex min-w-0 items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-raised/60">
           <span className="min-w-0 flex-1 truncate">
             <ItemLink item={item} name={itemName(item)} pieces={pieces} icon="medium" rename />
           </span>
           <span className="shrink-0 text-right">
-            <span className="block font-mono text-sm tabular-nums">{levels[slot] || levels[original] || ''}</span>
+            <span className="block text-sm tabular-nums">{levels[slot] || levels[original] || ''}</span>
             <span className="block text-xs text-faint">{slotLabels[slot] ?? titleCase(slot)}</span>
           </span>
         </li>

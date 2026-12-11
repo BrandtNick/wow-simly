@@ -33,14 +33,14 @@ export const StatWeights = ({ weights, pawn }: Weights) => (
           {weights.map((weight) => (
             <tr key={weight.stat} className="border-t border-border">
               <td className="py-1.5">{weight.stat}</td>
-              <td className="py-1.5 text-right font-mono font-medium tabular-nums">{weight.normalized.toFixed(2)}</td>
-              <td className="py-1.5 text-right font-mono text-muted tabular-nums">{weight.value.toFixed(2)}</td>
+              <td className="py-1.5 text-right font-medium tabular-nums">{weight.normalized.toFixed(2)}</td>
+              <td className="py-1.5 text-right text-muted tabular-nums">{weight.value.toFixed(2)}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <div className="flex items-center gap-3">
-        <code className="h-9 min-w-0 flex-1 truncate rounded-sm border border-border-strong bg-bg px-3 font-mono text-xs leading-9 text-muted">
+        <code className="h-10 min-w-0 flex-1 truncate rounded-lg border border-border-strong bg-bg px-3 font-mono text-xs leading-10 text-muted">
           {pawn}
         </code>
         <CopyButton text={pawn} />

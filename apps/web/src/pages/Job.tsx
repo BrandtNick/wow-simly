@@ -64,7 +64,7 @@ const Progress = ({ job }: { job: JobData }) => (
       <div className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between gap-4">
           <p>{job.status === 'queued' ? queueText(job.ahead ?? 0) : (job.stage ?? 'Starting')}</p>
-          <p className="font-mono tabular-nums text-muted">{job.progress}%</p>
+          <p className="tabular-nums text-muted">{job.progress}%</p>
         </div>
         <div
           role="progressbar"

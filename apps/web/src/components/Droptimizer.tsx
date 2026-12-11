@@ -40,7 +40,7 @@ export const Droptimizer = ({ instance, difficulty, itemLevel, drops, skipped = 
                       <ItemLink item={`,id=${drop.itemId},ilevel=${itemLevel}`} name={drop.name} pieces={pieces} />
                       <span className="text-faint"> · {drop.slot.replace('_', ' ')}</span>
                     </span>
-                    <span className={`font-mono tabular-nums ${delta > 0 ? 'text-accent' : 'text-faint'}`}>
+                    <span className={`tabular-nums ${delta > 0 ? 'text-accent' : 'text-faint'}`}>
                       {signed(delta)}
                     </span>
                   </li>
