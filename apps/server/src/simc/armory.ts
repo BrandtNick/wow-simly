@@ -31,7 +31,9 @@ export const armoryError = (error: string, apiKey: string) =>
     ? 'Character not found. Check the region, realm and name.'
     : `Armory import failed: ${error.replaceAll(apiKey, '***')}`
 
+// region and server lines, as in an addon export, so the results can show the character's render.
 export const importedText = (character: Character, { region, realm }: ImportBody) =>
-  [`# ${character.name} - ${realm} (${region.toUpperCase()}), imported from the armory`, ...characterLines(character)].join(
-    '\n',
-  ) + '\n'
+  [
+    `# ${character.name} - ${realm} (${region.toUpperCase()}), imported from the armory`,
+    ...characterLines({ ...character, fields: { ...character.fields, region, server: realmSlug(realm) } }),
+  ].join('\n') + '\n'

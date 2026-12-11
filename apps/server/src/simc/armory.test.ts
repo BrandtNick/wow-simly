@@ -39,7 +39,7 @@ describe('armoryError', () => {
 })
 
 describe('importedText', () => {
-  it('writes the character as an export with a header', () => {
+  it('writes the character as an export with a header, region and server', () => {
     const character: Character = {
       className: 'demonhunter',
       name: 'Zirr',
@@ -52,7 +52,7 @@ describe('importedText', () => {
     }
     expect(importedText(character, { region: 'eu', realm: 'Ragnaros', name: 'Zirr' })).toBe(
       '# Zirr - Ragnaros (EU), imported from the armory\n' +
-        'demonhunter="Zirr"\nspec=devourer\nlevel=90\nrace=night_elf\ntalents=Cgc\nhead=x,id=1\n',
+        'demonhunter="Zirr"\nspec=devourer\nlevel=90\nrace=night_elf\ntalents=Cgc\nregion=eu\nserver=ragnaros\nhead=x,id=1\n',
     )
   })
 })

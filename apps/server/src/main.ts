@@ -16,6 +16,7 @@ import { readSimcVersion } from './simc/version.ts'
 import { apiError, errorHandler } from './routes/errors.ts'
 import { armoryRoutes } from './routes/armory.ts'
 import { gamedataRoutes } from './routes/gamedata.ts'
+import { mediaRoutes } from './routes/media.ts'
 import { healthRoutes } from './routes/health.ts'
 import { jobRoutes } from './routes/jobs.ts'
 import { settingsRoutes } from './routes/settings.ts'
@@ -50,6 +51,8 @@ await app.register(gamedataRoutes({ instances }))
 
 const { BLIZZARD_CLIENT_ID: clientId, BLIZZARD_CLIENT_SECRET: clientSecret, BLIZZARD_REGION: region } = config
 const apiKey = clientId && clientSecret ? `${clientId}:${clientSecret}` : null
+const blizzard = clientId && clientSecret ? createBlizzard({ clientId, clientSecret, region }) : null
+await app.register(mediaRoutes({ blizzard }))
 await app.register(armoryRoutes({ simcPath: config.SIMC_PATH, apiKey }))
 await app.register(
   jobRoutes({
@@ -86,8 +89,7 @@ process.once('SIGTERM', shutdown)
 process.once('SIGINT', shutdown)
 startCleanup({ jobs, reportsDir: config.REPORTS_DIR, days: config.RESULTS_TTL_DAYS, log: app.log })
 
-if (clientId && clientSecret) {
-  const blizzard = createBlizzard({ clientId, clientSecret, region })
+if (blizzard) {
   startGameDataSync({ instances, fetchInstances: () => fetchInstances(blizzard), log: app.log })
 } else {
   app.log.warn('BLIZZARD_CLIENT_ID / BLIZZARD_CLIENT_SECRET not set: Droptimizer has no raids or dungeons')

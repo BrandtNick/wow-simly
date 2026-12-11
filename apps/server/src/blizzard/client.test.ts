@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { createBlizzard } from './client.ts'
+import { createBlizzard, isNotFound } from './client.ts'
 
 type Call = { url: string; init?: RequestInit }
 
@@ -77,5 +77,20 @@ describe('createBlizzard', () => {
     const { fetch } = fakeFetch({ 'https://oauth.battle.net/token': token })
     const blizzard = createBlizzard({ clientId: 'id', clientSecret: 's', region: 'us', fetch })
     await expect(blizzard.get('/data/wow/item/1', Instance)).rejects.toThrow('Blizzard API /data/wow/item/1 failed (404)')
+  })
+
+  it('reads character profiles in their own region', async () => {
+    const { calls, fetch } = fakeFetch({ 'https://oauth.battle.net/token': token, 'https://us.api.blizzard.com': instance })
+    const blizzard = createBlizzard({ clientId: 'id', clientSecret: 's', region: 'eu', fetch })
+    await blizzard.get('/profile/wow/character/stormrage/someone', Instance, { namespace: 'profile', region: 'us' })
+    expect(calls[1]!.url).toBe('https://us.api.blizzard.com/profile/wow/character/stormrage/someone?namespace=profile-us&locale=en_US')
+  })
+
+  it('marks a missing resource as not found', async () => {
+    const { fetch } = fakeFetch({ 'https://oauth.battle.net/token': token })
+    const blizzard = createBlizzard({ clientId: 'id', clientSecret: 's', region: 'eu', fetch })
+    const error = await blizzard.get('/profile/wow/character/x/y', Instance).catch((caught: unknown) => caught)
+    expect(isNotFound(error)).toBe(true)
+    expect(isNotFound(new Error('other'))).toBe(false)
   })
 })

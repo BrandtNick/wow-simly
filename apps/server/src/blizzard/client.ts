@@ -21,10 +21,16 @@ type Options = {
 
 const Token = z.object({ access_token: z.string(), expires_in: z.number() })
 
+// static: game data such as raids and items. profile: characters, per region.
+export type GetOptions = { namespace?: 'static' | 'profile'; region?: Region }
+
 export type Blizzard = {
-  // path like "/data/wow/journal-instance/1302"; static game data namespace.
-  get: <T>(path: string, schema: z.ZodType<T>) => Promise<T>
+  // path like "/data/wow/journal-instance/1302"
+  get: <T>(path: string, schema: z.ZodType<T>, options?: GetOptions) => Promise<T>
 }
+
+// A failed request keeps its HTTP status, so a caller can treat 404 as "not found".
+export const isNotFound = (error: unknown) => (error as { status?: number })?.status === 404
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -60,9 +66,9 @@ export const createBlizzard = ({
     return (await token).value
   }
 
-  const get = async <T>(path: string, schema: z.ZodType<T>) => {
-    const url = new URL(path, `https://${region}.api.blizzard.com`)
-    url.searchParams.set('namespace', `static-${region}`)
+  const get = async <T>(path: string, schema: z.ZodType<T>, { namespace = 'static', region: target = region }: GetOptions = {}) => {
+    const url = new URL(path, `https://${target}.api.blizzard.com`)
+    url.searchParams.set('namespace', `${namespace}-${target}`)
     url.searchParams.set('locale', 'en_US')
     for (let attempt = 1; ; attempt++) {
       const response = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken()}` } })
@@ -70,7 +76,7 @@ export const createBlizzard = ({
         await sleep(Number(response.headers.get('Retry-After')) * 1000 || RETRY_AFTER_MS * attempt)
         continue
       }
-      if (!response.ok) throw new Error(`Blizzard API ${path} failed (${response.status})`)
+      if (!response.ok) throw Object.assign(new Error(`Blizzard API ${path} failed (${response.status})`), { status: response.status })
       return schema.parse(await response.json())
     }
   }

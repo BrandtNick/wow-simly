@@ -60,6 +60,9 @@ export const ImportBody = z.object({
 })
 export type ImportBody = z.infer<typeof ImportBody>
 
+// render: a full-body image URL from Blizzard, or null when there is none.
+export type CharacterMedia = { render: string | null }
+
 // text: the character as a /simc export, ready for the paste box.
 export type ImportResult = { text: string }
 
