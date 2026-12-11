@@ -23,19 +23,19 @@
   --chart: #4cb437;
 }
 
-/* Void: indigo-violet (OKLCH hue 288-290), surfaces tinted the same way. */
+/* Void: deep-space blue (OKLCH hue 262-265), surfaces tinted navy. */
 [data-theme='void'] {
-  --bg: #0b0a12;
-  --surface: #161522;
-  --raised: #201e2d;
-  --border: rgb(210 200 255 / 0.08);
-  --border-strong: rgb(210 200 255 / 0.15);
-  --text: #f5f4fa;
-  --muted: #b3b2c4;
-  --faint: #8f8fa0;
-  --accent: #a795ff;
-  --accent-ink: #0b0a12;
-  --chart: #7864d7;
+  --bg: #060b16;
+  --surface: #101726;
+  --raised: #182032;
+  --border: rgb(200 215 255 / 0.08);
+  --border-strong: rgb(200 215 255 / 0.15);
+  --text: #f2f5fb;
+  --muted: #acb4c7;
+  --faint: #8891a4;
+  --accent: #6fa2ff;
+  --accent-ink: #060b16;
+  --chart: #3f75dd;
 }
 
 @theme inline {

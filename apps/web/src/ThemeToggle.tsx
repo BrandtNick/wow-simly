@@ -5,7 +5,7 @@ type Theme = 'fel' | 'void'
 // swatch: each theme's own accent (index.css), shown whichever theme is active.
 const themes: { id: Theme; label: string; swatch: string }[] = [
   { id: 'fel', label: 'Fel', swatch: '#8be36b' },
-  { id: 'void', label: 'Void', swatch: '#a795ff' },
+  { id: 'void', label: 'Void', swatch: '#6fa2ff' },
 ]
 
 // index.html sets data-theme before first paint; this only reads and changes it.
