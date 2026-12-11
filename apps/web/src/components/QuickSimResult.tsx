@@ -19,6 +19,7 @@ import { itemId, wowIcon } from '../wowhead.ts'
 import { AbilityTable } from './AbilityTable.tsx'
 import { Droptimizer } from './Droptimizer.tsx'
 import { GearList } from './GearList.tsx'
+import { ShareCard } from './ShareCard.tsx'
 import { SpellLink } from './ItemLink.tsx'
 import { StatWeights } from './StatWeights.tsx'
 import { TimelineChart } from './TimelineChart.tsx'
@@ -101,6 +102,9 @@ const Header = ({ job, result }: { job: Job; result: Result }) => {
             <p className="text-muted">
               DPS <span className="tabular-nums">± {formatNumber(result.dpsError)}</span>
             </p>
+            <div className="mt-3">
+              <ShareCard job={job} result={result} />
+            </div>
           </div>
         </div>
       </div>
