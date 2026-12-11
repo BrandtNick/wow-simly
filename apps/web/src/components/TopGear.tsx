@@ -9,13 +9,19 @@ type Props = Result & { items: GearItem[] }
 
 const signed = (value: number) => `${value >= 0 ? '+' : '−'}${formatNumber(Math.abs(value))}`
 
-export const TopGear = ({ combos, tried, items }: Props) => {
+export const TopGear = ({ combos, tried, smart, items }: Props) => {
   const byKey = new Map(items.map((item) => [item.key, item]))
   const pieces = items.filter((item) => item.source === 'equipped').map((item) => itemId(item.item))
   const baseline = combos.find((combo) => combo.changes.length === 0 && !combo.extras?.length)?.dps ?? 0
   const maxDelta = Math.max(...combos.map((combo) => Math.abs(combo.dps - baseline)))
   return (
     <Panel title="Top Gear" aside={`Best ${combos.length} of ${formatNumber(tried)} combinations`}>
+      {smart && (
+        <p className="mb-3 text-muted">
+          Smart Top Gear: tried {formatNumber(smart.singles)} changes one at a time, then simmed the best{' '}
+          {formatNumber(smart.combined)} combinations together.
+        </p>
+      )}
       <ol className="-my-2">
         {combos.map((combo, rank) => {
           const delta = combo.dps - baseline

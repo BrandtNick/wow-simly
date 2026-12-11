@@ -1,5 +1,5 @@
 import type { Catalog, GearItem } from 'shared'
-import { canAddSocket, gearGroups, groupItems, maxCombos, tierPiece, upgradeTrack, type TopGearSetup } from 'shared/gear'
+import { canAddSocket, gearGroups, groupItems, maxSingleChecks, tierPiece, upgradeTrack, type TopGearSetup } from 'shared/gear'
 import { formatNumber } from '../format.ts'
 import { Panel, ToggleChip } from '../ui.tsx'
 import { itemId } from '../wowhead.ts'
@@ -10,6 +10,7 @@ type Props = {
   selected: ReadonlySet<string>
   onToggle: (key: string) => void
   combos: number // every combination Top Gear would run, copies and variants included
+  singles: number // single checks Smart Top Gear runs first; 0 when the full run fits
   setup: TopGearSetup
   onSetupChange: (setup: TopGearSetup) => void
   catalog?: Catalog
@@ -42,7 +43,7 @@ const controlClass = 'h-7 rounded-md border border-border-strong bg-bg px-2 text
 const toggleClass = (on: boolean) => `${controlClass} ${on ? 'border-accent text-accent' : ''}`
 
 // Raidbots-style extras for one item: try it upgraded, with a socket, or as a tier piece.
-const ItemExtras = ({ item, setup, onSetupChange, catalog, className }: { item: GearItem } & Omit<Props, 'items' | 'selected' | 'onToggle' | 'combos'> & { catalog: Catalog }) => {
+const ItemExtras = ({ item, setup, onSetupChange, catalog, className }: { item: GearItem } & Omit<Props, 'items' | 'selected' | 'onToggle' | 'combos' | 'singles'> & { catalog: Catalog }) => {
   const track = upgradeTrack(item, catalog)
   const higher = track ? track.ranks.map((_, index) => index + 1).filter((rank) => rank > track.rank) : []
   const socket = canAddSocket(item, catalog)
@@ -94,7 +95,7 @@ const ItemExtras = ({ item, setup, onSetupChange, catalog, className }: { item: 
   )
 }
 
-export const ItemPicker = ({ items, selected, onToggle, combos, setup, onSetupChange, catalog, className }: Props) => {
+export const ItemPicker = ({ items, selected, onToggle, combos, singles, setup, onSetupChange, catalog, className }: Props) => {
   // Every group shows: equipped items can be upgraded, socketed or turned into tier too.
   const groups = gearGroups.map((group) => ({ group, items: groupItems(items, group) })).filter(({ items }) => items.length > 0)
   const pieces = items.filter((item) => item.source === 'equipped').map((item) => itemId(item.item))
@@ -103,8 +104,9 @@ export const ItemPicker = ({ items, selected, onToggle, combos, setup, onSetupCh
     <Panel
       title="Items to try"
       aside={
-        <span className={combos > maxCombos ? 'text-danger' : undefined}>
-          {formatNumber(combos)} {combos === 1 ? 'combination' : 'combinations'} of max {formatNumber(maxCombos)}
+        <span className={singles > maxSingleChecks ? 'text-danger' : undefined}>
+          {formatNumber(combos)} {combos === 1 ? 'combination' : 'combinations'}
+          {singles > 0 && ` · Smart: ${formatNumber(singles)} of max ${formatNumber(maxSingleChecks)} single checks`}
         </span>
       }
     >

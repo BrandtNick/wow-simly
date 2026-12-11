@@ -3,7 +3,7 @@ import { CodeXml, Gem, Layers, Scale, Zap, type LucideIcon } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { Character, SimOptions } from 'shared'
-import { countTopGear, defaultTopGearSetup, expandItems, maxCombos, type TopGearSetup } from 'shared/gear'
+import { countSingleChecks, countTopGear, defaultTopGearSetup, expandItems, maxCombos, maxSingleChecks, type TopGearSetup } from 'shared/gear'
 import { defaultSimOptions, fightStyles, jobTypeLabels, jobTypes, type FightStyle, type JobType } from 'shared/options'
 import { createJob, getCatalog, getSession, parseSimc } from '../api.ts'
 import { classColor, classLabels } from '../classes.ts'
@@ -196,6 +196,8 @@ export const Home = () => {
   // With Top Gear's copies (upgrades, sockets, tier), as the server will build them.
   const gear = character && catalog.data ? expandItems(character.items, topGear, catalog.data, character.className) : character?.items
   const combos = gear ? countTopGear(gear, selected, topGear) : 0
+  // Above maxCombos the server runs Smart Top Gear: each change alone first, then the best together.
+  const singles = gear && combos > maxCombos ? countSingleChecks(gear, selected, topGear) : 0
   // The server offers Advanced mode only behind an access token.
   const session = useQuery({ queryKey: ['session'], queryFn: getSession })
   const types = simTypes.filter(({ type }) => type !== 'advanced' || session.data?.required)
@@ -204,7 +206,7 @@ export const Home = () => {
   const ready: Record<JobType, boolean> = {
     quick: true,
     statweights: true,
-    topgear: (combos > 1 || topGear.minItemLevel !== undefined) && combos <= maxCombos,
+    topgear: (combos > 1 || topGear.minItemLevel !== undefined) && singles <= maxSingleChecks,
     droptimizer: drops !== null,
     advanced: true,
   }
@@ -295,6 +297,7 @@ export const Home = () => {
                 selected={selected}
                 onToggle={toggleItem}
                 combos={combos}
+                singles={singles}
                 setup={topGear}
                 onSetupChange={setTopGear}
                 catalog={catalog.data}
