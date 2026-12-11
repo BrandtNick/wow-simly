@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CodeXml, Gem, Layers, RotateCcw, Scale, Zap, type LucideIcon } from 'lucide-react'
+import { CodeXml, Eraser, Gem, Layers, RotateCcw, Scale, Zap, type LucideIcon } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
@@ -159,18 +159,21 @@ export const Home = () => {
   const setOption = (patch: Partial<SimOptions>) => setOptions((current) => ({ ...current, ...patch }))
   const toggleItem = (key: string) =>
     setPicked((current) => (current.includes(key) ? current.filter((other) => other !== key) : [...current, key]))
-  const restore = (setup: { text: string; options: SimOptions; picked: string[]; topGear: TopGearSetup; drops: DropChoice | null }) => {
+  type Setup = { text: string; options: SimOptions; picked: string[]; topGear: TopGearSetup; drops: DropChoice | null }
+  const restore = (setup: Setup) => {
     setText(setup.text)
     setOptions(setup.options)
     setPicked(setup.picked)
     setTopGear(setup.topGear)
     setDrops(setup.drops)
   }
-  const reset = () => {
+  // Applies a reset, with an Undo in the toast.
+  const reset = (patch: Partial<Setup>, message: string) => {
     const before = { text, options, picked, topGear, drops }
-    restore({ text: '', options: defaultSimOptions, picked: [], topGear: defaultTopGearSetup, drops: null })
-    toast('Setup reset', { action: { label: 'Undo', onClick: () => restore(before) } })
+    restore({ ...before, ...patch })
+    toast(message, { action: { label: 'Undo', onClick: () => restore(before) } })
   }
+  const gearReset = { picked: [], topGear: defaultTopGearSetup, drops: null }
 
   const parsed = useQuery({
     queryKey: ['parse', text],
@@ -239,11 +242,20 @@ export const Home = () => {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h1 className="text-2xl font-semibold tracking-tight">New sim</h1>
-          <Button variant="secondary" className="flex items-center gap-2" onClick={reset}>
-            <RotateCcw size={16} aria-hidden /> Reset
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="secondary" className="flex items-center gap-2" onClick={() => reset(gearReset, 'Gear choices reset')}>
+              <RotateCcw size={16} aria-hidden /> Reset gear
+            </Button>
+            <Button
+              variant="secondary"
+              className="flex items-center gap-2"
+              onClick={() => reset({ ...gearReset, text: '', options: defaultSimOptions }, 'Setup cleared')}
+            >
+              <Eraser size={16} aria-hidden /> Clear all
+            </Button>
+          </div>
         </div>
         <SimTypeCards types={types} value={simType} onChange={setSimType} />
         <p className="text-muted">{hint}</p>
