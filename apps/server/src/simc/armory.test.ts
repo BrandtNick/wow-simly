@@ -16,8 +16,8 @@ describe('realmSlug', () => {
 describe('armoryArgs', () => {
   it('builds the import options', () => {
     expect(armoryArgs({ region: 'eu', realm: 'Argent Dawn', name: 'Zirr' }, 'id:secret')).toEqual([
-      'armory=eu,argent-dawn,zirr',
       'apikey=id:secret',
+      'armory=eu,argent-dawn,zirr',
       'save=profile.simc',
       'iterations=1',
       'threads=1',

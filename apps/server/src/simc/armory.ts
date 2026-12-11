@@ -16,9 +16,10 @@ export const realmSlug = (realm: string) =>
 export const isRealmSlug = (slug: string) => /^[a-z0-9-]+$/.test(slug)
 
 // One short iteration: simc sims after importing, and only the saved profile is used.
+// The key comes first: simc fetches the character while it reads `armory=`.
 export const armoryArgs = ({ region, realm, name }: ImportBody, apiKey: string) => [
-  `armory=${region},${realmSlug(realm)},${name.toLowerCase()}`,
   `apikey=${apiKey}`,
+  `armory=${region},${realmSlug(realm)},${name.toLowerCase()}`,
   'save=profile.simc',
   'iterations=1',
   'threads=1',
