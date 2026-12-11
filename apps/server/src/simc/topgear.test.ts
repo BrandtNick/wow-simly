@@ -10,6 +10,7 @@ import {
   rankEntries,
   toTopGearCombo,
   variantLabels,
+  uniqueEntries,
   type TopGearContext,
 } from './topgear.ts'
 
@@ -91,6 +92,19 @@ describe('finalItem', () => {
     expect(finalItem(shield, 'off_hand', { enchants: { weapon: 8041 } }, context())).toBe(',id=30')
   })
 
+  it('leaves an enchant the item already has as it is', () => {
+    const hasted = item('equipped:finger1', 'finger1', ',id=10,enchant_id=8021,gem_id=901', { sockets: 1 })
+    expect(finalItem(hasted, 'finger1', { enchants: { finger: 8021 } }, context(), hasted)).toBe(hasted.item)
+  })
+
+  it('sims entries with the same gear once', () => {
+    const hasted = item('equipped:finger1', 'finger1', ',id=10,enchant_id=8021')
+    const same: TopGearContext = { ...context({ copyEnchants: false }), equipped: [hasted] }
+    const combo: Combo = [{ slot: 'finger1', item: hasted }]
+    const list = [{ combo, variant: { enchants: {} } }, { combo, variant: { enchants: { finger: 8021 } } }]
+    expect(uniqueEntries(list, same)).toHaveLength(1)
+  })
+
   it('raises items below the minimum item level', () => {
     expect(finalItem({ ...bagHead, itemLevel: 280 }, 'head', { enchants: {} }, context({ minItemLevel: 300, copyEnchants: false }))).toBe(
       ',id=2,ilevel=300',
@@ -135,6 +149,11 @@ describe('rankEntries', () => {
       changes: [{ slot: 'head', key: 'bag:0' }],
       extras: ['Gems: Flawless Deadly Garnet'],
     })
+  })
+
+  it('labels setups raised to the minimum item level, not the baseline', () => {
+    const ranked = rankEntries(json([{ name: 'c0', mean: 1100, mean_error: 9 }]), entries(combos.slice(0, 1), defaultTopGearSetup))
+    expect(ranked.map((entry) => toTopGearCombo(entry, catalog, 311).extras)).toEqual([['Item level 311'], []])
   })
 
   it('labels enchants by slot group', () => {

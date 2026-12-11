@@ -58,7 +58,7 @@ export const finalItem = (gear: GearItem, slot: string, variant: Variant, contex
     item = id ? withOption(item, 'enchant_id', id) : withOption(item, 'enchant', readOption(source, 'enchant')!)
   }
   const enchant = group && variant.enchants[group]
-  if (enchant && (slot !== 'off_hand' || hasEnchant(item))) {
+  if (enchant && readOption(item, 'enchant_id') !== String(enchant) && (slot !== 'off_hand' || hasEnchant(item))) {
     item = withOption(withoutOption(item, 'enchant'), 'enchant_id', String(enchant))
   }
 
@@ -93,6 +93,18 @@ export const entryChanges = ({ combo, variant }: Entry, context: TopGearContext)
   })
 }
 
+// Entries that end up with the same gear (a gem or enchant the item already
+// has, say) are simmed once: the first one stays.
+export const uniqueEntries = (list: Entry[], context: TopGearContext): Entry[] => {
+  const seen = new Set<string>()
+  return list.filter((entry) => {
+    const key = JSON.stringify(entryChanges(entry, context))
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 // The profileset for entries[i] is named "c<i>". An entry with no changes is
 // the equipped gear, which simc already sims as the baseline player.
 export const profilesetLines = (list: Entry[], context: TopGearContext): string[] =>
@@ -101,7 +113,7 @@ export const profilesetLines = (list: Entry[], context: TopGearContext): string[
 export const profilesetCount = (list: Entry[], context: TopGearContext) =>
   list.filter((entry) => entryChanges(entry, context).length > 0).length
 
-export type Ranked = SimDps & { entry: Entry }
+export type Ranked = SimDps & { entry: Entry; baseline?: true }
 
 // Baseline plus every profileset, best first.
 export const rankEntries = (json: unknown, list: Entry[]): Ranked[] => {
@@ -110,7 +122,8 @@ export const rankEntries = (json: unknown, list: Entry[]): Ranked[] => {
     const entry = name.startsWith('c') && list[Number(name.slice(1))]
     return entry ? [{ entry, ...dps }] : []
   })
-  return [{ entry: { combo: [], variant: { enchants: {} } }, ...baseline }, ...ranked].sort((a, b) => b.dps - a.dps)
+  const asIs: Ranked = { entry: { combo: [], variant: { enchants: {} } }, ...baseline, baseline: true }
+  return [asIs, ...ranked].sort((a, b) => b.dps - a.dps)
 }
 
 // What a variant changes, for the results: "Gems: Flawless Deadly Garnet", "Rings: Thalassian Haste".
@@ -124,9 +137,10 @@ export const variantLabels = ({ gem, epicGem, enchants }: Variant, catalog: Cata
   ]
 }
 
-export const toTopGearCombo = ({ entry, dps, dpsError }: Ranked, catalog: Catalog): TopGearCombo => ({
+// minItemLevel: every simmed setup had its items raised to it; the baseline is the gear as it is.
+export const toTopGearCombo = ({ entry, dps, dpsError, baseline }: Ranked, catalog: Catalog, minItemLevel?: number): TopGearCombo => ({
   dps,
   dpsError,
   changes: comboChanges(entry.combo).map(({ slot, item }) => ({ slot, key: item.key })),
-  extras: variantLabels(entry.variant, catalog),
+  extras: [...variantLabels(entry.variant, catalog), ...(minItemLevel && !baseline ? [`Item level ${minItemLevel}`] : [])],
 })

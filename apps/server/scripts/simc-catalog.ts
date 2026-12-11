@@ -11,8 +11,6 @@ import type { CatalogEnchant, CatalogGem, EnchantSlot } from 'shared'
 const GEM_ITEM_LEVEL = 295
 const FIRST_ENCHANT_ID = 7934
 const BEST_ENCHANT_RANK = 2
-// Older items in bags are rare; this keeps the weapon and socket tables small.
-const MIN_ITEM_LEVEL = 100
 
 const GEM_CLASS = 3
 const WEAPON_CLASS = 2
@@ -80,7 +78,6 @@ export const parseItems = (text: string) => {
     if (cls === GEM_CLASS && itemLevel === GEM_ITEM_LEVEL && Number(quality) >= FLAWLESS_QUALITY) {
       gems.push({ id: itemId, name: name!.replace(/\\"/g, '"'), epic: Number(quality) >= EPIC_QUALITY })
     }
-    if (itemLevel < MIN_ITEM_LEVEL) continue
     const socketCount = sockets.filter((color) => color !== '0').length
     if (socketCount > 0) socketItems[itemId] = socketCount
     if (cls === WEAPON_CLASS) (TWO_HAND_TYPES.has(type) ? twoHand : oneHand).push(itemId)

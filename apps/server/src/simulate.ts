@@ -4,7 +4,7 @@ import type { JobDoc } from './jobs.ts'
 import { advancedProfile, buildProfile } from './simc/profile.ts'
 import { dropProfilesetLines, parseDroptimizer } from './simc/droptimizer.ts'
 import { PARALLEL_PROFILESETS } from './simc/profilesets.ts'
-import { entries, profilesetCount, profilesetLines, rankEntries, toTopGearCombo, type Entry } from './simc/topgear.ts'
+import { entries, profilesetCount, profilesetLines, rankEntries, toTopGearCombo, uniqueEntries, type Entry } from './simc/topgear.ts'
 import { parseStatWeights, statWeightLines } from './simc/statweights.ts'
 import { parseQuickSimResult } from './simc/result.ts'
 
@@ -32,7 +32,7 @@ const SCREENING_SHARE = 60
 
 const topGear = async ({ character, options, items, topGear: setup = defaultTopGearSetup }: JobDoc, { sim }: Simc, catalog: Catalog) => {
   const context = { setup, equipped: character.items.filter((item) => item.source === 'equipped'), catalog }
-  const list = entries(buildCombos(character.items, new Set(items)), setup)
+  const list = uniqueEntries(entries(buildCombos(character.items, new Set(items)), setup), context)
   const run = (chosen: Entry[], targetError: number, stage: Stage) => {
     const lines = [...(stage.parallel ? [PARALLEL_PROFILESETS] : []), ...profilesetLines(chosen, context)]
     return sim(buildProfile(character, { ...options, targetError }, lines), {
@@ -52,7 +52,7 @@ const topGear = async ({ character, options, items, topGear: setup = defaultTopG
     from: screen ? SCREENING_SHARE : 0,
     html: true,
   })
-  const ranked = rankEntries(json, finalists).map((entry) => toTopGearCombo(entry, catalog))
+  const ranked = rankEntries(json, finalists).map((entry) => toTopGearCombo(entry, catalog, setup.minItemLevel))
   return { json, topGear: { combos: ranked, tried: list.length } }
 }
 
