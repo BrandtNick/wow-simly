@@ -1,5 +1,6 @@
 import type {
   ApiError,
+  CharacterMedia,
   CreateJobBody,
   Health,
   ImportBody,
@@ -51,3 +52,6 @@ export const getInstances = () => fetchJson<InstanceSummary[]>('/api/instances')
 export const getSettings = () => fetchJson<Settings>('/api/settings')
 
 export const saveSettings = (itemLevels: ItemLevels) => send<Settings>('PUT', '/api/settings', { itemLevels })
+
+export const getCharacterMedia = (query: { region: string; realm: string; name: string }) =>
+  fetchJson<CharacterMedia>(`/api/character-media?${new URLSearchParams(query)}`)
