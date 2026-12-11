@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { Link, useParams } from '@tanstack/react-router'
 import type { Job as JobData, JobEvent } from 'shared'
 import { jobTypeLabels } from 'shared/options'
@@ -7,7 +8,7 @@ import { cancelJob, getJob, jobEventsUrl } from '../api.ts'
 import { classColor } from '../classes.ts'
 import { JobProgress, useFinishNotification, useJobTitle } from '../components/JobProgress.tsx'
 import { QuickSimResult } from '../components/QuickSimResult.tsx'
-import { Button, ErrorText, Panel } from '../ui.tsx'
+import { Button, ErrorText, Panel, Skeleton } from '../ui.tsx'
 
 const isActive = (job?: JobData) => job?.status === 'queued' || job?.status === 'running'
 
@@ -36,6 +37,7 @@ const CancelButton = ({ jobId }: { jobId: string }) => {
   const queryClient = useQueryClient()
   const cancel = useMutation({
     mutationFn: () => cancelJob(jobId),
+    onSuccess: () => toast('Sim cancelled'),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['job', jobId] }),
   })
   return (
@@ -89,7 +91,17 @@ export const Job = () => {
   useFinishNotification(job)
 
   if (error) return <ErrorText>{error.message}</ErrorText>
-  if (!job) return <p className="text-muted">Loading…</p>
+  if (!job) {
+    return (
+      <div role="status" aria-label="Loading the sim" className="flex flex-col gap-6">
+        <Skeleton className="h-48" />
+        <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+          <Skeleton className="h-80" />
+          <Skeleton className="h-80" />
+        </div>
+      </div>
+    )
+  }
   if (job.status === 'failed') {
     return (
       <Ended job={job} title="The sim failed">

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import type { ItemLevels } from 'shared'
 import { difficultyLabels, dungeonDifficulties, raidDifficulties, type Difficulty } from 'shared/options'
 import { getSettings, saveSettings } from '../api.ts'
@@ -15,7 +16,10 @@ const ItemLevelForm = ({ initial, saved }: { initial: ItemLevels; saved: boolean
   const queryClient = useQueryClient()
   const save = useMutation({
     mutationFn: () => saveSettings(itemLevels),
-    onSuccess: (settings) => queryClient.setQueryData(['settings'], settings),
+    onSuccess: (settings) => {
+      queryClient.setQueryData(['settings'], settings)
+      toast.success('Item levels saved')
+    },
   })
 
   return (
@@ -54,7 +58,6 @@ const ItemLevelForm = ({ initial, saved }: { initial: ItemLevels; saved: boolean
         <Button type="submit" disabled={save.isPending}>
           {save.isPending ? 'Saving…' : 'Save'}
         </Button>
-        {save.isSuccess && <p className="text-muted">Saved</p>}
         {save.isError && <ErrorText>{save.error.message}</ErrorText>}
       </div>
     </form>

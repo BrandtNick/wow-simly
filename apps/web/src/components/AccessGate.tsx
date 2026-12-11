@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getSession, startSession } from '../api.ts'
-import { Button, ErrorText, fieldClass } from '../ui.tsx'
+import { Button, ErrorText, Skeleton, fieldClass } from '../ui.tsx'
 
 // Shows the token form when the server has an ACCESS_TOKEN and this browser has no session.
 export const AccessGate = ({ children }: { children: ReactNode }) => {
@@ -14,7 +14,7 @@ export const AccessGate = ({ children }: { children: ReactNode }) => {
   })
 
   if (session.isError) return <ErrorText>{session.error.message}</ErrorText>
-  if (!session.data) return <p className="text-muted">Loading…</p>
+  if (!session.data) return <Skeleton className="mx-auto mt-16 h-48 max-w-sm" />
   if (session.data.authorized) return children
 
   return (

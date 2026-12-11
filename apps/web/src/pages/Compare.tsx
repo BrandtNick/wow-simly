@@ -7,7 +7,7 @@ import { classColor } from '../classes.ts'
 import { DeltaBar } from '../components/DeltaBar.tsx'
 import { ItemLink, SpellLink } from '../components/ItemLink.tsx'
 import { displayName, formatNumber, formatPercent, titleCase } from '../format.ts'
-import { ErrorText, Panel } from '../ui.tsx'
+import { ErrorText, Panel, Skeleton } from '../ui.tsx'
 
 type Done = Job & { result: QuickSimResult }
 
@@ -203,7 +203,12 @@ export const Compare = () => {
         </Link>
       </div>
       {error && <ErrorText>{error.message}</ErrorText>}
-      {!error && (!left.data || !right.data) && <p className="text-muted">Loading…</p>}
+      {!error && (!left.data || !right.data) && (
+        <div role="status" aria-label="Loading the sims" className="grid gap-4 lg:grid-cols-2">
+          <Skeleton className="h-40" />
+          <Skeleton className="h-40" />
+        </div>
+      )}
       {left.data && right.data && (done(left.data) && done(right.data) ? (
         <Comparison a={left.data} b={right.data} />
       ) : (

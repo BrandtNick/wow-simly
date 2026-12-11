@@ -114,3 +114,8 @@ export const ToggleChip = ({ checked, onToggle, children }: { checked: boolean; 
     {children}
   </label>
 )
+
+// A placeholder block while something loads. It pulses unless motion is reduced.
+export const Skeleton = ({ className = '' }: { className?: string }) => (
+  <div aria-hidden className={`rounded-xl bg-raised motion-safe:animate-pulse ${className}`} />
+)

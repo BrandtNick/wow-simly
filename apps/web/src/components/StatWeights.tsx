@@ -1,19 +1,16 @@
-import { useState } from 'react'
+import { toast } from 'sonner'
 import type { StatWeights as Weights } from 'shared'
 import { Button, Panel } from '../ui.tsx'
 
-const COPIED_FOR_MS = 2000
-
 const CopyButton = ({ text }: { text: string }) => {
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    await navigator.clipboard.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), COPIED_FOR_MS)
-  }
+  const copy = () =>
+    navigator.clipboard.writeText(text).then(
+      () => toast.success('Pawn string copied'),
+      () => toast.error('Could not copy: select the text and copy it instead'),
+    )
   return (
-    <Button variant="secondary" onClick={copy} className="shrink-0">
-      {copied ? 'Copied' : 'Copy Pawn string'}
+    <Button variant="secondary" onClick={() => void copy()} className="shrink-0">
+      Copy Pawn string
     </Button>
   )
 }

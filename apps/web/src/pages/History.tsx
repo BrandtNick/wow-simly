@@ -7,7 +7,7 @@ import { getJobSummaries } from '../api.ts'
 import { classColor } from '../classes.ts'
 import { formatNumber } from '../format.ts'
 import { readHistory } from '../history.ts'
-import { Button } from '../ui.tsx'
+import { Button, Skeleton } from '../ui.tsx'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -101,7 +101,7 @@ export const History = () => {
                       </Link>
                     </td>
                     <td className="py-3 text-muted">{jobTypeLabels[entry.type]}</td>
-                    <td className="py-3 text-right">{summaries.data ? <Result summary={summary} /> : '…'}</td>
+                    <td className="py-3 text-right">{summaries.data ? <Result summary={summary} /> : <Skeleton className="ml-auto h-4 w-16 rounded-md" />}</td>
                     <td className="py-3 text-right text-muted tabular-nums">{dateFormat.format(new Date(entry.createdAt))}</td>
                   </tr>
                 )

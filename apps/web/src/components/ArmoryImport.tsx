@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import type { ImportBody } from 'shared'
 import { regions, type Region } from 'shared/options'
 import { importCharacter } from '../api.ts'
@@ -22,6 +23,7 @@ export const ArmoryImport = ({ onImport }: { onImport: (text: string) => void })
     onSuccess: ({ text }) => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ region: form.region, realm: form.realm }))
       onImport(text)
+      toast.success(`Imported ${form.name}`)
     },
   })
 

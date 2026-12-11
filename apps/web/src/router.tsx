@@ -1,5 +1,6 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Link, Outlet } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
+import { Toaster } from 'sonner'
 import { getHealth } from './api.ts'
 import { AccessGate } from './components/AccessGate.tsx'
 import { History } from './pages/History.tsx'
@@ -58,6 +59,12 @@ const rootRoute = createRootRoute({
         </AccessGate>
       </main>
       <Footer />
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          style: { background: 'var(--raised)', color: 'var(--text)', border: '1px solid var(--border-strong)', fontFamily: 'inherit' },
+        }}
+      />
     </div>
   ),
 })
