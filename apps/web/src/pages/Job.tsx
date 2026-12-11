@@ -5,6 +5,7 @@ import type { Job as JobData, JobEvent } from 'shared'
 import { jobTypeLabels } from 'shared/options'
 import { cancelJob, getJob, jobEventsUrl } from '../api.ts'
 import { classColor } from '../classes.ts'
+import { JobProgress, useFinishNotification, useJobTitle } from '../components/JobProgress.tsx'
 import { QuickSimResult } from '../components/QuickSimResult.tsx'
 import { Button, ErrorText, Panel } from '../ui.tsx'
 
@@ -47,37 +48,17 @@ const CancelButton = ({ jobId }: { jobId: string }) => {
   )
 }
 
-const queueText = (ahead: number) =>
-  ahead === 0 ? 'Starting soon' : `Waiting in queue: ${ahead} ${ahead === 1 ? 'sim' : 'sims'} ahead`
-
 const JobTitle = ({ job }: { job: JobData }) => (
-  <h1 className="text-xl font-semibold tracking-tight">
+  <h1 className="text-2xl font-semibold tracking-tight">
     <span style={{ color: classColor(job.character.className) }}>{job.character.name}</span>
     <span className="text-muted"> · {jobTypeLabels[job.type]}</span>
   </h1>
 )
 
 const Progress = ({ job }: { job: JobData }) => (
-  <div className="flex max-w-2xl flex-col gap-6">
+  <div className="flex max-w-3xl flex-col gap-6">
     <JobTitle job={job} />
-    <Panel>
-      <div className="flex flex-col gap-4">
-        <div className="flex items-baseline justify-between gap-4">
-          <p>{job.status === 'queued' ? queueText(job.ahead ?? 0) : (job.stage ?? 'Starting')}</p>
-          <p className="tabular-nums text-muted">{job.progress}%</p>
-        </div>
-        <div
-          role="progressbar"
-          aria-valuenow={job.progress}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="h-1.5 bg-raised"
-        >
-          <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${job.progress}%` }} />
-        </div>
-        <CancelButton jobId={job.id} />
-      </div>
-    </Panel>
+    <JobProgress job={job} cancel={<CancelButton jobId={job.id} />} />
   </div>
 )
 
@@ -104,6 +85,8 @@ export const Job = () => {
     refetchInterval: (query) => (query.state.data?.status === 'queued' ? 5000 : false),
   })
   useJobEvents(jobId, isActive(job))
+  useJobTitle(job)
+  useFinishNotification(job)
 
   if (error) return <ErrorText>{error.message}</ErrorText>
   if (!job) return <p className="text-muted">Loading…</p>
