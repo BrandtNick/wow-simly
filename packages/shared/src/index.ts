@@ -157,6 +157,7 @@ export type Job = {
   options: SimOptions
   items: string[] // Top Gear: selected bag and vault item keys
   drops?: DroptimizerRequest // Droptimizer: what to try, resolved when the job is created
+  input?: string // Advanced: the checked raw simc input
   progress: number
   stage?: string
   ahead?: number // queued jobs: sims that run before this one

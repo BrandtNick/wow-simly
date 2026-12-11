@@ -11,14 +11,18 @@ export const characterLines = (character: Character): string[] =>
     ...Object.entries(character.gear).map(([slot, item]) => `${slot}=${item}`),
   ].filter((line) => typeof line === 'string')
 
+export const optionLines = (options: SimOptions): string[] => [
+  `fight_style=${options.fightStyle}`,
+  `max_time=${options.maxTime}`,
+  `desired_targets=${options.targets}`,
+  `target_error=${options.targetError}`,
+]
+
 // Output options (json2, html, threads) are passed as arguments by the runner.
 // extra: lines for the sim type, e.g. scale factors or profilesets.
 export const buildProfile = (character: Character, options: SimOptions, extra: string[] = []): string =>
-  [
-    ...characterLines(character),
-    `fight_style=${options.fightStyle}`,
-    `max_time=${options.maxTime}`,
-    `desired_targets=${options.targets}`,
-    `target_error=${options.targetError}`,
-    ...extra,
-  ].join('\n') + '\n'
+  [...characterLines(character), ...optionLines(options), ...extra].join('\n') + '\n'
+
+// Advanced mode: the form options first, so lines in the input override them.
+export const advancedProfile = (input: string, options: SimOptions): string =>
+  [...optionLines(options), input].join('\n') + '\n'

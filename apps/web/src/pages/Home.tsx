@@ -94,6 +94,7 @@ export const Home = () => {
     statweights: true,
     topgear: combos > 1 && combos <= maxCombos,
     droptimizer: drops !== null,
+    advanced: true,
   }
   const canRun = parsed.data && !run.isPending && ready[simType.type]
 

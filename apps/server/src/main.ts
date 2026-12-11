@@ -50,7 +50,17 @@ await app.register(gamedataRoutes({ instances }))
 const { BLIZZARD_CLIENT_ID: clientId, BLIZZARD_CLIENT_SECRET: clientSecret, BLIZZARD_REGION: region } = config
 const apiKey = clientId && clientSecret ? `${clientId}:${clientSecret}` : null
 await app.register(armoryRoutes({ simcPath: config.SIMC_PATH, apiKey }))
-await app.register(jobRoutes({ jobs, instances, settings, events, simcTag: config.SIMC_TAG, reportsDir: config.REPORTS_DIR }))
+await app.register(
+  jobRoutes({
+    jobs,
+    instances,
+    settings,
+    events,
+    simcTag: config.SIMC_TAG,
+    reportsDir: config.REPORTS_DIR,
+    advanced: config.ACCESS_TOKEN !== undefined,
+  }),
+)
 
 // In dev the Vite server serves the web app, so there is no build to serve.
 if (existsSync(config.WEB_DIST)) {

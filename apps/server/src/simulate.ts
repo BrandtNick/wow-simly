@@ -1,7 +1,7 @@
 import type { QuickSimResult } from 'shared'
 import { buildCombos, type Combo } from 'shared/gear'
 import type { JobDoc } from './jobs.ts'
-import { buildProfile } from './simc/profile.ts'
+import { advancedProfile, buildProfile } from './simc/profile.ts'
 import { dropProfilesetLines, parseDroptimizer } from './simc/droptimizer.ts'
 import { PARALLEL_PROFILESETS } from './simc/profilesets.ts'
 import { profilesetCount, profilesetLines, rankCombos, toTopGearCombo } from './simc/topgear.ts'
@@ -77,6 +77,7 @@ const simulateType = async (job: JobDoc, simc: Simc) => {
   const { sim } = simc
   if (type === 'topgear') return topGear(job, simc)
   if (type === 'droptimizer') return droptimizer(job, simc)
+  if (type === 'advanced') return { json: await sim(advancedProfile(job.input ?? '', options), { html: true }) }
   if (type === 'statweights') {
     const json = await sim(buildProfile(character, options, statWeightLines(character)), { html: true })
     return { json, statWeights: parseStatWeights(json, character) }

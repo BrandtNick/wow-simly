@@ -15,7 +15,7 @@ export const regions = ['us', 'eu', 'kr', 'tw'] as const
 
 export type Region = (typeof regions)[number]
 
-export const jobTypes = ['quick', 'statweights', 'topgear', 'droptimizer'] as const
+export const jobTypes = ['quick', 'statweights', 'topgear', 'droptimizer', 'advanced'] as const
 
 export type JobType = (typeof jobTypes)[number]
 
@@ -24,6 +24,7 @@ export const jobTypeLabels: Record<JobType, string> = {
   statweights: 'Stat Weights',
   topgear: 'Top Gear',
   droptimizer: 'Droptimizer',
+  advanced: 'Advanced',
 }
 
 // Droptimizer: where an item drops sets its item level (see Settings).

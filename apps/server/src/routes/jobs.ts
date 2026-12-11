@@ -20,6 +20,7 @@ import { findInstance, type Instances } from '../gamedata.ts'
 import { cancelJob, countAhead, createJob, findJob, toJob, type Jobs } from '../jobs.ts'
 import { reportPath } from '../runner.ts'
 import { parseAddonString } from '../simc/addon.ts'
+import { checkAdvanced } from '../simc/advanced.ts'
 import { dropCandidates } from '../simc/droptimizer.ts'
 import { getSettings, type SettingsCollection } from '../settings.ts'
 import { apiError } from './errors.ts'
@@ -31,6 +32,7 @@ type Deps = {
   events: EventEmitter
   simcTag: string
   reportsDir: string
+  advanced: boolean // Advanced mode is on (the server has an access token)
 }
 
 const JobParams = z.object({ id: z.uuid() })
@@ -46,9 +48,9 @@ const topGearError = (character: Character, items: string[]) => {
   return null
 }
 
-type Selection = { error: string } | { items: string[]; drops?: DroptimizerRequest }
+type Selection = { error: string } | { items: string[]; drops?: DroptimizerRequest; input?: string }
 
-export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsDir }: Deps) => async (app: FastifyInstance) => {
+export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsDir, advanced }: Deps) => async (app: FastifyInstance) => {
   const droptimizerSelection = async (character: Character, drops: CreateJobBody['drops']): Promise<Selection> => {
     if (!drops) return { error: 'Pick a raid or dungeon' }
     const instance = await findInstance(instances, drops.instanceId)
@@ -64,8 +66,16 @@ export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsD
     return { items: [], drops: { instance: instance.name, difficulty: drops.difficulty, itemLevel, candidates } }
   }
 
+  // Raw input runs only behind an access token (PLAN 12).
+  const advancedSelection = (text: string): Selection => {
+    if (!advanced) return { error: 'Advanced mode needs an ACCESS_TOKEN on the server' }
+    const errors = checkAdvanced(text)
+    return errors.length > 0 ? { error: errors.join('\n') } : { items: [], input: text }
+  }
+
   const selection = async (body: CreateJobBody, character: Character): Promise<Selection> => {
     if (body.type === 'droptimizer') return droptimizerSelection(character, body.drops)
+    if (body.type === 'advanced') return advancedSelection(body.text)
     if (body.type !== 'topgear') return { items: [] }
     const items = body.items ?? []
     const error = topGearError(character, items)

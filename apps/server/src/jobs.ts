@@ -18,6 +18,7 @@ type NewJob = {
   options: SimOptions
   items: string[]
   drops?: DroptimizerRequest
+  input?: string
   simcTag: string
 }
 
