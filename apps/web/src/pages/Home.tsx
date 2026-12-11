@@ -3,9 +3,9 @@ import { CodeXml, Gem, Layers, Scale, Zap, type LucideIcon } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { Character, SimOptions } from 'shared'
-import { countTopGear, defaultTopGearSetup, maxCombos, type TopGearSetup } from 'shared/gear'
+import { countTopGear, defaultTopGearSetup, expandItems, maxCombos, type TopGearSetup } from 'shared/gear'
 import { defaultSimOptions, fightStyles, jobTypeLabels, jobTypes, type FightStyle, type JobType } from 'shared/options'
-import { createJob, getSession, parseSimc } from '../api.ts'
+import { createJob, getCatalog, getSession, parseSimc } from '../api.ts'
 import { classColor, classLabels } from '../classes.ts'
 import { ArmoryImport } from '../components/ArmoryImport.tsx'
 import { DropPicker, type DropChoice } from '../components/DropPicker.tsx'
@@ -143,10 +143,11 @@ export const Home = () => {
   const navigate = useNavigate()
   // Read once: the list only changes when a sim starts, which leaves this page.
   const [recent] = useState(readRecent)
-  // A new character makes the Top Gear selection meaningless.
+  // A new character makes the Top Gear selection and item copies meaningless.
   const changeText = (value: string) => {
     setText(value)
     setSelected(new Set())
+    setTopGear((current) => ({ ...current, upgrades: {}, addSockets: [], catalyst: [] }))
   }
   const setOption = (patch: Partial<SimOptions>) => setOptions((current) => ({ ...current, ...patch }))
   const toggleItem = (key: string) =>
@@ -190,7 +191,11 @@ export const Home = () => {
     },
   })
 
-  const combos = parsed.data ? countTopGear(parsed.data.character.items, selected, topGear) : 0
+  const catalog = useQuery({ queryKey: ['catalog'], queryFn: getCatalog, staleTime: Infinity })
+  const character = parsed.data?.character
+  // With Top Gear's copies (upgrades, sockets, tier), as the server will build them.
+  const gear = character && catalog.data ? expandItems(character.items, topGear, catalog.data, character.className) : character?.items
+  const combos = gear ? countTopGear(gear, selected, topGear) : 0
   // The server offers Advanced mode only behind an access token.
   const session = useQuery({ queryKey: ['session'], queryFn: getSession })
   const types = simTypes.filter(({ type }) => type !== 'advanced' || session.data?.required)
@@ -285,7 +290,16 @@ export const Home = () => {
           )}
           {parsed.data && simType === 'topgear' && (
             <div className="2xl:col-span-2">
-              <ItemPicker items={parsed.data.character.items} selected={selected} onToggle={toggleItem} combos={combos} />
+              <ItemPicker
+                items={parsed.data.character.items}
+                selected={selected}
+                onToggle={toggleItem}
+                combos={combos}
+                setup={topGear}
+                onSetupChange={setTopGear}
+                catalog={catalog.data}
+                className={parsed.data.character.className}
+              />
             </div>
           )}
           {parsed.data && simType === 'topgear' && (

@@ -1,12 +1,20 @@
-import type { GearItem } from 'shared'
-import { gearGroups, groupItems, maxCombos } from 'shared/gear'
+import type { Catalog, GearItem } from 'shared'
+import { canAddSocket, gearGroups, groupItems, maxCombos, tierPiece, upgradeTrack, type TopGearSetup } from 'shared/gear'
 import { formatNumber } from '../format.ts'
 import { Panel, ToggleChip } from '../ui.tsx'
 import { itemId } from '../wowhead.ts'
 import { ItemLink } from './ItemLink.tsx'
 
-// combos: every combination Top Gear would run, gem and enchant variants included.
-type Props = { items: GearItem[]; selected: ReadonlySet<string>; onToggle: (key: string) => void; combos: number }
+type Props = {
+  items: GearItem[] // the character's own items, without copies
+  selected: ReadonlySet<string>
+  onToggle: (key: string) => void
+  combos: number // every combination Top Gear would run, copies and variants included
+  setup: TopGearSetup
+  onSetupChange: (setup: TopGearSetup) => void
+  catalog?: Catalog
+  className: string
+}
 
 type ChipProps = { item: GearItem; active: boolean; pieces: number[]; onToggle?: () => void }
 
@@ -28,13 +36,69 @@ const ItemChip = ({ item, active, pieces, onToggle }: ChipProps) => (
   </ToggleChip>
 )
 
-export const ItemPicker = ({ items, selected, onToggle, combos }: Props) => {
-  const groups = gearGroups
-    .map((group) => ({ group, items: groupItems(items, group) }))
-    .filter(({ items }) => items.some((item) => item.source !== 'equipped'))
+const toggled = (list: string[] = [], key: string) => (list.includes(key) ? list.filter((entry) => entry !== key) : [...list, key])
+
+const controlClass = 'h-7 rounded-md border border-border-strong bg-bg px-2 text-sm text-muted transition-colors hover:text-text'
+const toggleClass = (on: boolean) => `${controlClass} ${on ? 'border-accent text-accent' : ''}`
+
+// Raidbots-style extras for one item: try it upgraded, with a socket, or as a tier piece.
+const ItemExtras = ({ item, setup, onSetupChange, catalog, className }: { item: GearItem } & Omit<Props, 'items' | 'selected' | 'onToggle' | 'combos'> & { catalog: Catalog }) => {
+  const track = upgradeTrack(item, catalog)
+  const higher = track ? track.ranks.map((_, index) => index + 1).filter((rank) => rank > track.rank) : []
+  const socket = canAddSocket(item, catalog)
+  const tier = tierPiece(item, className, catalog)
+  if (higher.length === 0 && !socket && !tier) return null
+  const upgrade = setup.upgrades?.[item.key]
+  return (
+    <span className="flex items-center gap-1">
+      {track && higher.length > 0 && (
+        <select
+          aria-label={`Upgrade ${item.name}`}
+          value={upgrade ?? ''}
+          onChange={(event) => {
+            const { [item.key]: _, ...rest } = setup.upgrades ?? {}
+            onSetupChange({ ...setup, upgrades: event.target.value ? { ...rest, [item.key]: Number(event.target.value) } : rest })
+          }}
+          className={toggleClass(upgrade !== undefined)}
+        >
+          <option value="">Upgrade</option>
+          {higher.map((rank) => (
+            <option key={rank} value={rank}>
+              {track.name} {rank}/{track.ranks.length}
+            </option>
+          ))}
+        </select>
+      )}
+      {socket && (
+        <button
+          type="button"
+          aria-pressed={setup.addSockets?.includes(item.key) ?? false}
+          onClick={() => onSetupChange({ ...setup, addSockets: toggled(setup.addSockets, item.key) })}
+          className={toggleClass(setup.addSockets?.includes(item.key) ?? false)}
+        >
+          + Socket
+        </button>
+      )}
+      {tier && (
+        <button
+          type="button"
+          title={`Try as ${tier.name}`}
+          aria-pressed={setup.catalyst?.includes(item.key) ?? false}
+          onClick={() => onSetupChange({ ...setup, catalyst: toggled(setup.catalyst, item.key) })}
+          className={toggleClass(setup.catalyst?.includes(item.key) ?? false)}
+        >
+          Tier
+        </button>
+      )}
+    </span>
+  )
+}
+
+export const ItemPicker = ({ items, selected, onToggle, combos, setup, onSetupChange, catalog, className }: Props) => {
+  // Every group shows: equipped items can be upgraded, socketed or turned into tier too.
+  const groups = gearGroups.map((group) => ({ group, items: groupItems(items, group) })).filter(({ items }) => items.length > 0)
   const pieces = items.filter((item) => item.source === 'equipped').map((item) => itemId(item.item))
 
-  if (groups.length === 0) return <p className="text-muted">No bag or vault items in this export.</p>
   return (
     <Panel
       title="Items to try"
@@ -48,24 +112,26 @@ export const ItemPicker = ({ items, selected, onToggle, combos }: Props) => {
         {groups.map(({ group, items }) => (
           <div key={group.id} className="grid gap-2 border-b border-border pb-3 sm:grid-cols-[7rem_1fr]">
             <p className="pt-1.5 text-muted">{group.label}</p>
-            <div className="flex flex-wrap gap-2">
-              {items.map((item) =>
-                item.source === 'equipped' ? (
-                  <ItemChip key={item.key} item={item} pieces={pieces} active />
-                ) : (
-                  <ItemChip
-                  key={item.key}
-                  item={item}
-                  pieces={pieces}
-                  active={selected.has(item.key)}
-                  onToggle={() => onToggle(item.key)}
-                />
-                ),
-              )}
+            <div className="flex flex-wrap gap-x-3 gap-y-2">
+              {items.map((item) => (
+                <span key={item.key} className="flex flex-wrap items-center gap-1.5">
+                  {item.source === 'equipped' ? (
+                    <ItemChip item={item} pieces={pieces} active />
+                  ) : (
+                    <ItemChip item={item} pieces={pieces} active={selected.has(item.key)} onToggle={() => onToggle(item.key)} />
+                  )}
+                  {catalog && (
+                    <ItemExtras item={item} setup={setup} onSetupChange={onSetupChange} catalog={catalog} className={className} />
+                  )}
+                </span>
+              ))}
             </div>
           </div>
         ))}
-        <p className="text-xs text-faint">Equipped items are always included. A two-hander is tried without an off hand.</p>
+        <p className="text-xs text-faint">
+          Equipped items are always included. A two-hander is tried without an off hand. Upgrade, + Socket and Tier try a
+          copy of the item next to it.
+        </p>
       </div>
     </Panel>
   )

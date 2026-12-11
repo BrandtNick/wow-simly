@@ -37,6 +37,7 @@ export const TopGear = ({ combos, tried, items }: Props) => {
                     <span key={slot}>
                       <span className="text-xs text-faint tabular-nums">{item?.itemLevel || ''}</span>{' '}
                       {item ? <ItemLink item={item.item} name={item.name} pieces={pieces} /> : key}
+                      {item?.derived && <span className="ml-1.5 rounded-md bg-raised px-1.5 text-sm text-muted">{item.derived}</span>}
                       <span className="text-faint"> · {slot.replace('_', ' ')}</span>
                     </span>
                   )
