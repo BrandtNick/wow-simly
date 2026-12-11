@@ -106,3 +106,24 @@ html {
     cursor: not-allowed;
   }
 }
+
+/* In-game item quality frames on Wowhead's icons. Wowhead marks each link
+   q0-q7; its icon span holds the image (ins) inset in a grey frame (del).
+   The frame gives way to a dark gap and the quality ring, inside the span so rows that clip keep it. */
+a[data-wowhead][class*='q'] > span[class^='icon'] > del {
+  display: none;
+}
+a[data-wowhead][class*='q'] > span[class^='icon'] > ins {
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.8),
+    0 0 0 2.5px var(--quality, transparent);
+}
+a.q0 { --quality: #9d9d9d; }
+a.q1 { --quality: #d6d6d6; }
+a.q2 { --quality: #1eff00; }
+a.q3 { --quality: #0070dd; }
+a.q4 { --quality: #a335ee; }
+a.q5 { --quality: #ff8000; }
+a.q6 { --quality: #e6cc80; }
+a.q7 { --quality: #00ccff; }
