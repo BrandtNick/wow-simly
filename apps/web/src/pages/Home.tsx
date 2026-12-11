@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CodeXml, Gem, Layers, Scale, Zap, type LucideIcon } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { Character, SimOptions } from 'shared'
 import { countCombos, maxCombos } from 'shared/gear'
-import { defaultSimOptions, fightStyles, jobTypeLabels, type FightStyle, type JobType } from 'shared/options'
+import { defaultSimOptions, fightStyles, jobTypeLabels, jobTypes, type FightStyle, type JobType } from 'shared/options'
 import { createJob, getSession, parseSimc } from '../api.ts'
 import { classColor, classLabels } from '../classes.ts'
 import { ArmoryImport } from '../components/ArmoryImport.tsx'
@@ -14,6 +14,7 @@ import { ItemPicker } from '../components/ItemPicker.tsx'
 import { titleCase } from '../format.ts'
 import { addToHistory } from '../history.ts'
 import { Button, ErrorText, Field, Panel, Segmented, fieldClass } from '../ui.tsx'
+import { usePersistentState } from '../usePersistentState.ts'
 
 const precisions = [
   { label: 'Fast', value: 0.5 },
@@ -122,9 +123,15 @@ const CharacterPanel = ({ character, warnings }: { character: Character; warning
 }
 
 export const Home = () => {
-  const [simType, setSimType] = useState<JobType>('topgear')
-  const [text, setText] = useState('')
-  const [options, setOptions] = useState<SimOptions>(defaultSimOptions)
+  // The character, sim type and settings are remembered in this browser.
+  const [simType, setSimType] = usePersistentState<JobType>('sim.type', (stored) =>
+    jobTypes.includes(stored as JobType) ? (stored as JobType) : 'topgear',
+  )
+  const [text, setText] = usePersistentState('sim.text', (stored) => (typeof stored === 'string' ? stored : ''))
+  const [options, setOptions] = usePersistentState<SimOptions>('sim.options', (stored) => ({
+    ...defaultSimOptions,
+    ...(typeof stored === 'object' ? stored : {}),
+  }))
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [drops, setDrops] = useState<DropChoice | null>(null)
   const navigate = useNavigate()
@@ -178,6 +185,15 @@ export const Home = () => {
     advanced: true,
   }
   const canRun = parsed.data && !run.isPending && ready[simType]
+
+  // Ctrl+Enter (Cmd+Enter on a Mac) runs from anywhere on the page.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && canRun) run.mutate()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [canRun, run])
 
   return (
     <div className="flex flex-col gap-6">
@@ -287,7 +303,16 @@ export const Home = () => {
               <Button disabled={!canRun} onClick={() => run.mutate()} className="h-11 w-full text-base">
                 {run.isPending ? 'Starting…' : `Run ${jobTypeLabels[simType]}`}
               </Button>
-              {!parsed.data && <p className="text-xs text-faint">Paste or import a character first.</p>}
+              <p className="text-xs text-faint">
+                {parsed.data ? (
+                  <>
+                    or press <kbd className="rounded border border-border-strong px-1 font-sans">Ctrl</kbd> +{' '}
+                    <kbd className="rounded border border-border-strong px-1 font-sans">Enter</kbd>
+                  </>
+                ) : (
+                  'Paste or import a character first.'
+                )}
+              </p>
               {run.isError && <ErrorText>{run.error.message}</ErrorText>}
             </div>
           </Panel>
