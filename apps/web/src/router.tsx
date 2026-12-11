@@ -1,13 +1,12 @@
-import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Link, Outlet } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
 import { getHealth } from './api.ts'
 import { AccessGate } from './components/AccessGate.tsx'
+import { Header } from './Header.tsx'
 import { History } from './pages/History.tsx'
 import { Home } from './pages/Home.tsx'
 import { Settings } from './pages/Settings.tsx'
-import { Logo } from './Logo.tsx'
-import { ThemeToggle } from './ThemeToggle.tsx'
 
 const Footer = () => {
   const { data, isError } = useQuery({ queryKey: ['health'], queryFn: getHealth })
@@ -26,33 +25,10 @@ const Footer = () => {
   )
 }
 
-const navClass = 'rounded-lg px-2 py-1.5 sm:px-3 text-muted transition-colors hover:bg-raised hover:text-text [&.active]:bg-raised [&.active]:text-text'
-
 const rootRoute = createRootRoute({
   component: () => (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-10 border-b border-border bg-bg/95 backdrop-blur-sm">
-        <div className="flex h-16 items-center gap-3 px-4 sm:gap-8 sm:px-6 lg:px-10">
-          <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <Logo />
-            <span className="hidden font-display text-xl min-[420px]:inline">Simly</span>
-          </Link>
-          <nav className="flex gap-0.5 sm:gap-1">
-            <Link to="/" className={navClass} activeOptions={{ exact: true }}>
-              Sim
-            </Link>
-            <Link to="/history" className={navClass}>
-              History
-            </Link>
-            <Link to="/settings" className={navClass}>
-              Settings
-            </Link>
-          </nav>
-          <div className="ml-auto">
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+      <Header />
       <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         <AccessGate>
           <Outlet />
