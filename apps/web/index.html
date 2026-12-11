@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>wow-sim</title>
+    <title>Simly</title>
+    <link id="favicon" rel="icon" type="image/svg+xml" href="/favicon-fel.svg" />
     <!-- Item tooltips and icons, as on Raidbots: wowhead.com/tooltips -->
     <script>
       const whTooltips = { colorLinks: true, iconizeLinks: true, renameLinks: false, iconSize: 'small' }
@@ -11,6 +12,7 @@
     <script src="https://wow.zamimg.com/js/tooltips.js" async></script>
     <script>
       document.documentElement.dataset.theme = localStorage.getItem('theme') === 'void' ? 'void' : 'fel'
+      document.getElementById('favicon').href = `/favicon-${document.documentElement.dataset.theme}.svg`
     </script>
   </head>
   <body>

@@ -5,6 +5,7 @@ import { AccessGate } from './components/AccessGate.tsx'
 import { History } from './pages/History.tsx'
 import { Home } from './pages/Home.tsx'
 import { Settings } from './pages/Settings.tsx'
+import { Logo } from './Logo.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
 
 const Footer = () => {
@@ -32,8 +33,8 @@ const rootRoute = createRootRoute({
       <header className="sticky top-0 z-10 border-b border-border bg-bg/95 backdrop-blur-sm">
         <div className="flex h-16 items-center gap-8 px-6 lg:px-10">
           <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span aria-hidden className="size-3 rotate-45 rounded-[3px] bg-accent" />
-            wow-sim
+            <Logo />
+            <span className="text-lg">Simly</span>
           </Link>
           <nav className="flex gap-1">
             <Link to="/" className={navClass} activeOptions={{ exact: true }}>

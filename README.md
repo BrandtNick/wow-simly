@@ -1,4 +1,4 @@
-# wow-sim
+# Simly
 
 Self-hosted WoW simulator on [SimulationCraft](https://github.com/simulationcraft/simc).
 Fastify server (also runs `simc`) + React web app + MongoDB.

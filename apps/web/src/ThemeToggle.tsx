@@ -11,8 +11,10 @@ const themes: { id: Theme; label: string; swatch: string }[] = [
 // index.html sets data-theme before first paint; this only reads and changes it.
 const currentTheme = (): Theme => (document.documentElement.dataset.theme === 'void' ? 'void' : 'fel')
 
+// The favicon follows the theme too (public/favicon-<theme>.svg).
 const applyTheme = (theme: Theme) => {
   document.documentElement.dataset.theme = theme
+  document.querySelector<HTMLLinkElement>('#favicon')?.setAttribute('href', `/favicon-${theme}.svg`)
   localStorage.setItem('theme', theme)
 }
 
