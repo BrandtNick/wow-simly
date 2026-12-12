@@ -1,108 +1,26 @@
 import { useEffect, useState } from 'react'
-import { CodeXml, Eraser, Gem, Layers, RotateCcw, Scale, Zap, type LucideIcon } from 'lucide-react'
+import { Eraser, RotateCcw } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import type { Character, SimOptions } from 'shared'
 import { countSingleChecks, countTopGear, defaultTopGearSetup, expandItems, maxCombos, maxSingleChecks, type TopGearSetup } from 'shared/gear'
-import { defaultSimOptions, fightStyles, jobTypeLabels, jobTypes, type FightStyle, type JobType } from 'shared/options'
+import { defaultSimOptions, jobTypeLabels, jobTypes, type JobType } from 'shared/options'
 import { createJob, getCatalog, getSession, parseSimc } from '../api.ts'
 import { characterLine, classColor } from '../classes.ts'
-import { ArmoryImport } from '../components/ArmoryImport.tsx'
 import { DropPicker, type DropChoice } from '../components/DropPicker.tsx'
 import { GearList, equippedLevels } from '../components/GearList.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
+import { SimSettings } from '../components/SimSettings.tsx'
+import { SimTypeCards, simTypes } from '../components/SimTypeCards.tsx'
+import { SimcInput } from '../components/SimcInput.tsx'
 import { TopGearOptions } from '../components/TopGearOptions.tsx'
 import { formatNumber, plural } from '../format.ts'
 import { addToHistory } from '../history.ts'
 import { toggled } from '../list.ts'
 import { addRecent, readRecent } from '../recent.ts'
-import { Button, ErrorText, Field, Panel, Segmented, fieldClass } from '../ui.tsx'
+import { Button, ErrorText, Panel } from '../ui.tsx'
 import { usePersistentState } from '../usePersistentState.ts'
-
-const precisions = [
-  { label: 'Fast', value: 0.5 },
-  { label: 'Normal', value: 0.2 },
-  { label: 'High', value: 0.1 },
-]
-
-// Top Gear first: it is what most people come for.
-const simTypes: { type: JobType; icon: LucideIcon; short: string; hint: string }[] = [
-  {
-    type: 'topgear',
-    icon: Layers,
-    short: 'Your best mix of items',
-    hint: 'Tries combinations of your equipped, bag and vault items. Paste a /simc export to include bags and vault.',
-  },
-  { type: 'quick', icon: Zap, short: 'Your DPS in the gear you wear', hint: 'A single sim of your character as it is.' },
-  {
-    type: 'droptimizer',
-    icon: Gem,
-    short: 'Upgrades from a raid or dungeon',
-    hint: 'Sims every drop that fits you, at the item level of the chosen difficulty.',
-  },
-  {
-    type: 'statweights',
-    icon: Scale,
-    short: 'What each stat is worth to you',
-    hint: 'How much DPS each stat point is worth, with a Pawn string. About 6× slower than a Quick Sim.',
-  },
-  {
-    type: 'advanced',
-    icon: CodeXml,
-    short: 'Your own SimC input',
-    hint: 'Add an action list or options; lines you add override the settings. Options that read or write files, use the network or set threads are refused.',
-  },
-]
-
-const SimTypeCards = ({
-  types,
-  value,
-  onChange,
-}: {
-  types: typeof simTypes
-  value: JobType
-  onChange: (type: JobType) => void
-}) => (
-  // Phones get small tiles (icon and name); the hint below says what the chosen one does.
-  <div role="radiogroup" aria-label="Sim type" className="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 2xl:grid-cols-5">
-    {types.map(({ type, icon: Icon, short }) => {
-      const active = type === value
-      return (
-        <button
-          key={type}
-          type="button"
-          role="radio"
-          aria-checked={active}
-          onClick={() => onChange(type)}
-          className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center transition active:scale-[0.99] sm:flex-row sm:gap-3 sm:p-3 sm:text-left ${
-            active
-              ? 'border-accent bg-[color-mix(in_oklab,var(--accent)_8%,var(--surface))]'
-              : 'border-border bg-surface hover:border-border-strong hover:bg-raised'
-          }`}
-        >
-          <span
-            className={`grid size-9 shrink-0 place-items-center rounded-lg transition-colors sm:size-11 ${
-              active ? 'bg-accent text-accent-ink' : 'bg-[color-mix(in_oklab,var(--accent)_12%,transparent)] text-accent'
-            }`}
-          >
-            <Icon aria-hidden className="size-5" strokeWidth={1.75} />
-          </span>
-          <span className="flex min-w-0 flex-col">
-            <span className="font-display text-sm leading-tight font-semibold sm:text-base">{jobTypeLabels[type]}</span>
-            <span className="hidden text-muted sm:block">{short}</span>
-          </span>
-        </button>
-      )
-    })}
-  </div>
-)
-
-// Exports and armory imports start with a comment naming the character (and when it was exported).
-const inputSummary = (text: string) => {
-  const first = text.trimStart().split('\n')[0] ?? ''
-  return first.startsWith('#') ? first.replace(/^#\s*/, '') : `${text.trim().split('\n').length} lines`
-}
 
 const CharacterPanel = ({ character, warnings, wide }: { character: Character; warnings: string[]; wide: boolean }) => {
   const levels = equippedLevels(character.items)
@@ -128,6 +46,26 @@ const CharacterPanel = ({ character, warnings, wide }: { character: Character; w
     </Panel>
   )
 }
+
+// One line on what Run would do, for the run bar.
+const summarize = ({ character, simType, combos, singles, hasDrops }: Summary) => {
+  if (!character) return 'Paste or import a character first.'
+  if (simType === 'topgear') return `${formatNumber(combos)} ${plural(combos, 'combination')}${singles > 0 ? ' · Smart' : ''}`
+  if (simType === 'droptimizer' && !hasDrops) return 'Pick a raid or dungeon.'
+  return character.name
+}
+type Summary = { character?: Character; simType: JobType; combos: number; singles: number; hasDrops: boolean }
+
+// Below xl the settings card is not beside the page, so the run button rides along at the bottom.
+const RunBar = ({ summary, error, label, disabled, onRun }: RunBarProps) => (
+  <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-4 border-t border-border bg-bg/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10 xl:hidden">
+    <p className={`min-w-0 truncate ${error ? 'text-danger' : 'text-muted'}`}>{error ?? summary}</p>
+    <Button disabled={disabled} onClick={onRun} className="shrink-0">
+      {label}
+    </Button>
+  </div>
+)
+type RunBarProps = { summary: string; error?: string; label: string; disabled: boolean; onRun: () => void }
 
 export const Home = () => {
   // The character, sim type, settings and picks are remembered in this browser,
@@ -237,34 +175,9 @@ export const Home = () => {
   }
   const canRun = parsed.data && !run.isPending && ready[simType]
   const runLabel = run.isPending ? 'Starting…' : `Run ${jobTypeLabels[simType]}`
-  const runSummary = !parsed.data
-    ? 'Paste or import a character first.'
-    : simType === 'topgear'
-      ? `${formatNumber(combos)} ${plural(combos, 'combination')}${singles > 0 ? ' · Smart' : ''}`
-      : simType === 'droptimizer' && !drops
-        ? 'Pick a raid or dungeon.'
-        : parsed.data.character.name
+  const runSummary = summarize({ character, simType, combos, singles, hasDrops: drops !== null })
   // Once a character is in, the input folds to one line. Advanced edits the input, so it stays open.
   const folded = Boolean(parsed.data) && !advanced && !editing
-  const recentChips = recent.length > 0 && (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-muted">Recent</span>
-      {recent.map((character) => (
-        <button
-          key={`${character.name}-${character.realm}`}
-          type="button"
-          onClick={() => changeText(character.text)}
-          aria-pressed={character.text === text}
-          title={character.realm ? `${character.name} · ${character.realm}` : character.name}
-          className="rounded-lg border border-border-strong px-2.5 py-1 font-medium transition-colors hover:bg-raised aria-pressed:border-accent aria-pressed:bg-raised"
-          style={{ color: classColor(character.className) }}
-        >
-          {character.name}
-        </button>
-      ))}
-    </div>
-  )
-
   // Ctrl+Enter (Cmd+Enter on a Mac) runs from anywhere on the page.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -298,52 +211,17 @@ export const Home = () => {
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid items-start gap-6 2xl:grid-cols-2">
-          {folded ? (
-            <div className="2xl:col-span-2">
-              <Panel>
-                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <h2 className="text-lg font-semibold">SimC input</h2>
-                    <p className="truncate text-muted">{inputSummary(text)}</p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                    {recentChips}
-                    <Button variant="secondary" onClick={() => setEditing(true)}>
-                      Edit input
-                    </Button>
-                  </div>
-                </div>
-              </Panel>
-            </div>
-          ) : (
-            <Panel
-              title="SimC input"
-              aside={
-                parsed.data && !advanced ? (
-                  <Button variant="secondary" className="h-9" onClick={() => setEditing(false)}>
-                    Done
-                  </Button>
-                ) : (
-                  <>
-                    In game, type <code className="font-mono text-text">/simc</code> and paste the export
-                  </>
-                )
-              }
-            >
-              <div className="flex flex-col gap-4">
-                {recentChips}
-                <textarea
-                  value={text}
-                  onChange={(event) => changeText(event.target.value)}
-                  placeholder='warrior="Name" ...'
-                  spellCheck={false}
-                  aria-label="SimC input"
-                  className={`${fieldClass} ${advanced ? 'h-[36rem]' : 'h-80'} resize-y py-2 font-mono text-xs leading-relaxed`}
-                />
-                <ArmoryImport onImport={changeText} />
-              </div>
-            </Panel>
-          )}
+          <div className={folded ? '2xl:col-span-2' : undefined}>
+            <SimcInput
+              text={text}
+              onChange={changeText}
+              recent={recent}
+              folded={folded}
+              canFold={Boolean(parsed.data) && !advanced}
+              tall={advanced}
+              onEditingChange={setEditing}
+            />
+          </div>
 
           {parsed.isError && <ErrorText>{parsed.error.message}</ErrorText>}
           {parsed.data ? (
@@ -369,74 +247,33 @@ export const Home = () => {
             </div>
           )}
           {parsed.data && simType === 'topgear' && (
-            <div className="2xl:col-span-2">
-              <ItemPicker
-                items={parsed.data.character.items}
-                selected={selected}
-                onToggle={toggleItem}
-                combos={combos}
-                singles={singles}
-                setup={topGear}
-                onSetupChange={setTopGear}
-                catalog={catalog.data}
-                characterClass={parsed.data.character.className}
-              />
-            </div>
-          )}
-          {parsed.data && simType === 'topgear' && catalog.data && (
-            <div className="2xl:col-span-2">
-              <TopGearOptions catalog={catalog.data} character={parsed.data.character} setup={topGear} onChange={setTopGear} />
-            </div>
+            <>
+              <div className="2xl:col-span-2">
+                <ItemPicker
+                  items={parsed.data.character.items}
+                  selected={selected}
+                  onToggle={toggleItem}
+                  combos={combos}
+                  singles={singles}
+                  setup={topGear}
+                  onSetupChange={setTopGear}
+                  catalog={catalog.data}
+                  characterClass={parsed.data.character.className}
+                />
+              </div>
+              {catalog.data && (
+                <div className="2xl:col-span-2">
+                  <TopGearOptions catalog={catalog.data} character={parsed.data.character} setup={topGear} onChange={setTopGear} />
+                </div>
+              )}
+            </>
           )}
         </div>
 
         <aside className="motion-safe:transition-[top] xl:sticky xl:top-[calc(var(--header-height)+1rem)]">
           <Panel title="Settings">
             <div className="flex flex-col gap-4">
-              <Field label="Fight style">
-                <select
-                  value={options.fightStyle}
-                  onChange={(event) => setOption({ fightStyle: event.target.value as FightStyle })}
-                  className={fieldClass}
-                >
-                  {fightStyles.map((style) => (
-                    <option key={style}>{style}</option>
-                  ))}
-                </select>
-              </Field>
-              <div className="grid grid-cols-2 gap-3">
-                {/* Shown in minutes; the sim takes seconds. */}
-                <Field label="Length (min)">
-                  <input
-                    type="number"
-                    min={0.5}
-                    max={15}
-                    step={0.5}
-                    value={options.maxTime / 60}
-                    onChange={(event) => setOption({ maxTime: Math.round(Number(event.target.value) * 60) })}
-                    className={`${fieldClass} tabular-nums`}
-                  />
-                </Field>
-                <Field label="Targets">
-                  <input
-                    type="number"
-                    min={1}
-                    max={20}
-                    value={options.targets}
-                    onChange={(event) => setOption({ targets: Number(event.target.value) })}
-                    className={`${fieldClass} tabular-nums`}
-                  />
-                </Field>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-muted">Precision</span>
-                <Segmented
-                  label="Precision"
-                  options={precisions.map(({ label, value }) => ({ value: String(value), label }))}
-                  value={String(options.targetError)}
-                  onChange={(value) => setOption({ targetError: Number(value) })}
-                />
-              </div>
+              <SimSettings options={options} onChange={setOption} />
               <Button disabled={!canRun} onClick={() => run.mutate()} className="hidden h-11 w-full text-base xl:block">
                 {runLabel}
               </Button>
@@ -456,15 +293,7 @@ export const Home = () => {
         </aside>
       </div>
 
-      {/* Below xl the settings card is not beside the page, so the run button rides along at the bottom. */}
-      <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-4 border-t border-border bg-bg/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10 xl:hidden">
-        <p className={`min-w-0 truncate ${run.isError ? 'text-danger' : 'text-muted'}`}>
-          {run.isError ? run.error.message : runSummary}
-        </p>
-        <Button disabled={!canRun} onClick={() => run.mutate()} className="shrink-0">
-          {runLabel}
-        </Button>
-      </div>
+      <RunBar summary={runSummary} error={run.error?.message} label={runLabel} disabled={!canRun} onRun={() => run.mutate()} />
     </div>
   )
 }
