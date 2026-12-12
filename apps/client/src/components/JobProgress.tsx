@@ -108,18 +108,21 @@ export const JobProgress = ({ job, cancel }: { job: Job; cancel: React.ReactNode
   )
 }
 
+// What the browser tab says about a sim: its DPS, progress or state.
+const jobTitle = (job: Job) => {
+  const name = job.character.name
+  if (job.status === 'done' && job.result) return `${formatCompact(job.result.dps)} DPS · ${name}`
+  if (job.status === 'running') return `${job.progress}% · ${name}`
+  if (job.status === 'queued') return `Queued · ${name}`
+  return `${jobTypeLabels[job.type]} · ${name}`
+}
+
 // The browser tab shows progress, so a sim can run in a background tab.
 export const useJobTitle = (job?: Job) => {
   useEffect(() => {
     if (!job) return
     const original = document.title
-    const name = job.character.name
-    document.title =
-      job.status === 'done' && job.result
-        ? `${formatCompact(job.result.dps)} DPS · ${name}`
-        : job.status === 'running'
-          ? `${job.progress}% · ${name}`
-          : `${job.status === 'queued' ? 'Queued' : jobTypeLabels[job.type]} · ${name}`
+    document.title = jobTitle(job)
     return () => {
       document.title = original
     }
