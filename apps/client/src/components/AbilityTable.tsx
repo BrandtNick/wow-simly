@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import type { Ability } from 'shared'
 import { displayName, formatCompact, formatNumber, formatPercent } from '../format.ts'
+import { headRowClass, rowClass } from '../ui.tsx'
 import { SpellLink } from './ItemLink.tsx'
 
 // A thin bar from a square baseline to a rounded end, length relative to the top row.
@@ -22,7 +23,7 @@ const Row = ({ ability, top, depth, open, onToggle }: {
   open: boolean
   onToggle?: () => void
 }) => (
-  <tr className={`border-b border-border transition-colors last:border-b-0 hover:bg-raised/50 ${depth > 0 ? 'bg-bg/40 text-muted' : ''}`}>
+  <tr className={`${rowClass} ${depth > 0 ? 'bg-bg/40 text-muted' : ''}`}>
     <td className="py-2.5 pr-3" style={{ paddingLeft: 20 + depth * 20 }}>
       <span className="flex items-center gap-2">
         {onToggle ? (
@@ -87,7 +88,7 @@ export const AbilityTable = ({ abilities }: { abilities: Ability[] }) => {
     <div className="-mx-5 -mb-5 overflow-x-auto">
       <table className="w-full">
         <thead className="text-faint">
-          <tr className="border-b border-border-strong">
+          <tr className={headRowClass}>
             <th className="py-2 pl-5 pr-3 text-left font-normal">Ability</th>
             <th className="hidden py-2 pr-3 font-normal sm:table-cell" />
             <th className="px-3 py-2 text-right font-normal">Share</th>

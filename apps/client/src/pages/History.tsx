@@ -7,7 +7,7 @@ import { getJobSummaries } from '../api.ts'
 import { classColor } from '../classes.ts'
 import { formatDateTime, formatNumber } from '../format.ts'
 import { readHistory } from '../history.ts'
-import { Button, Skeleton } from '../ui.tsx'
+import { Button, Skeleton, headRowClass, rowClass } from '../ui.tsx'
 
 
 const statusText: Record<JobSummary['status'], string> = {
@@ -63,7 +63,7 @@ export const History = () => {
         <div className="rounded-xl border border-border bg-surface px-5 py-2">
           <table className="w-full">
             <thead className="text-left text-faint">
-              <tr className="border-b border-border-strong">
+              <tr className={headRowClass}>
                 <th className="w-10 py-2.5 font-normal">
                   <span className="sr-only">Compare</span>
                 </th>
@@ -78,7 +78,7 @@ export const History = () => {
                 const summary = byId.get(entry.id)
                 const comparable = summary?.status === 'done'
                 return (
-                  <tr key={entry.id} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
+                  <tr key={entry.id} className={rowClass}>
                     <td className="py-3">
                       <input
                         type="checkbox"

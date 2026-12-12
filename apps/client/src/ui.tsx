@@ -3,6 +3,10 @@ import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 // The few building blocks every page shares. Square-ish corners, hairline
 // borders, no glows or gradients: the data carries the color.
 
+// Table rows: the header row over a stronger rule, body rows tinted on hover.
+export const headRowClass = 'border-b border-border-strong'
+export const rowClass = 'border-b border-border transition-colors last:border-b-0 hover:bg-raised/50'
+
 export const fieldClass =
   'h-10 min-w-0 rounded-lg border border-border-strong bg-bg px-3 text-text transition-colors placeholder:text-faint hover:border-faint focus:border-accent focus:outline-none disabled:opacity-50'
 

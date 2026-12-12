@@ -13,7 +13,7 @@ import {
   repeatedLabels,
   titleCase,
 } from '../format.ts'
-import { Panel, useShowAll } from '../ui.tsx'
+import { Panel, headRowClass, rowClass, useShowAll } from '../ui.tsx'
 import { useCountUp } from '../useCountUp.ts'
 import { itemId } from '../wowhead.ts'
 import { AbilityTable } from './AbilityTable.tsx'
@@ -144,7 +144,7 @@ const BuffTable = ({ buffs }: { buffs: BuffUptime[] }) => {
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead className="text-faint">
-            <tr className="border-b border-border-strong">
+            <tr className={headRowClass}>
               <th className="py-2 pr-3 text-left font-normal">Buff</th>
               <th className="hidden w-24 py-2 pr-3 font-normal sm:table-cell" />
               <th className="py-2 text-right font-normal">Uptime</th>
@@ -153,7 +153,7 @@ const BuffTable = ({ buffs }: { buffs: BuffUptime[] }) => {
           </thead>
           <tbody>
             {shown.map((buff) => (
-              <tr key={buff.name} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
+              <tr key={buff.name} className={rowClass}>
                 <td className="py-1.5 pr-3">
                   <RowName buff={buff} repeated={repeated} />
                 </td>
@@ -183,7 +183,7 @@ const ProcTable = ({ procs }: { procs: Proc[] }) => {
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead className="text-faint">
-            <tr className="border-b border-border-strong">
+            <tr className={headRowClass}>
               <th className="py-2 pr-3 text-left font-normal">Proc</th>
               <th className="py-2 text-right font-normal">Count</th>
               <th className="py-2 pl-3 text-right font-normal">Every</th>
@@ -191,7 +191,7 @@ const ProcTable = ({ procs }: { procs: Proc[] }) => {
           </thead>
           <tbody>
             {shown.map((proc) => (
-              <tr key={proc.name} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
+              <tr key={proc.name} className={rowClass}>
                 <td className="py-1.5 pr-3">{proc.name.replace(/\b\w+(_\w+)+\b/g, titleCase)}</td>
                 <td className="py-1.5 text-right tabular-nums">{proc.count.toFixed(1)}</td>
                 <td className="py-1.5 pl-3 text-right text-muted tabular-nums">{proc.interval.toFixed(1)} s</td>
@@ -217,7 +217,7 @@ const ResourcePanel = ({ resource }: { resource: Resource }) => {
         <div className="self-start overflow-x-auto">
           <table className="w-full">
             <thead className="text-faint">
-              <tr className="border-b border-border-strong">
+              <tr className={headRowClass}>
                 <th className="py-2 pr-3 text-left font-normal">Source</th>
                 <th className="py-2 text-right font-normal">Gained</th>
                 <th className="py-2 pl-3 text-right font-normal">Lost</th>
@@ -225,7 +225,7 @@ const ResourcePanel = ({ resource }: { resource: Resource }) => {
             </thead>
             <tbody>
               {resource.gains.map((gain) => (
-                <tr key={gain.source} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
+                <tr key={gain.source} className={rowClass}>
                   <td className="py-1.5 pr-3">{titleCase(gain.source)}</td>
                   <td className="py-1.5 text-right tabular-nums">
                     {formatNumber(gain.amount)}

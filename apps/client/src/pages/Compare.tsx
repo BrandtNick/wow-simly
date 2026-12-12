@@ -8,7 +8,7 @@ import { classColor } from '../classes.ts'
 import { DeltaBar } from '../components/DeltaBar.tsx'
 import { ItemLink, SpellLink } from '../components/ItemLink.tsx'
 import { displayName, formatDateTime, formatNumber, formatPercent, signed, titleCase } from '../format.ts'
-import { ErrorText, Panel, Skeleton } from '../ui.tsx'
+import { ErrorText, Panel, Skeleton, headRowClass, rowClass } from '../ui.tsx'
 
 type Done = Job & { result: QuickSimResult }
 
@@ -83,7 +83,7 @@ const Comparison = ({ a, b }: { a: Done; b: Done }) => {
         <div className="-mx-5 -mb-5 overflow-x-auto">
           <table className="w-full">
             <thead className="text-faint">
-              <tr className="border-b border-border-strong">
+              <tr className={headRowClass}>
                 <th className="py-2 pl-5 text-left font-normal">Ability</th>
                 <th className="px-3 py-2 text-right font-normal">A</th>
                 <th className="px-3 py-2 text-right font-normal">B</th>
@@ -93,7 +93,7 @@ const Comparison = ({ a, b }: { a: Done; b: Done }) => {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.name} className="border-b border-border transition-colors last:border-b-0 hover:bg-raised/50">
+                <tr key={row.name} className={rowClass}>
                   <td className="py-2.5 pl-5">
                     <SpellLink spellId={row.spellId} name={displayName(row.label)} icon="small" />
                   </td>
@@ -122,7 +122,7 @@ const Comparison = ({ a, b }: { a: Done; b: Done }) => {
           ) : (
             <table className="w-full">
               <thead className="text-left text-faint">
-                <tr className="border-b border-border-strong">
+                <tr className={headRowClass}>
                   <th className="py-2 font-normal">Slot</th>
                   <th className="py-2 font-normal">A</th>
                   <th className="py-2 font-normal">B</th>
@@ -149,7 +149,7 @@ const Comparison = ({ a, b }: { a: Done; b: Done }) => {
           <Panel title="Stats in combat">
             <table className="w-full">
               <thead className="text-faint">
-                <tr className="border-b border-border-strong">
+                <tr className={headRowClass}>
                   <th className="py-2 text-left font-normal">Stat</th>
                   <th className="py-2 text-right font-normal">A</th>
                   <th className="py-2 text-right font-normal">B</th>
