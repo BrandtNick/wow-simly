@@ -85,7 +85,7 @@ export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsD
     return { items: [], drops: { instance: instance.name, difficulty: drops.difficulty, itemLevel, candidates } }
   }
 
-  // Raw input runs only behind an access token (PLAN 12).
+  // Raw input runs only behind an access token.
   const advancedSelection = (text: string): Selection => {
     if (!advanced) return { error: 'Advanced mode needs an ACCESS_TOKEN on the server' }
     const errors = checkAdvanced(text)

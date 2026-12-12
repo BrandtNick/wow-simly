@@ -1,7 +1,7 @@
 import type { Character, GearItem, ItemSource } from 'shared'
 
 // Only these keys and values ever reach simc. Everything else in the pasted
-// text is dropped, so a paste cannot set file or network options (PLAN 4.3).
+// text is dropped, so a paste cannot set file or network options.
 
 const classNames = new Set([
   'warrior', 'paladin', 'hunter', 'rogue', 'priest', 'deathknight', 'shaman',

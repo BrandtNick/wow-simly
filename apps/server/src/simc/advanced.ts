@@ -1,4 +1,4 @@
-// Checks raw SimC input for Advanced mode (PLAN 12). An allowlist cannot cover
+// Checks raw SimC input for Advanced mode. An allowlist cannot cover
 // custom action lists, so this is a denylist, and it follows how simc 1210-01
 // reads input (each rule below was confirmed against the binary):
 // - a line is split on whitespace into options; quotes group text;

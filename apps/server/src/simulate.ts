@@ -26,7 +26,7 @@ export type Stage = {
   from?: number // share of the job's progress bar this run covers
   to?: number
   profilesets?: number
-  parallel?: boolean // profilesets run many at once (see topgear.ts)
+  parallel?: boolean // profilesets run many at once (see profilesets.ts)
   html?: boolean // write the HTML report (only for the final run)
 }
 
