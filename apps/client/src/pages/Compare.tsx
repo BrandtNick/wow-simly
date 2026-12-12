@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearch } from '@tanstack/react-router'
 import type { Ability, Job, QuickSimResult } from 'shared'
+import { canonicalSlot } from 'shared/gear'
 import { jobTypeLabels } from 'shared/options'
 import { getJob } from '../api.ts'
 import { classColor } from '../classes.ts'
@@ -44,12 +45,10 @@ const abilityRows = (a: Ability[], b: Ability[]) => {
     .sort((x, y) => Math.max(y.a, y.b) - Math.max(x.a, x.b))
 }
 
-const gearSlot = (slot: string) => ({ shoulders: 'shoulder', wrists: 'wrist' })[slot] ?? slot
-
 // Slots whose item string differs between the two characters.
 const gearChanges = (a: Done, b: Done) => {
-  const left = Object.fromEntries(Object.entries(a.character.gear).map(([slot, item]) => [gearSlot(slot), item]))
-  const right = Object.fromEntries(Object.entries(b.character.gear).map(([slot, item]) => [gearSlot(slot), item]))
+  const left = Object.fromEntries(Object.entries(a.character.gear).map(([slot, item]) => [canonicalSlot(slot), item]))
+  const right = Object.fromEntries(Object.entries(b.character.gear).map(([slot, item]) => [canonicalSlot(slot), item]))
   return [...new Set([...Object.keys(left), ...Object.keys(right)])]
     .filter((slot) => left[slot] !== right[slot] && slot !== 'shirt' && slot !== 'tabard')
     .map((slot) => ({ slot, a: left[slot], b: right[slot] }))

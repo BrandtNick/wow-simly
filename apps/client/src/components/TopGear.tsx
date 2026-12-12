@@ -1,9 +1,10 @@
 import type { GearItem, TopGear as Result, TopGearCombo } from 'shared'
+import { canonicalSlot } from 'shared/gear'
 import { formatNumber } from '../format.ts'
 import { Panel } from '../ui.tsx'
 import { itemId } from '../wowhead.ts'
 import { DeltaBar } from './DeltaBar.tsx'
-import { slotLabel, slotName, slotOrder } from './GearList.tsx'
+import { slotLabel, slotOrder } from './GearList.tsx'
 import { ItemLink } from './ItemLink.tsx'
 
 type Props = Result & { items: GearItem[] }
@@ -33,7 +34,7 @@ const isEquipped = (combo: TopGearCombo) => combo.changes.length === 0 && !combo
 
 // One change: the slot, the new item with its copy tag, and the item it replaces.
 const Swap = ({ change, byKey, equipped, pieces }: { change: Change } & Lookups) => {
-  const slot = slotName(change.slot)
+  const slot = canonicalSlot(change.slot)
   const item = byKey.get(change.key)
   const old = equipped.get(slot)
   return (
@@ -70,7 +71,7 @@ const Swaps = ({ combo, ...lookups }: { combo: TopGearCombo } & Lookups) => (
 
 // The whole set as icons in slot order, like the in-game character sheet: changed slots ringed, the rest dimmed.
 const SetStrip = ({ combo, byKey, equipped, pieces }: { combo: TopGearCombo } & Lookups) => {
-  const changed = new Map(combo.changes.map((change) => [slotName(change.slot), change.key]))
+  const changed = new Map(combo.changes.map((change) => [canonicalSlot(change.slot), change.key]))
   return (
     <ul className="hidden flex-wrap gap-1.5 sm:flex" aria-label="The full set">
       {slotOrder.map((slot) => {
@@ -124,7 +125,7 @@ export const TopGear = ({ combos, tried, smart, items }: Props) => {
   const worn = items.filter((item) => item.source === 'equipped')
   const lookups: Lookups = {
     byKey: new Map(items.map((item) => [item.key, item])),
-    equipped: new Map(worn.map((item) => [slotName(item.slot), item])),
+    equipped: new Map(worn.map((item) => [canonicalSlot(item.slot), item])),
     pieces: worn.map((item) => itemId(item.item)),
   }
   const baseline = combos.find(isEquipped)?.dps ?? 0

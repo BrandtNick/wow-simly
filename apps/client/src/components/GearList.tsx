@@ -1,3 +1,4 @@
+import { canonicalSlot } from 'shared/gear'
 import { titleCase } from '../format.ts'
 import { itemId } from '../wowhead.ts'
 import { ItemLink } from './ItemLink.tsx'
@@ -30,10 +31,8 @@ const slotLabels: Record<string, string> = {
   off_hand: 'Off hand',
 }
 
-// Exports and armory imports name two slots differently.
-export const slotName = (slot: string) => ({ shoulders: 'shoulder', wrists: 'wrist' })[slot] ?? slot
 
-export const slotLabel = (slot: string) => slotLabels[slotName(slot)] ?? titleCase(slotName(slot))
+export const slotLabel = (slot: string) => slotLabels[canonicalSlot(slot)] ?? titleCase(canonicalSlot(slot))
 
 // "abyssal_doomhounds_coreguard,id=1" -> "Abyssal Doomhounds Coreguard"; addon exports leave the name out.
 // Wowhead replaces it with the real name once its script has loaded.
@@ -52,7 +51,7 @@ type Props = {
 export const GearList = ({ gear, levels, columnsClass = '' }: Props) => {
   const pieces = Object.values(gear).map(itemId)
   const rows = Object.entries(gear)
-    .map(([original, item]) => ({ slot: slotName(original), original, item }))
+    .map(([original, item]) => ({ slot: canonicalSlot(original), original, item }))
     .filter(({ slot }) => slotOrder.includes(slot))
     .sort((a, b) => slotOrder.indexOf(a.slot) - slotOrder.indexOf(b.slot))
   return (

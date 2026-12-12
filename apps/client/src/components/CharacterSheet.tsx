@@ -1,7 +1,8 @@
 import type { Job } from 'shared'
+import { canonicalSlot } from 'shared/gear'
 import { itemId, wowIcon } from '../wowhead.ts'
 import { useCharacterRender } from './CharacterBanner.tsx'
-import { itemName, slotLabel, slotName } from './GearList.tsx'
+import { itemName, slotLabel } from './GearList.tsx'
 import { ItemLink } from './ItemLink.tsx'
 
 // Laid out like the in-game character pane: armor down both sides, weapons below.
@@ -40,7 +41,7 @@ export const CharacterSheet = ({ job, levels }: { job: Job; levels: Record<strin
   const render = useCharacterRender(job)
   // Exports and armory imports name two slots differently; both maps use one name.
   const bySlot = <T,>(entries: Record<string, T>) =>
-    Object.fromEntries(Object.entries(entries).map(([slot, value]) => [slotName(slot), value]))
+    Object.fromEntries(Object.entries(entries).map(([slot, value]) => [canonicalSlot(slot), value]))
   const gear = bySlot(job.character.gear)
   const levelOf = bySlot(levels)
   const pieces = Object.values(gear).map(itemId)
