@@ -125,11 +125,13 @@ export const ItemPicker = ({ items, selected, onToggle, combos, singles, setup, 
             <div className="flex flex-wrap gap-x-3 gap-y-2">
               {items.map((item) => (
                 <span key={item.key} className="flex flex-wrap items-center gap-1.5">
-                  {item.source === 'equipped' ? (
-                    <ItemChip item={item} pieces={pieces} active />
-                  ) : (
-                    <ItemChip item={item} pieces={pieces} active={selected.has(item.key)} onToggle={() => onToggle(item.key)} />
-                  )}
+                  {/* Equipped items are always in, so their chip cannot be toggled. */}
+                  <ItemChip
+                    item={item}
+                    pieces={pieces}
+                    active={item.source === 'equipped' || selected.has(item.key)}
+                    onToggle={item.source === 'equipped' ? undefined : () => onToggle(item.key)}
+                  />
                   {catalog && (
                     <ItemExtras item={item} setup={setup} onSetupChange={onSetupChange} catalog={catalog} characterClass={characterClass} />
                   )}
