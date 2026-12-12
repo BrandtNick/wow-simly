@@ -46,37 +46,41 @@ export const entries = (combos: Combo[], setup: TopGearSetup): Entry[] => {
   return combos.flatMap((combo) => variants.map((variant) => ({ combo, variant })))
 }
 
-// The item as it is simmed in this entry. replaced: the equipped item in that slot.
-export const finalItem = (gear: GearItem, slot: string, variant: Variant, context: TopGearContext, replaced?: GearItem) => {
-  if (gear.item === '') return '' // no off hand
-  const { setup, catalog } = context
-  const epic = new Set(catalog.gems.filter((gem) => gem.epic).map((gem) => gem.id))
+const epicGemIds = (catalog: Catalog) => new Set(catalog.gems.filter((gem) => gem.epic).map((gem) => gem.id))
+
+// Below the minimum item level, the item is simmed at that level.
+const raiseItemLevel = (gear: GearItem, setup: TopGearSetup) =>
+  setup.minItemLevel && gear.itemLevel > 0 && gear.itemLevel < setup.minItemLevel
+    ? withOption(gear.item, 'ilevel', String(setup.minItemLevel))
+    : gear.item
+
+// An item without an enchant gets the one from the item it replaces.
+// A shield or held item cannot take a weapon enchant, so off hands keep their own.
+const copyEnchant = (item: string, slot: string, source: string | undefined, setup: TopGearSetup) => {
+  if (!setup.copyEnchants || !enchantGroups[slot] || slot === 'off_hand') return item
+  if (!source || hasEnchant(item) || !hasEnchant(source)) return item
+  const id = itemOption(source, 'enchant_id')
+  return id ? withOption(item, 'enchant_id', id) : withOption(item, 'enchant', itemOption(source, 'enchant')!)
+}
+
+// The variant's enchant for the slot, unless the item has it already.
+const applyEnchant = (item: string, slot: string, variant: Variant) => {
   const group = enchantGroups[slot]
-  let item = gear.item
-
-  if (setup.minItemLevel && gear.itemLevel > 0 && gear.itemLevel < setup.minItemLevel) {
-    item = withOption(item, 'ilevel', String(setup.minItemLevel))
-  }
-
-  // A shield or held item cannot take a weapon enchant, so off hands keep their own.
-  const source = replaced && replaced !== gear ? replaced.item : undefined
-  if (setup.copyEnchants && group && slot !== 'off_hand' && source && !hasEnchant(item) && hasEnchant(source)) {
-    const id = itemOption(source, 'enchant_id')
-    item = id ? withOption(item, 'enchant_id', id) : withOption(item, 'enchant', itemOption(source, 'enchant')!)
-  }
   const enchant = group && variant.enchants[group]
-  if (enchant && itemOption(item, 'enchant_id') !== String(enchant) && (slot !== 'off_hand' || hasEnchant(item))) {
-    item = withOption(withoutOption(item, 'enchant'), 'enchant_id', String(enchant))
-  }
+  if (!enchant || itemOption(item, 'enchant_id') === String(enchant)) return item
+  if (slot === 'off_hand' && !hasEnchant(item)) return item
+  return withOption(withoutOption(item, 'enchant'), 'enchant_id', String(enchant))
+}
 
-  // Gems only go into sockets the item has: simc would count any extra gem.
-  const sockets = gear.sockets ?? 0
+// Gems only go into sockets the item has: simc would count any extra gem.
+// Empty sockets take the replaced item's gems, in turn; then the variant swaps gems in.
+const applyGems = (item: string, sockets: number, source: string | undefined, variant: Variant, context: TopGearContext) => {
   if (sockets === 0) return item
-  // Empty sockets take the replaced item's gems, in turn; then the variant swaps gems in.
+  const epic = epicGemIds(context.catalog)
   const own = gemIds(item).slice(0, sockets)
   const donors = source ? gemIds(source).filter((id) => !epic.has(id)) : []
   const copied =
-    setup.copyGems && donors.length > 0 ? Array.from({ length: sockets }, (_, i) => own[i] ?? donors[i % donors.length]!) : own
+    context.setup.copyGems && donors.length > 0 ? Array.from({ length: sockets }, (_, i) => own[i] ?? donors[i % donors.length]!) : own
   const withGem = variant.gem
     ? Array.from({ length: sockets }, (_, i) => (copied[i] !== undefined && epic.has(copied[i]) ? copied[i] : variant.gem!))
     : copied
@@ -84,6 +88,16 @@ export const finalItem = (gear: GearItem, slot: string, variant: Variant, contex
   if (gems.join('/') === gemIds(item).join('/')) return item
   // Armory items list gem stats (gems=...) instead of ids; ids replace them.
   return gems.length > 0 ? withOption(withoutOption(item, 'gems'), 'gem_id', gems.join('/')) : item
+}
+
+// The item as it is simmed in this entry. replaced: the equipped item in that slot.
+export const finalItem = (gear: GearItem, slot: string, variant: Variant, context: TopGearContext, replaced?: GearItem) => {
+  if (gear.item === '') return '' // no off hand
+  const source = replaced && replaced !== gear ? replaced.item : undefined
+  const raised = raiseItemLevel(gear, context.setup)
+  const copied = copyEnchant(raised, slot, source, context.setup)
+  const enchanted = applyEnchant(copied, slot, variant)
+  return applyGems(enchanted, gear.sockets ?? 0, source, variant, context)
 }
 
 // Where an epic gem goes when the gear has none: the first socketed item, in this order.
@@ -110,8 +124,7 @@ export const entryChanges = ({ combo, variant }: Entry, context: TopGearContext)
       .map(([slot, gear]) => [slot, finalItem(gear, slot, variant, context, equipped.get(slot))]),
   )
   if (variant.epicGem) {
-    const epic = new Set(context.catalog.gems.filter((gem) => gem.epic).map((gem) => gem.id))
-    placeEpicGem(finals, placed, variant.epicGem, epic)
+    placeEpicGem(finals, placed, variant.epicGem, epicGemIds(context.catalog))
   }
   return [...finals].filter(([slot, final]) => final !== (equipped.get(slot)?.item ?? ''))
 }
