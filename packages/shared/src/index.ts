@@ -1,5 +1,18 @@
 import { z } from 'zod'
-import { defaultSimOptions, difficulties, fightStyles, jobTypes, primaryStats, regions, type Difficulty, type JobType, enchantSlots, type EnchantSlot } from './options.ts'
+import {
+  consumableKinds,
+  defaultSimOptions,
+  difficulties,
+  enchantSlots,
+  fightStyles,
+  jobTypes,
+  primaryStats,
+  regions,
+  type ConsumableKind,
+  type Difficulty,
+  type EnchantSlot,
+  type JobType,
+} from './options.ts'
 
 import type { GearItem, TopGearSetup } from './gear.ts'
 
@@ -11,6 +24,8 @@ export const SimOptions = z.object({
   maxTime: z.number().int().min(30).max(900).default(defaultSimOptions.maxTime),
   targets: z.number().int().min(1).max(20).default(defaultSimOptions.targets),
   targetError: z.number().min(0.05).max(2).default(defaultSimOptions.targetError),
+  // Consumable kind -> simc token from the catalog; a kind left out uses simc's default.
+  consumables: z.partialRecord(z.enum(consumableKinds), z.string().regex(/^[a-z0-9_]{1,64}$/)).optional(),
 })
 export type SimOptions = z.infer<typeof SimOptions>
 
@@ -279,7 +294,12 @@ export type CatalogEnchant = { id: number; name: string; slot: EnchantSlot }
 // An upgrade track (e.g. Hero): the bonus id of each rank, rank 1 first.
 export type UpgradeTrack = { name: string; ranks: number[] }
 export type TierPiece = { id: number; name: string }
+// A consumable as simc names it (token), with what Wowhead needs for its tooltip.
+// note: what it gives, e.g. "Mastery" or "Primary stat".
+export type Consumable = { token: string; name: string; itemId?: number; spellId?: number; note?: string }
+
 export type Catalog = {
+  consumables: Record<ConsumableKind, Consumable[]>
   gems: CatalogGem[]
   enchants: CatalogEnchant[]
   upgradeTracks: UpgradeTrack[]

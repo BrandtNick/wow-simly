@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
-import type { Catalog, Character, GearItem } from 'shared'
+import type { Catalog, Character, GearItem, SimOptions } from 'shared'
 import { itemBonusIds, itemOption } from 'shared/gear'
+import { consumableLabels, noConsumables, type ConsumableKind } from 'shared/options'
 import { z } from 'zod'
 
 // The SimC catalog (scripts/simc-catalog.ts): this season's gems and enchants,
@@ -13,7 +14,17 @@ export type ServerCatalog = Catalog & {
   oneHand: number[] // item ids of one-handed weapons, shields and off-hand items
 }
 
+const Consumable = z.object({
+  token: z.string().regex(/^[a-z0-9_]{1,64}$/),
+  name: z.string(),
+  itemId: z.number().optional(),
+  spellId: z.number().optional(),
+  note: z.string().optional(),
+})
+
 const File = z.object({
+  // Catalogs built before consumables existed have none.
+  consumables: z.object({ flask: z.array(Consumable), potion: z.array(Consumable), food: z.array(Consumable), augmentation: z.array(Consumable), oil: z.array(Consumable) }).default(noConsumables),
   gems: z.array(z.object({ id: z.number(), name: z.string(), epic: z.boolean() })),
   enchants: z.array(z.object({ id: z.number(), name: z.string(), slot: z.enum(['head', 'shoulder', 'chest', 'legs', 'feet', 'finger', 'weapon']) })),
   upgradeTracks: z.array(z.object({ name: z.string(), ranks: z.array(z.number()) })),
@@ -25,6 +36,7 @@ const File = z.object({
 })
 
 export const emptyCatalog: ServerCatalog = {
+  consumables: noConsumables,
   gems: [],
   enchants: [],
   upgradeTracks: [],
@@ -43,7 +55,8 @@ export const loadCatalog = (path: string): ServerCatalog | null => {
   }
 }
 
-export const publicCatalog = ({ gems, enchants, upgradeTracks, tier, socketBonus }: ServerCatalog): Catalog => ({
+export const publicCatalog = ({ consumables, gems, enchants, upgradeTracks, tier, socketBonus }: ServerCatalog): Catalog => ({
+  consumables,
   gems,
   enchants,
   upgradeTracks,

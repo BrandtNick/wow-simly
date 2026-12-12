@@ -52,6 +52,20 @@ export const defaultSimOptions = {
   targetError: 0.2,
 }
 
+// Consumables a sim can be told to use; each kind is one simc option (oil: temporary_enchant).
+// Left out, simc picks its own default for the spec.
+export const consumableKinds = ['flask', 'potion', 'food', 'augmentation', 'oil'] as const
+export type ConsumableKind = (typeof consumableKinds)[number]
+export const consumableLabels: Record<ConsumableKind, string> = {
+  flask: 'Flask',
+  potion: 'Potion',
+  food: 'Food',
+  augmentation: 'Augment rune',
+  oil: 'Weapon oil',
+}
+// No consumables to offer: a catalog built before they were added, and tests.
+export const noConsumables = { flask: [], potion: [], food: [], augmentation: [], oil: [] }
+
 // Slot groups that take an enchant this season (the SimC catalog's enchants use these).
 export const enchantSlots = ['head', 'shoulder', 'chest', 'legs', 'feet', 'finger', 'weapon'] as const
 export type EnchantSlot = (typeof enchantSlots)[number]

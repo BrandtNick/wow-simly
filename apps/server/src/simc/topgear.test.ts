@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultTopGearSetup, emptyOffHand, type Combo, type GearItem, type TopGearSetup } from 'shared/gear'
+import { noConsumables } from 'shared/options'
 import type { Catalog } from 'shared'
 import {
   entries,
@@ -38,6 +39,7 @@ const catalog: Catalog = {
   upgradeTracks: [],
   tier: {},
   socketBonus: null,
+  consumables: noConsumables,
 }
 
 const head = item('equipped:head', 'head', ',id=1,enchant_id=7961,gem_id=900', { sockets: 1 })

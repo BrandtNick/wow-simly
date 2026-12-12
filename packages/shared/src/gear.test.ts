@@ -10,6 +10,7 @@ import {
   expandItems,
   type GearItem,
 } from './gear.ts'
+import { noConsumables } from './options.ts'
 
 const item = (key: string, slot: string, id: number): GearItem => ({
   key,
@@ -119,6 +120,7 @@ describe('item copies', () => {
     upgradeTracks: [{ name: 'Hero', ranks: [41, 42, 43, 44, 45, 46] }],
     tier: { demonhunter: { head: { id: 500, name: 'Tier Helm' } } },
     socketBonus: 99,
+    consumables: noConsumables,
   }
   const helm = { ...item('equipped:head', 'head', 1), item: ',id=1,bonus_id=6652/42' }
   const ring = { ...item('equipped:finger1', 'finger1', 10), item: ',id=10,bonus_id=43', sockets: 1 }

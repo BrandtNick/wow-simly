@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { CatalogEnchant, CatalogGem, EnchantSlot, TierPiece, UpgradeTrack } from 'shared'
+import type { CatalogEnchant, CatalogGem, Consumable, ConsumableKind, EnchantSlot, TierPiece, UpgradeTrack } from 'shared'
 import type { ServerCatalog } from '../src/catalog.ts'
 
 // The current expansion's gems and enchants (Midnight). Update with a new expansion:
@@ -19,6 +19,16 @@ const UPGRADE_RANKS = 6
 const TIER_ITEM_LEVEL = 219
 const SOCKET_BONUS_ID = 13668
 
+// This season's consumables need a level above the last expansion's cap, and its
+// weapon oils and stones start at one temporary enchant id.
+const CONSUMABLE_MIN_LEVEL = 81
+const FIRST_TEMPORARY_ENCHANT_ID = 7900
+
+const CONSUMABLE_CLASS = 0
+const POTION = 1
+const FLASK = 3
+const FOOD = 5
+const OTHER_CONSUMABLE = 8
 const GEM_CLASS = 3
 const WEAPON_CLASS = 2
 const ARMOR_CLASS = 4
@@ -43,7 +53,7 @@ const enchantSlotByType: [number, EnchantSlot][] = [
 // { "Name", id, flags, flags, flags, level, req level, skill, skill level, quality, inventory type, class, subclass, ... { socket colors } ...
 // ... class mask, race mask, { socket colors }, x, y, item set, ...
 const itemPattern =
-  /^\s*\{ "(?<name>(?:[^"\\]|\\.)*)", (?<id>\d+), 0x[0-9a-f]+, 0x[0-9a-f]+, 0x[0-9a-f]+, (?<level>\d+), \d+, \d+, \d+, (?<quality>\d+), (?<inventory>\d+), (?<itemClass>\d+), \d+,.*?, (?<classMask>0x[0-9a-f]+), 0x[0-9a-f]+, \{ (?<socket1>\d+), (?<socket2>\d+), (?<socket3>\d+) \}, -?\d+, -?\d+, (?<setId>\d+)/
+  /^\s*\{ "(?<name>(?:[^"\\]|\\.)*)", (?<id>\d+), 0x[0-9a-f]+, 0x[0-9a-f]+, 0x[0-9a-f]+, (?<level>\d+), (?<reqLevel>\d+), \d+, \d+, (?<quality>\d+), (?<inventory>\d+), (?<itemClass>\d+), (?<subclass>\d+),.*?, (?<classMask>0x[0-9a-f]+), 0x[0-9a-f]+, \{ (?<socket1>\d+), (?<socket2>\d+), (?<socket3>\d+) \}, -?\d+, -?\d+, (?<setId>\d+)/
 // { id, bonus id, type, value 1, value 2, ...
 const bonusPattern = /^\s*\{\s*\d+,\s*(\d+),\s*(\d+),\s*(-?\d+),/
 // { enchant id, rank, item class, inventory type mask, subclass mask, "name" }
@@ -80,6 +90,9 @@ type ItemRow = {
   id: number
   name: string
   level: number
+  reqLevel: number
+  subclass: number
+  rank: number // crafted quality rank, 0 for items without one
   quality: number
   inventory: number
   itemClass: number
@@ -95,6 +108,9 @@ const itemRow = (line: string): ItemRow | null => {
     id: Number(groups.id),
     name: groups.name!.replace(/\\"/g, '"'),
     level: Number(groups.level),
+    reqLevel: Number(groups.reqLevel),
+    subclass: Number(groups.subclass),
+    rank: Number(/(\d+) \},?\s*$/.exec(line)?.[1] ?? 0),
     quality: Number(groups.quality),
     inventory: Number(groups.inventory),
     itemClass: Number(groups.itemClass),
@@ -109,10 +125,12 @@ const isTwoHand = (item: ItemRow) => item.itemClass === WEAPON_CLASS && TWO_HAND
 const isOneHand = (item: ItemRow) =>
   (item.itemClass === WEAPON_CLASS && !TWO_HAND_TYPES.has(item.inventory)) ||
   (item.itemClass === ARMOR_CLASS && OFF_HAND_ARMOR_TYPES.has(item.inventory))
+const isConsumable = (item: ItemRow) => item.itemClass === CONSUMABLE_CLASS && item.reqLevel >= CONSUMABLE_MIN_LEVEL
 const isTierPiece = (item: ItemRow) => item.setId > 0 && item.level === TIER_ITEM_LEVEL && item.className !== null && item.inventory in tierSlots
 
 export const parseItems = (text: string) => {
   const items = text.split('\n').map(itemRow).filter((item) => item !== null)
+  const consumables = items.filter(isConsumable)
   const gems = items
     .filter(isGem)
     .map(({ id, name, quality }): CatalogGem => ({ id, name, epic: quality >= EPIC_QUALITY }))
@@ -133,6 +151,7 @@ export const parseItems = (text: string) => {
     twoHand: items.filter(isTwoHand).map((item) => item.id),
     oneHand: items.filter(isOneHand).map((item) => item.id),
     tier,
+    consumables,
   }
 }
 
@@ -174,12 +193,107 @@ export const parseEnchants = (text: string): CatalogEnchant[] =>
     return [{ id: Number(id), name: enchantName(token!), slot }]
   })
 
+// "Smuggler's Enchanted Edge" -> "smugglers_enchanted_edge", "Fel-Kissed Filet" -> "felkissed_filet",
+// as simc names consumables (it drops apostrophes and hyphens).
+export const tokenize = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/['-]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '')
+
+const STATS = ['Critical Strike', 'Haste', 'Mastery', 'Versatility']
+
+// What a consumable gives, from its spell text: "Mastery", "Primary stat" and the like.
+export const statNote = (text: string) => {
+  if (/highest secondary stat/i.test(text)) return 'Highest secondary stat'
+  if (/primary stat|\$pri\b/i.test(text)) return 'Primary stat'
+  const stats = STATS.filter((stat) => text.includes(stat))
+  return stats.length > 0 ? stats.join(' and ') : undefined
+}
+
+// { id, spell id, item id, ... } and { spell id, "description", ... }
+const itemEffectPattern = /^\s*\{\s*\d+,\s*(\d+),\s*(\d+),/
+const spellTextPattern = /^\s*\{\s*(\d+), "((?:[^"\\]|\\.)*)"/
+
+// Item id -> the descriptions of the spells it casts.
+export const parseItemTexts = (effects: string, spellTexts: string) => {
+  const texts = new Map(
+    spellTexts.split('\n').flatMap((line): [number, string][] => {
+      const match = spellTextPattern.exec(line)
+      return match ? [[Number(match[1]), match[2]!]] : []
+    }),
+  )
+  const pairs = effects.split('\n').flatMap((line) => {
+    const match = itemEffectPattern.exec(line)
+    const text = match && texts.get(Number(match[1]))
+    return text ? [{ itemId: Number(match[2]), text }] : []
+  })
+  return new Map([...Map.groupBy(pairs, (pair) => pair.itemId)].map(([id, group]) => [id, group.map((pair) => pair.text).join(' ')]))
+}
+
+const byName = (a: Consumable, b: Consumable) => a.name.localeCompare(b.name)
+
+// One entry per name, at its best crafted rank: simc takes the rank as a suffix ("_2").
+const bestRanks = (items: ItemRow[], texts: Map<number, string>): Consumable[] =>
+  [...Map.groupBy(items, (item) => item.name).values()]
+    .map((group) => {
+      const best = group.reduce((a, b) => (b.rank > a.rank ? b : a))
+      const note = statNote(texts.get(best.id) ?? '')
+      const token = best.rank > 0 ? `${tokenize(best.name)}_${best.rank}` : tokenize(best.name)
+      return { token, name: best.name, itemId: best.id, ...(note ? { note } : {}) }
+    })
+    .sort(byName)
+
+// { enchant id, rank, spell id, "token" }
+const temporaryPattern = /^\s*\{\s*(\d+),\s*(\d+),\s*(\d+),\s*"([a-z0-9_]+)"/
+
+// This season's weapon oils, stones and hunter ammo; illusory adornments only change looks.
+export const parseOils = (text: string): Consumable[] => {
+  const rows = text.split('\n').flatMap((line) => {
+    const match = temporaryPattern.exec(line)
+    if (!match || Number(match[1]) < FIRST_TEMPORARY_ENCHANT_ID || match[4]!.includes('adornment')) return []
+    return [{ rank: Number(match[2]), spellId: Number(match[3]), token: match[4]! }]
+  })
+  return [...Map.groupBy(rows, (row) => row.token).values()]
+    .map((group) => {
+      const best = group.reduce((a, b) => (b.rank > a.rank ? b : a))
+      return {
+        token: best.rank > 0 ? `${best.token}_${best.rank}` : best.token,
+        name: enchantName(best.token),
+        spellId: best.spellId,
+        ...(best.token.endsWith('shots') ? { note: 'Hunter ammo' } : {}),
+      }
+    })
+    .sort(byName)
+}
+
+// Flasks, potions and foods with stats, the augment rune and weapon oils. Fleeting and
+// Hearty versions do the same as the plain ones, so they are left out.
+export const parseConsumables = (items: ItemRow[], texts: Map<number, string>, temporary: string): Record<ConsumableKind, Consumable[]> => {
+  const plain = items.filter((item) => !/^(Fleeting|Hearty) /.test(item.name))
+  const ofSubclass = (subclass: number) => plain.filter((item) => item.subclass === subclass)
+  return {
+    flask: bestRanks(ofSubclass(FLASK), texts),
+    potion: bestRanks(ofSubclass(POTION), texts),
+    food: bestRanks(ofSubclass(FOOD), texts).filter((food) => food.note),
+    // simc names runes without "Augment Rune", and with the hyphen as "_": "void_touched".
+    augmentation: bestRanks(
+      ofSubclass(OTHER_CONSUMABLE).filter((item) => item.name.endsWith(' Augment Rune')),
+      texts,
+    ).map((rune) => ({ ...rune, token: tokenize(rune.name.replace(/ Augment Rune$/, '').replace(/-/g, ' ')) })),
+    oil: parseOils(temporary),
+  }
+}
+
 export const buildCatalog = (dir: string): ServerCatalog => {
   const read = (file: string) => readFileSync(join(dir, file), 'utf8')
   const items = parseItems(read('item_data.inc'))
   const bonusText = read('item_bonus.inc')
   const socketBonuses = parseSocketBonuses(bonusText)
+  const texts = parseItemTexts(read('item_effect.inc'), read('spelltext_data.inc'))
   return {
+    consumables: parseConsumables(items.consumables, texts, read('temporary_enchant.inc')),
     gems: items.gems,
     enchants: parseEnchants(read('permanent_enchant.inc')),
     upgradeTracks: parseUpgradeTracks(bonusText),

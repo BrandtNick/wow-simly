@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { enchantName, parseEnchants, parseItems, parseSocketBonuses, parseUpgradeTracks } from './simc-catalog.ts'
+import {
+  enchantName,
+  parseConsumables,
+  parseEnchants,
+  parseItemTexts,
+  parseItems,
+  parseOils,
+  parseSocketBonuses,
+  parseUpgradeTracks,
+  statNote,
+  tokenize,
+} from './simc-catalog.ts'
 
 // Lines in the format of SimC's engine/dbc/generated files.
 const items = [
@@ -64,5 +75,69 @@ describe('simc catalog', () => {
   it('names enchants readably', () => {
     expect(enchantName('enchant_ring__eyes_of_the_eagle')).toBe('Eyes of the Eagle')
     expect(enchantName('sunfire_silk_spellthread')).toBe('Sunfire Silk Spellthread')
+  })
+})
+
+// Consumable rows from SimC's generated files: items, the spells they cast, and spell text.
+const consumableItems = [
+  '  { "Flask of the Magisters", 241322, 0x00010040, 0x00006000, 0x00, 295, 81, 0, 0, 1, 0, 0, 3, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 2 },',
+  '  { "Flask of the Magisters", 241323, 0x00010040, 0x00006000, 0x00, 278, 81, 0, 0, 1, 0, 0, 3, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 1 },',
+  '  { "Fleeting Flask of the Magisters", 241330, 0x00010040, 0x00006000, 0x00, 295, 81, 0, 0, 1, 0, 0, 3, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 2 },',
+  '  { "Fel-Kissed Filet", 242286, 0x00000040, 0x00006000, 0x00, 90, 90, 0, 0, 3, 0, 0, 5, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },',
+  '  { "Hearty Fel-Kissed Filet", 242758, 0x08000040, 0x00026000, 0x00, 90, 90, 0, 0, 3, 0, 0, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },',
+  '  { "Plain Biscuit", 242999, 0x00000040, 0x00006000, 0x00, 90, 90, 0, 0, 1, 0, 0, 5, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },',
+  '  { "Void-Touched Augment Rune", 259085, 0x00010040, 0x00006000, 0x00, 90, 90, 0, 0, 3, 0, 0, 8, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },',
+  '  { "Algari Flask", 212283, 0x00010040, 0x00006000, 0x00, 610, 71, 0, 0, 1, 0, 0, 3, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 3 },',
+].join('\n')
+const effects = [
+  '  { 1, 1235108, 241322,   0,   0,    0,      -1,      -1 }, // Flask',
+  '  { 2, 1235108, 241323,   0,   0,    0,      -1,      -1 }, // Flask',
+  '  { 3, 1232490, 242286,   0,   0,    0,      -1,      -1 }, // Refreshment',
+  '  { 4, 1232999, 242999,   0,   0,    0,      -1,      -1 }, // Refreshment',
+  '  { 5, 1245000, 259085,   0,   0,    0,      -1,      -1 }, // Augment',
+].join('\n')
+const spellTexts = [
+  '  { 1235108, "Increases your Mastery by $s1 for $d.", "Mastery increased by $w1.", 0 },',
+  '  { 1232490, "If you spend at least 10 seconds eating, you will become well fed and gain ${$1219179s4*.9} Haste for $d.", 0, 0 },',
+  '  { 1232999, "Restores $o1 health over $d.", 0, 0 },',
+  '  { 1245000, "Increases your primary stat by $s1 for $d.", 0, 0 },',
+].join('\n')
+const temporary = [
+  '  {  7493,  1,  451869, "algari_mana_oil"              },',
+  '  {  8051,  1, 1237008, "thalassian_phoenix_oil"       },',
+  '  {  8052,  2, 1237006, "thalassian_phoenix_oil"       },',
+  '  {  8046,  1, 1291460, "illusory_adornment__voidtouched" },',
+  '  {  8610,  1, 1262121, "weighted_boomshots"           },',
+].join('\n')
+
+describe('simc catalog consumables', () => {
+  it('names consumables like simc: no apostrophes or hyphens', () => {
+    expect(tokenize("Smuggler's Enchanted Edge")).toBe('smugglers_enchanted_edge')
+    expect(tokenize('Fel-Kissed Filet')).toBe('felkissed_filet')
+    expect(tokenize('Sweet-And-Sour Skewers')).toBe('sweetandsour_skewers')
+  })
+
+  it('says what a consumable gives from its spell text', () => {
+    expect(statNote('Increases your Mastery by $s1 for $d.')).toBe('Mastery')
+    expect(statNote('gain $x Mastery and $y Versatility')).toBe('Mastery and Versatility')
+    expect(statNote('Gain $s2 of your highest secondary stat while losing your lowest')).toBe('Highest secondary stat')
+    expect(statNote('Increases $pri by $s0 for $d.')).toBe('Primary stat')
+    expect(statNote('Restores $o1 health over $d.')).toBeUndefined()
+  })
+
+  it('keeps this season\'s consumables at their best rank, plain versions only', () => {
+    const { consumables } = parseItems(consumableItems)
+    const result = parseConsumables(consumables, parseItemTexts(effects, spellTexts), temporary)
+    expect(result.flask).toEqual([{ token: 'flask_of_the_magisters_2', name: 'Flask of the Magisters', itemId: 241322, note: 'Mastery' }])
+    expect(result.food).toEqual([{ token: 'felkissed_filet', name: 'Fel-Kissed Filet', itemId: 242286, note: 'Haste' }])
+    expect(result.augmentation.map((rune) => rune.token)).toEqual(['void_touched'])
+    expect(result.potion).toEqual([])
+  })
+
+  it('keeps this season\'s weapon oils and ammo at their best rank, without looks-only adornments', () => {
+    expect(parseOils(temporary)).toEqual([
+      { token: 'thalassian_phoenix_oil_2', name: 'Thalassian Phoenix Oil', spellId: 1237006 },
+      { token: 'weighted_boomshots_1', name: 'Weighted Boomshots', spellId: 1262121, note: 'Hunter ammo' },
+    ])
   })
 })
