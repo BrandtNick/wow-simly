@@ -24,12 +24,11 @@ export const reportPath = (reportsDir: string, jobId: string) => join(reportsDir
 // Other runs report progress over all their steps already.
 const BASELINE_SHARE = 10
 
-const runProgress = ({ progress, stage }: Progress, parallel = false) =>
-  !parallel
-    ? progress
-    : stage.startsWith('Profilesets')
-      ? BASELINE_SHARE + (progress * (100 - BASELINE_SHARE)) / 100
-      : (progress * BASELINE_SHARE) / 100
+const runProgress = ({ progress, stage }: Progress, parallel = false) => {
+  if (!parallel) return progress
+  if (stage.startsWith('Profilesets')) return BASELINE_SHARE + (progress * (100 - BASELINE_SHARE)) / 100
+  return (progress * BASELINE_SHARE) / 100
+}
 
 // Maps one simc run's progress into its share of the job's progress bar.
 const toJobProgress = (progress: Progress, { label, from = 0, to = 100, parallel }: Stage): Progress => ({
