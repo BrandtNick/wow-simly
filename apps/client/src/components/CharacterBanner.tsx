@@ -33,7 +33,8 @@ const CharacterRender = ({ job }: { job: Job }) => {
   const render = useCharacterRender(job)
   if (!render) return null
   return (
-    <div aria-hidden className="relative -my-6 hidden h-52 w-80 shrink-0 self-end overflow-hidden lg:block">
+    // Bleeds into the card's top padding, but stops at the row's bottom so it never covers the facts below.
+    <div aria-hidden className="relative -mt-6 hidden h-52 w-80 shrink-0 self-end overflow-hidden lg:block">
       <img
         src={render}
         alt=""
