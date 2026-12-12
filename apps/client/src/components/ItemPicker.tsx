@@ -14,7 +14,7 @@ type Props = {
   setup: TopGearSetup
   onSetupChange: (setup: TopGearSetup) => void
   catalog?: Catalog
-  className: string
+  characterClass: string // the WoW class, for its tier pieces
 }
 
 type ChipProps = { item: GearItem; active: boolean; pieces: number[]; onToggle?: () => void }
@@ -43,11 +43,19 @@ const controlClass = 'h-7 rounded-md border border-border-strong bg-bg px-2 text
 const toggleClass = (on: boolean) => `${controlClass} ${on ? 'border-accent text-accent' : ''}`
 
 // Raidbots-style extras for one item: try it upgraded, with a socket, or as a tier piece.
-const ItemExtras = ({ item, setup, onSetupChange, catalog, className }: { item: GearItem } & Omit<Props, 'items' | 'selected' | 'onToggle' | 'combos' | 'singles'> & { catalog: Catalog }) => {
+type ExtrasProps = {
+  item: GearItem
+  setup: TopGearSetup
+  onSetupChange: (setup: TopGearSetup) => void
+  catalog: Catalog
+  characterClass: string
+}
+
+const ItemExtras = ({ item, setup, onSetupChange, catalog, characterClass }: ExtrasProps) => {
   const track = upgradeTrack(item, catalog)
   const higher = track ? track.ranks.map((_, index) => index + 1).filter((rank) => rank > track.rank) : []
   const socket = canAddSocket(item, catalog)
-  const tier = tierPiece(item, className, catalog)
+  const tier = tierPiece(item, characterClass, catalog)
   if (higher.length === 0 && !socket && !tier) return null
   const upgrade = setup.upgrades?.[item.key]
   return (
@@ -95,7 +103,7 @@ const ItemExtras = ({ item, setup, onSetupChange, catalog, className }: { item: 
   )
 }
 
-export const ItemPicker = ({ items, selected, onToggle, combos, singles, setup, onSetupChange, catalog, className }: Props) => {
+export const ItemPicker = ({ items, selected, onToggle, combos, singles, setup, onSetupChange, catalog, characterClass }: Props) => {
   // Every group shows: equipped items can be upgraded, socketed or turned into tier too.
   const groups = gearGroups.map((group) => ({ group, items: groupItems(items, group) })).filter(({ items }) => items.length > 0)
   const pieces = items.filter((item) => item.source === 'equipped').map((item) => itemId(item.item))
@@ -123,7 +131,7 @@ export const ItemPicker = ({ items, selected, onToggle, combos, singles, setup, 
                     <ItemChip item={item} pieces={pieces} active={selected.has(item.key)} onToggle={() => onToggle(item.key)} />
                   )}
                   {catalog && (
-                    <ItemExtras item={item} setup={setup} onSetupChange={onSetupChange} catalog={catalog} className={className} />
+                    <ItemExtras item={item} setup={setup} onSetupChange={onSetupChange} catalog={catalog} characterClass={characterClass} />
                   )}
                 </span>
               ))}

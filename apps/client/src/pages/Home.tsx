@@ -383,7 +383,7 @@ export const Home = () => {
                 setup={topGear}
                 onSetupChange={setTopGear}
                 catalog={catalog.data}
-                className={parsed.data.character.className}
+                characterClass={parsed.data.character.className}
               />
             </div>
           )}
