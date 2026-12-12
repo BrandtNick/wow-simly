@@ -53,7 +53,7 @@ export type ServerCatalog = {
 // { "Name", id, flags, flags, flags, level, req level, skill, skill level, quality, inventory type, class, subclass, ... { socket colors } ...
 // ... class mask, race mask, { socket colors }, x, y, item set, ...
 const itemPattern =
-  /^\s*\{ "((?:[^"\\]|\\.)*)", (\d+), 0x[0-9a-f]+, 0x[0-9a-f]+, 0x[0-9a-f]+, (\d+), \d+, \d+, \d+, (\d+), (\d+), (\d+), \d+,.*?, (0x[0-9a-f]+), 0x[0-9a-f]+, \{ (\d+), (\d+), (\d+) \}, -?\d+, -?\d+, (\d+)/
+  /^\s*\{ "(?<name>(?:[^"\\]|\\.)*)", (?<id>\d+), 0x[0-9a-f]+, 0x[0-9a-f]+, 0x[0-9a-f]+, (?<level>\d+), \d+, \d+, \d+, (?<quality>\d+), (?<inventory>\d+), (?<itemClass>\d+), \d+,.*?, (?<classMask>0x[0-9a-f]+), 0x[0-9a-f]+, \{ (?<socket1>\d+), (?<socket2>\d+), (?<socket3>\d+) \}, -?\d+, -?\d+, (?<setId>\d+)/
 // { id, bonus id, type, value 1, value 2, ...
 const bonusPattern = /^\s*\{\s*\d+,\s*(\d+),\s*(\d+),\s*(-?\d+),/
 // { enchant id, rank, item class, inventory type mask, subclass mask, "name" }
@@ -86,58 +86,90 @@ const tierSlots: Record<number, string> = { 1: 'head', 3: 'shoulder', 5: 'chest'
 // The one class an item is for, or null for items any class can use.
 const itemClassName = (mask: number) => (mask > 0 && (mask & (mask - 1)) === 0 ? (classNames[Math.log2(mask)] ?? null) : null)
 
-export const parseItems = (text: string) => {
-  const gems: CatalogGem[] = []
-  const socketItems: Record<number, number> = {}
-  const twoHand: number[] = []
-  const oneHand: number[] = []
-  const tier: Record<string, Record<string, TierPiece>> = {}
-  for (const line of text.split('\n')) {
-    const match = itemPattern.exec(line)
-    if (!match) continue
-    const [, name, id, level, quality, inventory, itemClass, mask, setId, ...sockets] = [
-      ...match.slice(0, 8),
-      match[11],
-      ...match.slice(8, 11),
-    ]
-    const [itemId, itemLevel, type, cls] = [Number(id), Number(level), Number(inventory), Number(itemClass)]
-    const className = itemClassName(Number.parseInt(mask!, 16))
-    const tierSlot = tierSlots[type]
-    if (Number(setId) > 0 && itemLevel === TIER_ITEM_LEVEL && className && tierSlot) {
-      tier[className] = { ...tier[className], [tierSlot]: { id: itemId, name: name!.replace(/\\"/g, '"') } }
-    }
-    if (cls === GEM_CLASS && itemLevel === GEM_ITEM_LEVEL && Number(quality) >= FLAWLESS_QUALITY) {
-      gems.push({ id: itemId, name: name!.replace(/\\"/g, '"'), epic: Number(quality) >= EPIC_QUALITY })
-    }
-    const socketCount = sockets.filter((color) => color !== '0').length
-    if (socketCount > 0) socketItems[itemId] = socketCount
-    if (cls === WEAPON_CLASS) (TWO_HAND_TYPES.has(type) ? twoHand : oneHand).push(itemId)
-    else if (cls === ARMOR_CLASS && OFF_HAND_ARMOR_TYPES.has(type)) oneHand.push(itemId)
-  }
-  return { gems: gems.sort((a, b) => Number(b.epic) - Number(a.epic) || a.name.localeCompare(b.name)), socketItems, twoHand, oneHand, tier }
+type ItemRow = {
+  id: number
+  name: string
+  level: number
+  quality: number
+  inventory: number
+  itemClass: number
+  className: string | null
+  setId: number
+  sockets: number
 }
 
-export const parseSocketBonuses = (text: string) => {
-  const bonuses: Record<number, number> = {}
-  for (const line of text.split('\n')) {
-    const match = bonusPattern.exec(line)
-    if (match && Number(match[2]) === SOCKET_BONUS) bonuses[Number(match[1])] = (bonuses[Number(match[1])] ?? 0) + Number(match[3])
+const itemRow = (line: string): ItemRow | null => {
+  const groups = itemPattern.exec(line)?.groups
+  if (!groups) return null
+  return {
+    id: Number(groups.id),
+    name: groups.name!.replace(/\\"/g, '"'),
+    level: Number(groups.level),
+    quality: Number(groups.quality),
+    inventory: Number(groups.inventory),
+    itemClass: Number(groups.itemClass),
+    className: itemClassName(Number.parseInt(groups.classMask!, 16)),
+    setId: Number(groups.setId),
+    sockets: [groups.socket1, groups.socket2, groups.socket3].filter((color) => color !== '0').length,
   }
-  return bonuses
 }
+
+const isGem = (item: ItemRow) => item.itemClass === GEM_CLASS && item.level === GEM_ITEM_LEVEL && item.quality >= FLAWLESS_QUALITY
+const isTwoHand = (item: ItemRow) => item.itemClass === WEAPON_CLASS && TWO_HAND_TYPES.has(item.inventory)
+const isOneHand = (item: ItemRow) =>
+  (item.itemClass === WEAPON_CLASS && !TWO_HAND_TYPES.has(item.inventory)) ||
+  (item.itemClass === ARMOR_CLASS && OFF_HAND_ARMOR_TYPES.has(item.inventory))
+const isTierPiece = (item: ItemRow) => item.setId > 0 && item.level === TIER_ITEM_LEVEL && item.className !== null && item.inventory in tierSlots
+
+export const parseItems = (text: string) => {
+  const items = text.split('\n').map(itemRow).filter((item) => item !== null)
+  const gems = items
+    .filter(isGem)
+    .map(({ id, name, quality }): CatalogGem => ({ id, name, epic: quality >= EPIC_QUALITY }))
+    .sort((a, b) => Number(b.epic) - Number(a.epic) || a.name.localeCompare(b.name))
+  // Class -> slot -> piece; a later piece for the same class and slot wins.
+  const tier = items
+    .filter(isTierPiece)
+    .reduce<Record<string, Record<string, TierPiece>>>(
+      (tier, { id, name, className, inventory }) => ({
+        ...tier,
+        [className!]: { ...tier[className!], [tierSlots[inventory]!]: { id, name } },
+      }),
+      {},
+    )
+  return {
+    gems,
+    socketItems: Object.fromEntries(items.filter((item) => item.sockets > 0).map((item) => [item.id, item.sockets])),
+    twoHand: items.filter(isTwoHand).map((item) => item.id),
+    oneHand: items.filter(isOneHand).map((item) => item.id),
+    tier,
+  }
+}
+
+// { id, bonus id, type, value 1, ... } rows of the item bonus table.
+const bonusRows = (text: string) =>
+  text.split('\n').flatMap((line) => {
+    const match = bonusPattern.exec(line)
+    return match ? [{ bonusId: Number(match[1]), type: Number(match[2]), value: Number(match[3]) }] : []
+  })
+
+// Bonus id -> sockets it adds (a bonus can add several, one row each).
+export const parseSocketBonuses = (text: string) =>
+  bonusRows(text)
+    .filter((row) => row.type === SOCKET_BONUS)
+    .reduce<Record<number, number>>((bonuses, row) => ({ ...bonuses, [row.bonusId]: (bonuses[row.bonusId] ?? 0) + row.value }), {})
 
 const UPGRADE_TRACK_BONUS = 34
 
 // This season's tracks: each group's bonus ids in order are its ranks.
 export const parseUpgradeTracks = (text: string): UpgradeTrack[] => {
-  const groups: Record<number, number[]> = {}
-  for (const line of text.split('\n')) {
-    const match = bonusPattern.exec(line)
-    if (!match || Number(match[2]) !== UPGRADE_TRACK_BONUS || !UPGRADE_TRACKS[Number(match[3])]) continue
-    groups[Number(match[3])] = [...(groups[Number(match[3])] ?? []), Number(match[1])]
-  }
+  const rows = bonusRows(text).filter((row) => row.type === UPGRADE_TRACK_BONUS)
   return Object.entries(UPGRADE_TRACKS).flatMap(([group, name]) => {
-    const ranks = (groups[Number(group)] ?? []).sort((a, b) => a - b).slice(0, UPGRADE_RANKS)
+    const ranks = rows
+      .filter((row) => row.value === Number(group))
+      .map((row) => row.bonusId)
+      .sort((a, b) => a - b)
+      .slice(0, UPGRADE_RANKS)
     return ranks.length === UPGRADE_RANKS ? [{ name, ranks }] : []
   })
 }
