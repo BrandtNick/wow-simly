@@ -133,7 +133,7 @@ const Json2 = z.object({
 type Player = z.infer<typeof Json2>['sim']['players'][number]
 
 // simc reports a 95% confidence interval as 1.96 standard errors.
-const CONFIDENCE = 1.96
+export const CONFIDENCE = 1.96
 const OTHER_MIN_SHARE = 0.005
 const MAX_BUFFS = 30
 const OPENER_SECONDS = 20

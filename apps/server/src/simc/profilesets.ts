@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CONFIDENCE } from './result.ts'
 
 // One thread per profileset, many at once. About twice as fast for many
 // short profilesets; few long ones are faster one by one on every thread.
@@ -16,7 +17,6 @@ const Json2 = z.object({
 })
 
 // simc reports a 95% confidence interval as 1.96 standard errors.
-const CONFIDENCE = 1.96
 
 export type SimDps = { dps: number; dpsError: number }
 
