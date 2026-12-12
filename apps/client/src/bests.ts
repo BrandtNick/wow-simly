@@ -1,18 +1,13 @@
 import type { Job } from 'shared'
+import { readStored, writeStored } from './storage.ts'
 
 // Each character's best DPS per fight setup, kept in this browser.
 type Best = { dps: number; jobId: string; previous?: number }
 
 const STORAGE_KEY = 'sim.bests'
 
-const readBests = (): Record<string, Best> => {
-  try {
-    const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
-    return stored && typeof stored === 'object' ? (stored as Record<string, Best>) : {}
-  } catch {
-    return {}
-  }
-}
+const readBests = () =>
+  readStored(STORAGE_KEY, (stored) => (stored && typeof stored === 'object' ? (stored as Record<string, Best>) : {}))
 
 // Sims are only comparable with the same character, spec and fight. Advanced input can change anything.
 const setupKey = (job: Job) =>
@@ -30,6 +25,6 @@ export const beatenBest = (job: Job, dps: number) => {
   if (stored?.jobId === job.id) return stored.previous
   if (stored && dps <= stored.dps) return undefined
   bests[key] = { dps, jobId: job.id, previous: stored?.dps }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(bests))
+  writeStored(STORAGE_KEY, bests)
   return stored?.dps
 }

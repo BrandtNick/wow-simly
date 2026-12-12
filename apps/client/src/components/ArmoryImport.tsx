@@ -4,24 +4,20 @@ import { toast } from 'sonner'
 import type { ImportBody } from 'shared'
 import { regions, type Region } from 'shared/options'
 import { importCharacter } from '../api.ts'
+import { readStored, writeStored } from '../storage.ts'
 import { Button, ErrorText, fieldClass } from '../ui.tsx'
 
 // Guild members share a realm, so region and realm are remembered.
 const STORAGE_KEY = 'armory'
-const saved = (): Pick<ImportBody, 'region' | 'realm'> => {
-  try {
-    return { region: 'eu', realm: '', ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') }
-  } catch {
-    return { region: 'eu', realm: '' }
-  }
-}
+const saved = (): Pick<ImportBody, 'region' | 'realm'> =>
+  readStored(STORAGE_KEY, (stored) => ({ region: 'eu', realm: '', ...(stored && typeof stored === 'object' ? stored : {}) }))
 
 export const ArmoryImport = ({ onImport }: { onImport: (text: string) => void }) => {
   const [form, setForm] = useState<ImportBody>(() => ({ ...saved(), name: '' }))
   const run = useMutation({
     mutationFn: () => importCharacter(form),
     onSuccess: ({ text }) => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ region: form.region, realm: form.realm }))
+      writeStored(STORAGE_KEY, { region: form.region, realm: form.realm })
       onImport(text)
       toast.success(`Imported ${form.name}`)
     },
