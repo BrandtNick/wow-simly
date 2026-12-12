@@ -144,11 +144,10 @@ const withBonusIds = (item: string, ids: number[]) =>
 // The item's upgrade track and rank (1 = lowest), from its bonus ids.
 export const upgradeTrack = (item: GearItem, catalog: Catalog) => {
   const ids = bonusIds(item.item)
-  for (const track of catalog.upgradeTracks) {
-    const index = track.ranks.findIndex((rank) => ids.includes(rank))
-    if (index >= 0) return { name: track.name, rank: index + 1, ranks: track.ranks }
-  }
-  return null
+  const found = catalog.upgradeTracks
+    .map((track) => ({ track, index: track.ranks.findIndex((rank) => ids.includes(rank)) }))
+    .find(({ index }) => index >= 0)
+  return found ? { name: found.track.name, rank: found.index + 1, ranks: found.track.ranks } : null
 }
 
 const JEWELRY = ['neck', 'finger1', 'finger2']
