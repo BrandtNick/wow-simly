@@ -1,6 +1,7 @@
-import type { SimOptions } from 'shared'
-import { fightStyles, type FightStyle } from 'shared/options'
+import type { Consumable, SimOptions } from 'shared'
+import { fightStyles, type ConsumableKind, type FightStyle } from 'shared/options'
 import { Field, Segmented, fieldClass } from '../ui.tsx'
+import { ConsumablePicker } from './ConsumablePicker.tsx'
 
 const precisions = [
   { label: 'Fast', value: 0.5 },
@@ -8,8 +9,14 @@ const precisions = [
   { label: 'High', value: 0.1 },
 ]
 
-// Fight style, length, targets and precision.
-export const SimSettings = ({ options, onChange }: { options: SimOptions; onChange: (patch: Partial<SimOptions>) => void }) => (
+type Props = {
+  options: SimOptions
+  onChange: (patch: Partial<SimOptions>) => void
+  consumables?: Record<ConsumableKind, Consumable[]> // offered by the catalog; none for Advanced
+}
+
+// Fight style, length, targets, precision and consumables.
+export const SimSettings = ({ options, onChange, consumables }: Props) => (
   <>
     <Field label="Fight style">
       <select
@@ -55,5 +62,8 @@ export const SimSettings = ({ options, onChange }: { options: SimOptions; onChan
         onChange={(value) => onChange({ targetError: Number(value) })}
       />
     </div>
+    {consumables && (
+      <ConsumablePicker offered={consumables} chosen={options.consumables} onChange={(chosen) => onChange({ consumables: chosen })} />
+    )}
   </>
 )

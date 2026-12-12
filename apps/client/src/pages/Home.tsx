@@ -273,7 +273,7 @@ export const Home = () => {
         <aside className="motion-safe:transition-[top] xl:sticky xl:top-[calc(var(--header-height)+1rem)]">
           <Panel title="Settings">
             <div className="flex flex-col gap-4">
-              <SimSettings options={options} onChange={setOption} />
+              <SimSettings options={options} onChange={setOption} consumables={advanced ? undefined : catalog.data?.consumables} />
               <Button disabled={!canRun} onClick={() => run.mutate()} className="hidden h-11 w-full text-base xl:block">
                 {runLabel}
               </Button>
