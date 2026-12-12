@@ -276,7 +276,7 @@ export const Home = () => {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [canRun, run])
+  }, [canRun, run.mutate])
 
   return (
     <div className="flex flex-col gap-6">
