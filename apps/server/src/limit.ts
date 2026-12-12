@@ -2,8 +2,12 @@
 export const mapLimit = async <T, R>(list: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> => {
   const results: R[] = []
   let next = 0
-  const worker = async () => {
-    for (let i = next++; i < list.length; i = next++) results[i] = await fn(list[i]!)
+  // Each worker takes the next item until none are left.
+  const worker = async (): Promise<void> => {
+    const index = next++
+    if (index >= list.length) return
+    results[index] = await fn(list[index]!)
+    return worker()
   }
   await Promise.all(Array.from({ length: Math.min(limit, list.length) }, worker))
   return results
