@@ -1,6 +1,6 @@
 import type { Catalog, GearItem } from 'shared'
 import { canAddSocket, gearGroups, groupItems, maxSingleChecks, tierPiece, upgradeTrack, type TopGearSetup } from 'shared/gear'
-import { formatNumber } from '../format.ts'
+import { formatNumber, plural } from '../format.ts'
 import { Panel, ToggleChip } from '../ui.tsx'
 import { itemId } from '../wowhead.ts'
 import { ItemLink } from './ItemLink.tsx'
@@ -113,7 +113,7 @@ export const ItemPicker = ({ items, selected, onToggle, combos, singles, setup, 
       title="Items to try"
       aside={
         <span className={singles > maxSingleChecks ? 'text-danger' : undefined}>
-          {formatNumber(combos)} {combos === 1 ? 'combination' : 'combinations'}
+          {formatNumber(combos)} {plural(combos, 'combination')}
           {singles > 0 && ` · Smart: ${formatNumber(singles)} of max ${formatNumber(maxSingleChecks)} single checks`}
         </span>
       }

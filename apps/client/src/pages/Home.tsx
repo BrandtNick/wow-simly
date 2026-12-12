@@ -13,7 +13,7 @@ import { DropPicker, type DropChoice } from '../components/DropPicker.tsx'
 import { GearList } from '../components/GearList.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
 import { TopGearOptions } from '../components/TopGearOptions.tsx'
-import { formatNumber, titleCase } from '../format.ts'
+import { formatNumber, plural, titleCase } from '../format.ts'
 import { addToHistory } from '../history.ts'
 import { addRecent, readRecent } from '../recent.ts'
 import { Button, ErrorText, Field, Panel, Segmented, fieldClass } from '../ui.tsx'
@@ -244,7 +244,7 @@ export const Home = () => {
   const runSummary = !parsed.data
     ? 'Paste or import a character first.'
     : simType === 'topgear'
-      ? `${formatNumber(combos)} ${combos === 1 ? 'combination' : 'combinations'}${singles > 0 ? ' · Smart' : ''}`
+      ? `${formatNumber(combos)} ${plural(combos, 'combination')}${singles > 0 ? ' · Smart' : ''}`
       : simType === 'droptimizer' && !drops
         ? 'Pick a raid or dungeon.'
         : parsed.data.character.name

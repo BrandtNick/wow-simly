@@ -1,13 +1,12 @@
 import type { DropResult, Droptimizer as Result } from 'shared'
 import { difficultyLabels } from 'shared/options'
-import { formatNumber } from '../format.ts'
+import { plural, signed } from '../format.ts'
 import { Panel } from '../ui.tsx'
 import { DeltaBar } from './DeltaBar.tsx'
 import { ItemLink } from './ItemLink.tsx'
 
 type Props = Result & { baseline: number; pieces: number[] }
 
-const signed = (value: number) => `${value >= 0 ? '+' : '−'}${formatNumber(Math.abs(value))}`
 
 // Rings and trinkets are simmed in both slots; keep each item's best slot.
 const bestPerItem = (drops: DropResult[]) =>
@@ -27,7 +26,7 @@ export const Droptimizer = ({ instance, difficulty, itemLevel, drops, skipped = 
   return (
     <Panel
       title={`${instance} · ${difficultyLabels[difficulty]} · item level ${itemLevel}`}
-      aside={`${upgrades} ${upgrades === 1 ? 'upgrade' : 'upgrades'} of ${best.length} drops`}
+      aside={`${upgrades} ${plural(upgrades, 'upgrade')} of ${best.length} drops`}
     >
       <div className="flex flex-col gap-4">
         {byEncounter(best).map(({ encounter, drops }) => (

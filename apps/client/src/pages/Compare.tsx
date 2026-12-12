@@ -7,13 +7,11 @@ import { getJob } from '../api.ts'
 import { classColor } from '../classes.ts'
 import { DeltaBar } from '../components/DeltaBar.tsx'
 import { ItemLink, SpellLink } from '../components/ItemLink.tsx'
-import { displayName, formatNumber, formatPercent, titleCase } from '../format.ts'
+import { displayName, formatDateTime, formatNumber, formatPercent, signed, titleCase } from '../format.ts'
 import { ErrorText, Panel, Skeleton } from '../ui.tsx'
 
 type Done = Job & { result: QuickSimResult }
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-const signed = (value: number, format = formatNumber) => `${value >= 0 ? '+' : '−'}${format(Math.abs(value))}`
 const changeClass = (delta: number) => (delta > 0 ? 'text-accent' : delta < 0 ? 'text-muted' : 'text-faint')
 
 const SimCard = ({ job, label }: { job: Done; label: string }) => (
@@ -27,7 +25,7 @@ const SimCard = ({ job, label }: { job: Done; label: string }) => (
       {job.character.name}
     </span>
     <span className="text-muted">
-      {jobTypeLabels[job.type]} · {dateFormat.format(new Date(job.createdAt))}
+      {jobTypeLabels[job.type]} · {formatDateTime(job.createdAt)}
     </span>
     <span className="mt-2 font-display text-4xl font-semibold tracking-tight">{formatNumber(job.result.dps)}</span>
   </Link>

@@ -1,6 +1,6 @@
 import type { GearItem, TopGear as Result, TopGearCombo } from 'shared'
 import { canonicalSlot } from 'shared/gear'
-import { formatNumber } from '../format.ts'
+import { formatNumber, signed } from '../format.ts'
 import { Panel } from '../ui.tsx'
 import { itemId } from '../wowhead.ts'
 import { DeltaBar } from './DeltaBar.tsx'
@@ -11,7 +11,6 @@ type Props = Result & { items: GearItem[] }
 type Lookups = { byKey: Map<string, GearItem>; equipped: Map<string, GearItem>; pieces: number[] }
 type Change = TopGearCombo['changes'][number]
 
-const signed = (value: number) => `${value >= 0 ? '+' : '−'}${formatNumber(Math.abs(value))}`
 const signedPercent = (value: number) => `${value >= 0 ? '+' : '−'}${Math.abs(value).toFixed(2)}%`
 
 // Gold, silver and bronze for the top three.

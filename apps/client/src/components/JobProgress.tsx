@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import type { Job } from 'shared'
 import { jobTypeLabels } from 'shared/options'
-import { formatCompact, formatTime } from '../format.ts'
+import { formatCompact, formatTime, plural } from '../format.ts'
 import { Button, Panel } from '../ui.tsx'
 
 const steps = ['Queued', 'Simulating', 'Done'] as const
@@ -11,7 +11,7 @@ const steps = ['Queued', 'Simulating', 'Done'] as const
 const MIN_PROGRESS_FOR_ESTIMATE = 5
 
 const queueText = (ahead: number) =>
-  ahead === 0 ? 'Starting soon' : `Waiting in queue: ${ahead} ${ahead === 1 ? 'sim' : 'sims'} ahead`
+  ahead === 0 ? 'Starting soon' : `Waiting in queue: ${ahead} ${plural(ahead, 'sim')} ahead`
 
 // The current time, updated every second.
 const useNow = () => {

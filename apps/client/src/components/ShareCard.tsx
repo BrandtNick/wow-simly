@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import type { Job, QuickSimResult } from 'shared'
 import { jobTypeLabels } from 'shared/options'
 import { classColor } from '../classes.ts'
-import { displayName, formatNumber, formatPercent, formatTime } from '../format.ts'
+import { displayName, formatNumber, formatPercent, formatTime, plural } from '../format.ts'
 import { Logo } from '../Logo.tsx'
 import { Button } from '../ui.tsx'
 
@@ -66,7 +66,7 @@ const Card = ({ job, result }: { job: Job; result: QuickSimResult }) => {
         ))}
       </div>
       <p className="text-sm text-faint">
-        {fight.fightStyle} · {formatTime(result.fightLength)} · {fight.targets} {fight.targets === 1 ? 'target' : 'targets'}
+        {fight.fightStyle} · {formatTime(result.fightLength)} · {fight.targets} {plural(fight.targets, 'target')}
       </p>
     </div>
   )

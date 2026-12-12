@@ -4,6 +4,13 @@ const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFra
 export const formatNumber = (value: number) => integer.format(value)
 export const formatCompact = (value: number) => compact.format(value)
 export const formatPercent = (share: number) => `${(share * 100).toFixed(1)}%`
+// A change with its sign: +1,234 or −1,234 (a real minus sign).
+export const signed = (value: number, format = formatNumber) => `${value >= 0 ? '+' : '−'}${format(Math.abs(value))}`
+// The word for a count: 1 combination, 2 combinations.
+export const plural = (count: number, word: string) => (count === 1 ? word : `${word}s`)
+
+const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+export const formatDateTime = (iso: string) => dateTime.format(new Date(iso))
 
 // "deathknight" -> "Deathknight", "beast_mastery" -> "Beast Mastery"
 export const titleCase = (value: string) =>

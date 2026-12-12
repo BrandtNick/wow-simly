@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { Job } from 'shared'
 import { countTopGear, defaultTopGearSetup } from 'shared/gear'
 import { difficultyLabels } from 'shared/options'
-import { formatNumber } from '../format.ts'
+import { formatNumber, plural } from '../format.ts'
 import { Panel } from '../ui.tsx'
 import { itemId } from '../wowhead.ts'
 import { GearList, slotLabel } from './GearList.tsx'
@@ -29,13 +29,13 @@ const TopGearContents = ({ job }: { job: Job }) => {
   const gems = setup.gems.length + setup.epicGems.length
   const enchants = Object.values(setup.enchants).flat().length
   const extras = [
-    gems > 0 && `${gems} ${gems === 1 ? 'gem' : 'gems'}`,
-    enchants > 0 && `${enchants} ${enchants === 1 ? 'enchant' : 'enchants'}`,
+    gems > 0 && `${gems} ${plural(gems, 'gem')}`,
+    enchants > 0 && `${enchants} ${plural(enchants, 'enchant')}`,
     setup.minItemLevel !== undefined && `everything at item level ${setup.minItemLevel} or more`,
   ].filter(Boolean)
   const combos = countTopGear(job.character.items, picked, setup)
   return (
-    <Panel title="Items to try" aside={`${formatNumber(combos)} ${combos === 1 ? 'combination' : 'combinations'}`}>
+    <Panel title="Items to try" aside={`${formatNumber(combos)} ${plural(combos, 'combination')}`}>
       <div className="flex flex-col gap-3">
         {items.length > 0 ? (
           <ul className={`-mx-2 ${columns}`}>

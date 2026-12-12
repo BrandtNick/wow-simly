@@ -5,11 +5,10 @@ import type { JobSummary } from 'shared'
 import { jobTypeLabels } from 'shared/options'
 import { getJobSummaries } from '../api.ts'
 import { classColor } from '../classes.ts'
-import { formatNumber } from '../format.ts'
+import { formatDateTime, formatNumber } from '../format.ts'
 import { readHistory } from '../history.ts'
 import { Button, Skeleton } from '../ui.tsx'
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 const statusText: Record<JobSummary['status'], string> = {
   queued: 'Queued',
@@ -83,7 +82,7 @@ export const History = () => {
                     <td className="py-3">
                       <input
                         type="checkbox"
-                        aria-label={`Compare ${entry.name}, ${dateFormat.format(new Date(entry.createdAt))}`}
+                        aria-label={`Compare ${entry.name}, ${formatDateTime(entry.createdAt)}`}
                         disabled={!comparable}
                         checked={picked.includes(entry.id)}
                         onChange={() => toggle(entry.id)}
@@ -102,7 +101,7 @@ export const History = () => {
                     </td>
                     <td className="py-3 text-muted">{jobTypeLabels[entry.type]}</td>
                     <td className="py-3 text-right">{summaries.data ? <Result summary={summary} /> : <Skeleton className="ml-auto h-4 w-16 rounded-md" />}</td>
-                    <td className="py-3 text-right text-muted tabular-nums">{dateFormat.format(new Date(entry.createdAt))}</td>
+                    <td className="py-3 text-right text-muted tabular-nums">{formatDateTime(entry.createdAt)}</td>
                   </tr>
                 )
               })}
