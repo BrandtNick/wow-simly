@@ -9,6 +9,7 @@ import { parseConfig } from './config.ts'
 import { createBlizzard } from './blizzard/client.ts'
 import { fetchInstances } from './blizzard/sync.ts'
 import { emptyCatalog, loadCatalog, publicCatalog } from './catalog.ts'
+import { findEnchantItem, loadEnchantItems, syncEnchantItems, type EnchantItems } from './enchantItems.ts'
 import { startCleanup } from './cleanup.ts'
 import { startGameDataSync, type Instances } from './gamedata.ts'
 import { ensureIndexes, requeueRunning, type JobDoc } from './jobs.ts'
@@ -34,6 +35,7 @@ const db = mongo.db()
 const jobs = db.collection<JobDoc>('jobs')
 const settings: SettingsCollection = db.collection('settings')
 const instances: Instances = db.collection('instances')
+const enchantItems: EnchantItems = db.collection('enchant_items')
 // One listener per open progress stream, plus the runner.
 const events = new EventEmitter().setMaxListeners(0)
 
@@ -56,7 +58,7 @@ const { BLIZZARD_CLIENT_ID: clientId, BLIZZARD_CLIENT_SECRET: clientSecret, BLIZ
 const apiKey = clientId && clientSecret ? `${clientId}:${clientSecret}` : null
 const blizzard = clientId && clientSecret ? createBlizzard({ clientId, clientSecret, region }) : null
 await app.register(mediaRoutes({ blizzard }))
-app.get('/api/catalog', async () => publicCatalog(catalog))
+app.get('/api/catalog', async () => publicCatalog(catalog, await loadEnchantItems(enchantItems)))
 await app.register(armoryRoutes({ simcPath: config.SIMC_PATH, apiKey }))
 await app.register(
   jobRoutes({
@@ -96,6 +98,7 @@ startCleanup({ jobs, reportsDir: config.REPORTS_DIR, days: config.RESULTS_TTL_DA
 
 if (blizzard) {
   startGameDataSync({ instances, fetchInstances: () => fetchInstances(blizzard), log: app.log })
+  void syncEnchantItems({ collection: enchantItems, enchants: catalog.enchants, find: (enchant) => findEnchantItem(blizzard, enchant), log: app.log })
 } else {
   app.log.warn('BLIZZARD_CLIENT_ID / BLIZZARD_CLIENT_SECRET not set: Droptimizer has no raids or dungeons')
 }
