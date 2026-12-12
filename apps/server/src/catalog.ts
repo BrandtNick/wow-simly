@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Catalog, Character, GearItem } from 'shared'
+import { itemBonusIds, itemOption } from 'shared/gear'
 import { z } from 'zod'
 import type { ServerCatalog } from '../scripts/simc-catalog.ts'
 
@@ -44,12 +45,11 @@ export const publicCatalog = ({ gems, enchants, upgradeTracks, tier, socketBonus
   socketBonus,
 })
 
-const itemId = (item: string) => Number(/(?:^|,)id=(\d+)/.exec(item)?.[1] ?? 0)
-const bonusIds = (item: string) => (/(?:^|,)bonus_id=([\d/]+)/.exec(item)?.[1] ?? '').split('/').filter(Boolean).map(Number)
+const itemId = (item: string) => Number(itemOption(item, 'id') ?? 0)
 
 // Sockets like SimC counts them: the base item's plus those its bonus ids add.
 export const socketCount = (catalog: ServerCatalog, item: string) =>
-  (catalog.sockets.items[itemId(item)] ?? 0) + bonusIds(item).reduce((sum, bonus) => sum + (catalog.sockets.bonuses[bonus] ?? 0), 0)
+  (catalog.sockets.items[itemId(item)] ?? 0) + itemBonusIds(item).reduce((sum, bonus) => sum + (catalog.sockets.bonuses[bonus] ?? 0), 0)
 
 const hands = (catalog: { twoHand: Set<number>; oneHand: Set<number> }, item: string): 1 | 2 | undefined => {
   const id = itemId(item)

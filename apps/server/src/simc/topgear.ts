@@ -1,7 +1,9 @@
 import {
   buildVariants,
+  canonicalSlot,
   comboChanges,
   comboDimensions,
+  itemOption,
   mergeVariants,
   variantDimensions,
   type Combo,
@@ -25,7 +27,6 @@ export type TopGearContext = {
 const enchantGroups: Record<string, EnchantSlot> = {
   head: 'head',
   shoulder: 'shoulder',
-  shoulders: 'shoulder',
   chest: 'chest',
   legs: 'legs',
   feet: 'feet',
@@ -35,14 +36,10 @@ const enchantGroups: Record<string, EnchantSlot> = {
   off_hand: 'weapon',
 }
 
-const canonical = (slot: string) => ({ shoulders: 'shoulder', wrists: 'wrist' })[slot] ?? slot
-
-// simc item strings are ",key=value" lists.
-const readOption = (item: string, key: string) => new RegExp(`(?:^|,)${key}=([^,]*)`).exec(item)?.[1]
 const withoutOption = (item: string, key: string) => item.replace(new RegExp(`,${key}=[^,]*`, 'g'), '')
 const withOption = (item: string, key: string, value: string) => `${withoutOption(item, key)},${key}=${value}`
-const hasEnchant = (item: string) => readOption(item, 'enchant_id') !== undefined || readOption(item, 'enchant') !== undefined
-const gemIds = (item: string) => (readOption(item, 'gem_id') ?? '').split('/').filter(Boolean).map(Number)
+const hasEnchant = (item: string) => itemOption(item, 'enchant_id') !== undefined || itemOption(item, 'enchant') !== undefined
+const gemIds = (item: string) => (itemOption(item, 'gem_id') ?? '').split('/').filter(Boolean).map(Number)
 
 export const entries = (combos: Combo[], setup: TopGearSetup): Entry[] => {
   const variants = buildVariants(setup)
@@ -64,11 +61,11 @@ export const finalItem = (gear: GearItem, slot: string, variant: Variant, contex
   // A shield or held item cannot take a weapon enchant, so off hands keep their own.
   const source = replaced && replaced !== gear ? replaced.item : undefined
   if (setup.copyEnchants && group && slot !== 'off_hand' && source && !hasEnchant(item) && hasEnchant(source)) {
-    const id = readOption(source, 'enchant_id')
-    item = id ? withOption(item, 'enchant_id', id) : withOption(item, 'enchant', readOption(source, 'enchant')!)
+    const id = itemOption(source, 'enchant_id')
+    item = id ? withOption(item, 'enchant_id', id) : withOption(item, 'enchant', itemOption(source, 'enchant')!)
   }
   const enchant = group && variant.enchants[group]
-  if (enchant && readOption(item, 'enchant_id') !== String(enchant) && (slot !== 'off_hand' || hasEnchant(item))) {
+  if (enchant && itemOption(item, 'enchant_id') !== String(enchant) && (slot !== 'off_hand' || hasEnchant(item))) {
     item = withOption(withoutOption(item, 'enchant'), 'enchant_id', String(enchant))
   }
 
@@ -105,7 +102,7 @@ const placeEpicGem = (finals: Map<string, string>, placed: Map<string, GearItem>
 
 // Slot -> simc item string for every slot that differs from the equipped gear.
 export const entryChanges = ({ combo, variant }: Entry, context: TopGearContext): [string, string][] => {
-  const equipped = new Map(context.equipped.map((item) => [canonical(item.slot), item]))
+  const equipped = new Map(context.equipped.map((item) => [canonicalSlot(item.slot), item]))
   const placed = new Map<string, GearItem>([...equipped, ...combo.map(({ slot, item }): [string, GearItem] => [slot, item])])
   const finals = new Map(
     [...placed]

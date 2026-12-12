@@ -1,4 +1,5 @@
 import type { ArmorType, Character, DropCandidate, DropItem, Droptimizer, DroptimizerRequest, Instance } from 'shared'
+import { itemOption } from 'shared/gear'
 import { readProfilesets } from './profilesets.ts'
 import { primaryStat } from './statweights.ts'
 
@@ -30,7 +31,7 @@ const dualWield = new Set([
 // Unique-equipped: the same ring or trinket cannot be worn twice.
 const pairedSlot: Record<string, string> = { finger1: 'finger2', finger2: 'finger1', trinket1: 'trinket2', trinket2: 'trinket1' }
 
-const equippedId = (character: Character, slot: string) => character.gear[slot]?.match(/(?:^|,)id=(\d+)/)?.[1]
+const equippedId = (character: Character, slot: string) => itemOption(character.gear[slot] ?? '', 'id')
 
 export const fits = (character: Character, item: DropItem) =>
   (!armorTypes.has(item.inventoryType) || item.armor === armorByClass[character.className]) &&

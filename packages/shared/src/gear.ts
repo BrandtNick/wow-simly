@@ -46,13 +46,18 @@ const offHandGroup: GearGroup = { id: 'off_hand', label: 'Off hand', slots: ['of
 // A two-hander leaves the off hand empty; simc reads "off_hand=" as nothing there.
 export const emptyOffHand: GearItem = { key: 'empty:off_hand', slot: 'off_hand', item: '', name: 'No off hand', itemLevel: 0, source: 'bag' }
 
+// Exports and armory imports name two slots differently; this is the one name everything uses.
 const slotAliases: Record<string, string> = { shoulders: 'shoulder', wrists: 'wrist' }
-const canonicalSlot = (slot: string) => slotAliases[slot] ?? slot
+export const canonicalSlot = (slot: string) => slotAliases[slot] ?? slot
+
+// simc item strings are ",key=value" lists, e.g. ",id=271456,bonus_id=12854/6652".
+export const itemOption = (item: string, key: string) => new RegExp(`(?:^|,)${key}=([^,]*)`).exec(item)?.[1]
+export const itemBonusIds = (item: string) => (itemOption(item, 'bonus_id') ?? '').split('/').filter(Boolean).map(Number)
 
 export const groupItems = (items: GearItem[], group: GearGroup) =>
   items.filter((item) => group.slots.includes(canonicalSlot(item.slot)))
 
-export const itemId = (item: GearItem) => item.item.match(/(?:^|,)id=(\d+)/)?.[1] ?? item.key
+export const itemId = (item: GearItem) => itemOption(item.item, 'id') ?? item.key
 
 const isEquippedIn = (item: GearItem, slot: string) => item.source === 'equipped' && canonicalSlot(item.slot) === slot
 
@@ -137,13 +142,12 @@ export const defaultTopGearSetup: TopGearSetup = { copyEnchants: true, copyGems:
 // Item copies: an upgrade, an added socket or a Catalyst tier piece. Each is
 // tried in place of its item; SimC works out its item level and stats.
 
-const bonusIds = (item: string) => (/(?:^|,)bonus_id=([\d/]+)/.exec(item)?.[1] ?? '').split('/').filter(Boolean).map(Number)
 const withBonusIds = (item: string, ids: number[]) =>
   /(?:^|,)bonus_id=/.test(item) ? item.replace(/(^|,)bonus_id=[\d/]+/, `$1bonus_id=${ids.join('/')}`) : `${item},bonus_id=${ids.join('/')}`
 
 // The item's upgrade track and rank (1 = lowest), from its bonus ids.
 export const upgradeTrack = (item: GearItem, catalog: Catalog) => {
-  const ids = bonusIds(item.item)
+  const ids = itemBonusIds(item.item)
   const found = catalog.upgradeTracks
     .map((track) => ({ track, index: track.ranks.findIndex((rank) => ids.includes(rank)) }))
     .find(({ index }) => index >= 0)
@@ -152,7 +156,7 @@ export const upgradeTrack = (item: GearItem, catalog: Catalog) => {
 
 const JEWELRY = ['neck', 'finger1', 'finger2']
 export const canAddSocket = (item: GearItem, catalog: Catalog) =>
-  catalog.socketBonus !== null && JEWELRY.includes(canonicalSlot(item.slot)) && !bonusIds(item.item).includes(catalog.socketBonus)
+  catalog.socketBonus !== null && JEWELRY.includes(canonicalSlot(item.slot)) && !itemBonusIds(item.item).includes(catalog.socketBonus)
 
 // This season's tier piece for the item's slot, unless the item is a tier piece already.
 export const tierPiece = (item: GearItem, className: string, catalog: Catalog): TierPiece | null => {
@@ -176,13 +180,13 @@ export const expandItems = (items: GearItem[], setup: TopGearSetup, catalog: Cat
     const item = byKey.get(key)
     const track = item && upgradeTrack(item, catalog)
     if (!item || !track || rank <= track.rank || rank > track.ranks.length) return []
-    const ids = bonusIds(item.item).map((id) => (id === track.ranks[track.rank - 1] ? track.ranks[rank - 1]! : id))
+    const ids = itemBonusIds(item.item).map((id) => (id === track.ranks[track.rank - 1] ? track.ranks[rank - 1]! : id))
     return [copy(item, `@${rank}`, { item: withBonusIds(item.item, ids), derived: `${track.name} ${rank}/${track.ranks.length}` })]
   })
   const sockets = (setup.addSockets ?? []).flatMap((key) => {
     const item = byKey.get(key)
     if (!item || !canAddSocket(item, catalog)) return []
-    const ids = [...bonusIds(item.item), catalog.socketBonus!]
+    const ids = [...itemBonusIds(item.item), catalog.socketBonus!]
     return [copy(item, '+socket', { item: withBonusIds(item.item, ids), sockets: (item.sockets ?? 0) + 1, derived: '+ socket' })]
   })
   const tier = (setup.catalyst ?? []).flatMap((key) => {
