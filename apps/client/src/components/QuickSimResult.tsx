@@ -259,18 +259,9 @@ export const QuickSimResult = ({ job, result }: { job: Job; result: Result }) =>
   const { spread, procs = [], resources = [], stats, opener = [], details } = result
   const pieces = Object.values(job.character.gear).map(itemId)
   const openerResource = opener.find((step) => step.resource)?.resource?.name
-  const available = new Set(
-    [
-      'timeline',
-      'abilities',
-      'buffs',
-      resources.length > 0 && 'resources',
-      'gear',
-      stats && 'stats',
-      opener.length > 0 && 'opener',
-      'details',
-    ].filter((id): id is string => typeof id === 'string'),
-  )
+  // Sections that only some results have; the rest always show.
+  const optional: Record<string, boolean> = { resources: resources.length > 0, stats: Boolean(stats), opener: opener.length > 0 }
+  const available = new Set(sections.map(({ id }) => id).filter((id) => optional[id] ?? true))
   return (
     <div className="flex flex-col gap-6">
       <Header job={job} result={result} />
