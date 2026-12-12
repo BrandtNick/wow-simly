@@ -275,7 +275,6 @@ export type JobSummary = {
 
 // This season's gems and enchants, from the SimC build's own data (see apps/server/scripts).
 export type CatalogGem = { id: number; name: string; epic: boolean } // epic: unique, one per character
-export { enchantSlots, type EnchantSlot }
 export type CatalogEnchant = { id: number; name: string; slot: EnchantSlot }
 // An upgrade track (e.g. Hero): the bonus id of each rank, rank 1 first.
 export type UpgradeTrack = { name: string; ranks: number[] }
