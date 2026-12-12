@@ -1,4 +1,4 @@
-import type { Catalog, QuickSimResult } from 'shared'
+import type { Catalog, GearItem, QuickSimResult } from 'shared'
 import { buildCombos, countTopGear, defaultTopGearSetup, itemId, maxCombos } from 'shared/gear'
 import type { JobDoc } from './jobs.ts'
 import { advancedProfile, buildProfile } from './simc/profile.ts'
@@ -17,6 +17,7 @@ import {
   uniqueEntries,
   type Choice,
   type Entry,
+  type TopGearContext,
 } from './simc/topgear.ts'
 import { parseStatWeights, statWeightLines } from './simc/statweights.ts'
 import { parseQuickSimResult } from './simc/result.ts'
@@ -49,57 +50,60 @@ const SINGLES_SHARE = 25
 const SMART_BUDGET = 300
 const SMART_TOLERANCE = 0.005 // share of DPS a change may lose alone and still be combined
 
+// Sims the entries as profilesets at a target error.
+type RunEntries = (chosen: Entry[], targetError: number, stage: Stage) => Promise<unknown>
+
+// Set pieces are combined whatever they do alone: their bonus may need another piece.
+const isSetPiece = (catalog: Catalog, className: string) => {
+  const tierIds = new Set(Object.values(catalog.tier[className] ?? {}).map((piece) => piece.id))
+  return (choice: Choice) => choice.combo.some(({ item }) => item.derived === 'Catalyst' || tierIds.has(Number(itemId(item))))
+}
+
+// Smart Top Gear: each change alone first, then the best of them combined within a budget.
+const smartEntries = async (items: GearItem[], className: string, selected: Set<string>, context: TopGearContext, run: RunEntries) => {
+  const dimensions = smartDimensions(items, selected, context.setup)
+  const singles = singleChecks(dimensions)
+  const checked = uniqueEntries(singles.map(({ entry }) => entry), context)
+  const ranked = rankEntries(await run(checked, SINGLE_TARGET_ERROR, { label: 'Single checks', to: SINGLES_SHARE, parallel: true }), checked)
+  const baseline = ranked.find((entry) => entry.baseline)!.dps
+  const dps = new Map(ranked.map((entry) => [entry.entry, entry.dps]))
+  const scored = singles.flatMap((single) => {
+    const value = dps.get(single.entry)
+    return value === undefined ? [] : [{ ...single, gain: value - baseline }]
+  })
+  const rules = { budget: SMART_BUDGET, tolerance: baseline * SMART_TOLERANCE, keep: isSetPiece(context.catalog, className) }
+  const list = uniqueEntries(combine(pickSurvivors(dimensions, scored, rules)), context)
+  return { list, smart: { singles: checked.length, combined: list.length } }
+}
+
+// Every entry at low precision; the best few go on to the finalists.
+const screenEntries = async (list: Entry[], run: RunEntries, from: number) => {
+  const json = await run(list, SCREENING_TARGET_ERROR, { label: 'Screening', from, to: SCREENING_SHARE, parallel: true })
+  return rankEntries(json, list)
+    .slice(0, FINALISTS)
+    .map(({ entry }) => entry)
+}
+
 const topGear = async ({ character, options, items, topGear: setup = defaultTopGearSetup }: JobDoc, { sim }: Simc, catalog: Catalog) => {
   const selected = new Set(items)
-  const context = { setup, equipped: character.items.filter((item) => item.source === 'equipped'), catalog }
-  const run = (chosen: Entry[], targetError: number, stage: Stage) => {
+  const context: TopGearContext = { setup, equipped: character.items.filter((item) => item.source === 'equipped'), catalog }
+  const run: RunEntries = (chosen, targetError, stage) => {
     const lines = [...(stage.parallel ? [PARALLEL_PROFILESETS] : []), ...profilesetLines(chosen, context)]
-    return sim(buildProfile(character, { ...options, targetError }, lines), {
-      ...stage,
-      profilesets: profilesetCount(chosen, context),
-    })
-  }
-
-  const smartList = async () => {
-    const dimensions = smartDimensions(character.items, selected, setup)
-    const singles = singleChecks(dimensions)
-    const checked = uniqueEntries(singles.map(({ entry }) => entry), context)
-    const stage = { label: 'Single checks', to: SINGLES_SHARE, parallel: true }
-    const ranked = rankEntries(await run(checked, SINGLE_TARGET_ERROR, stage), checked)
-    const baseline = ranked.find((entry) => entry.baseline)!.dps
-    const dps = new Map(ranked.map((entry) => [entry.entry, entry.dps]))
-    const scored = singles.flatMap((single) => {
-      const value = dps.get(single.entry)
-      return value === undefined ? [] : [{ ...single, gain: value - baseline }]
-    })
-    // Set pieces are combined whatever they do alone: their bonus may need another piece.
-    const tierIds = new Set(Object.values(catalog.tier[character.className] ?? {}).map((piece) => piece.id))
-    const keep = (choice: Choice) =>
-      choice.combo.some(({ item }) => item.derived === 'Catalyst' || tierIds.has(Number(itemId(item))))
-    const survivors = pickSurvivors(dimensions, scored, { budget: SMART_BUDGET, tolerance: baseline * SMART_TOLERANCE, keep })
-    const list = uniqueEntries(combine(survivors), context)
-    return { list, smart: { singles: checked.length, combined: list.length } }
+    return sim(buildProfile(character, { ...options, targetError }, lines), { ...stage, profilesets: profilesetCount(chosen, context) })
   }
 
   const total = countTopGear(character.items, selected, setup)
   const isSmart = total > maxCombos
   const { list, smart } = isSmart
-    ? await smartList()
+    ? await smartEntries(character.items, character.className, selected, context, run)
     : { list: uniqueEntries(entries(buildCombos(character.items, selected), setup), context), smart: undefined }
   const start = isSmart ? SINGLES_SHARE : 0
-
-  const screen = list.length > FINALISTS + 1
-  const finalists = screen
-    ? rankEntries(
-        await run(list, SCREENING_TARGET_ERROR, { label: 'Screening', from: start, to: SCREENING_SHARE, parallel: true }),
-        list,
-      )
-        .slice(0, FINALISTS)
-        .map(({ entry }) => entry)
-    : list
+  // A short list goes straight to the finalists.
+  const screened = list.length > FINALISTS + 1
+  const finalists = screened ? await screenEntries(list, run, start) : list
   const json = await run(finalists, options.targetError, {
-    label: screen || isSmart ? 'Finalists' : undefined,
-    from: screen ? SCREENING_SHARE : start,
+    label: screened || isSmart ? 'Finalists' : undefined,
+    from: screened ? SCREENING_SHARE : start,
     html: true,
   })
   const ranked = rankEntries(json, finalists).map((entry) => toTopGearCombo(entry, catalog, setup.minItemLevel))
