@@ -1,12 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
 import type { Catalog, CatalogGem, Character } from 'shared'
 import { buildVariants, type TopGearSetup } from 'shared/gear'
 import { enchantSlotLabels, enchantSlots, type EnchantSlot } from 'shared/options'
-import { getCatalog } from '../api.ts'
 import { Field, Panel, ToggleChip, fieldClass } from '../ui.tsx'
 import { ItemLink } from './ItemLink.tsx'
 
-type Props = { character: Character; setup: TopGearSetup; onChange: (setup: TopGearSetup) => void }
+type Props = { catalog: Catalog; character: Character; setup: TopGearSetup; onChange: (setup: TopGearSetup) => void }
 
 const toggled = (list: number[], id: number) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id])
 
@@ -54,7 +52,7 @@ const Section = ({ title, hint, children }: { title: string; hint?: string; chil
   </div>
 )
 
-const Options = ({ catalog, character, setup, onChange }: Props & { catalog: Catalog }) => {
+export const TopGearOptions = ({ catalog, character, setup, onChange }: Props) => {
   const set = (patch: Partial<TopGearSetup>) => onChange({ ...setup, ...patch })
   const epic = catalog.gems.filter((gem) => gem.epic)
   const regular = catalog.gems.filter((gem) => !gem.epic)
@@ -137,10 +135,4 @@ const Options = ({ catalog, character, setup, onChange }: Props & { catalog: Cat
       </div>
     </Panel>
   )
-}
-
-export const TopGearOptions = (props: Props) => {
-  const catalog = useQuery({ queryKey: ['catalog'], queryFn: getCatalog, staleTime: Infinity })
-  if (!catalog.data) return null
-  return <Options catalog={catalog.data} {...props} />
 }

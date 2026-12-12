@@ -387,9 +387,9 @@ export const Home = () => {
               />
             </div>
           )}
-          {parsed.data && simType === 'topgear' && (
+          {parsed.data && simType === 'topgear' && catalog.data && (
             <div className="2xl:col-span-2">
-              <TopGearOptions character={parsed.data.character} setup={topGear} onChange={setTopGear} />
+              <TopGearOptions catalog={catalog.data} character={parsed.data.character} setup={topGear} onChange={setTopGear} />
             </div>
           )}
         </div>
