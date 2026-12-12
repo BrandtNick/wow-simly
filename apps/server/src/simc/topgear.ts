@@ -75,16 +75,15 @@ export const finalItem = (gear: GearItem, slot: string, variant: Variant, contex
   // Gems only go into sockets the item has: simc would count any extra gem.
   const sockets = gear.sockets ?? 0
   if (sockets === 0) return item
-  let gems = gemIds(item).slice(0, sockets)
+  // Empty sockets take the replaced item's gems, in turn; then the variant swaps gems in.
+  const own = gemIds(item).slice(0, sockets)
   const donors = source ? gemIds(source).filter((id) => !epic.has(id)) : []
-  if (setup.copyGems && donors.length > 0) {
-    while (gems.length < sockets) gems.push(donors[gems.length % donors.length]!)
-  }
-  if (variant.gem) {
-    gems = gems.map((id) => (epic.has(id) ? id : variant.gem!))
-    while (gems.length < sockets) gems.push(variant.gem)
-  }
-  if (variant.epicGem) gems = gems.map((id) => (epic.has(id) ? variant.epicGem! : id))
+  const copied =
+    setup.copyGems && donors.length > 0 ? Array.from({ length: sockets }, (_, i) => own[i] ?? donors[i % donors.length]!) : own
+  const withGem = variant.gem
+    ? Array.from({ length: sockets }, (_, i) => (copied[i] !== undefined && epic.has(copied[i]) ? copied[i] : variant.gem!))
+    : copied
+  const gems = variant.epicGem ? withGem.map((id) => (epic.has(id) ? variant.epicGem! : id)) : withGem
   if (gems.join('/') === gemIds(item).join('/')) return item
   // Armory items list gem stats (gems=...) instead of ids; ids replace them.
   return gems.length > 0 ? withOption(withoutOption(item, 'gems'), 'gem_id', gems.join('/')) : item
@@ -107,8 +106,7 @@ const placeEpicGem = (finals: Map<string, string>, placed: Map<string, GearItem>
 // Slot -> simc item string for every slot that differs from the equipped gear.
 export const entryChanges = ({ combo, variant }: Entry, context: TopGearContext): [string, string][] => {
   const equipped = new Map(context.equipped.map((item) => [canonical(item.slot), item]))
-  const placed = new Map<string, GearItem>(equipped)
-  for (const { slot, item } of combo) placed.set(slot, item)
+  const placed = new Map<string, GearItem>([...equipped, ...combo.map(({ slot, item }): [string, GearItem] => [slot, item])])
   const finals = new Map(
     [...placed]
       .filter(([slot]) => slot !== 'shirt' && slot !== 'tabard')
@@ -209,16 +207,14 @@ type SurvivorRules = {
 
 // Best choices first, each added while the combinations stay within the budget.
 export const pickSurvivors = (dimensions: Choice[][], singles: (Single & { gain: number })[], rules: SurvivorRules) => {
-  const survivors = dimensions.map((options) => [options[0]!])
-  const ordered = singles
+  const combinations = (survivors: Choice[][]) => survivors.reduce((count, options) => count * options.length, 1)
+  return singles
     .filter((single) => single.gain > -rules.tolerance || rules.keep(single.choice))
     .sort((a, b) => Number(rules.keep(b.choice)) - Number(rules.keep(a.choice)) || b.gain - a.gain)
-  for (const { dimension, choice } of ordered) {
-    const size = survivors.reduce((count, options) => count * options.length, 1)
-    const own = survivors[dimension]!
-    if ((size / own.length) * (own.length + 1) <= rules.budget) own.push(choice)
-  }
-  return survivors
+    .reduce((survivors, { dimension, choice }) => {
+      const grown = survivors.with(dimension, [...survivors[dimension]!, choice])
+      return combinations(grown) <= rules.budget ? grown : survivors
+    }, dimensions.map((options) => [options[0]!]))
 }
 
 // Every combination of one choice per dimension.
