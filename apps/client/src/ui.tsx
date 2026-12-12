@@ -119,6 +119,14 @@ export const ToggleChip = ({ checked, onToggle, children }: { checked: boolean; 
   </label>
 )
 
+// A thin bar filled to a fraction (0 to 1) in the chart color. The number next to it
+// carries the value, so screen readers skip the bar. className sets height and width.
+export const Meter = ({ fraction, className = 'h-1.5' }: { fraction: number; className?: string }) => (
+  <span aria-hidden className={`block overflow-hidden rounded-full bg-raised ${className}`}>
+    <span className="block h-full rounded-full bg-chart" style={{ width: `${Math.min(Math.max(fraction, 0), 1) * 100}%` }} />
+  </span>
+)
+
 // A placeholder block while something loads. It pulses unless motion is reduced.
 export const Skeleton = ({ className = '' }: { className?: string }) => (
   <div aria-hidden className={`rounded-xl bg-raised motion-safe:animate-pulse ${className}`} />

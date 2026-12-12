@@ -13,7 +13,7 @@ import {
   repeatedLabels,
   titleCase,
 } from '../format.ts'
-import { Panel, headRowClass, rowClass, useShowAll } from '../ui.tsx'
+import { Meter, Panel, headRowClass, rowClass, useShowAll } from '../ui.tsx'
 import { useCountUp } from '../useCountUp.ts'
 import { itemId } from '../wowhead.ts'
 import { AbilityTable } from './AbilityTable.tsx'
@@ -158,9 +158,7 @@ const BuffTable = ({ buffs }: { buffs: BuffUptime[] }) => {
                   <RowName buff={buff} repeated={repeated} />
                 </td>
                 <td className="hidden py-1.5 pr-3 sm:table-cell">
-                  <div className="h-1.5 rounded-full bg-raised">
-                    <div className="h-full rounded-full bg-chart" style={{ width: `${Math.min(buff.uptime, 100)}%` }} />
-                  </div>
+                  <Meter fraction={buff.uptime / 100} />
                 </td>
                 <td className="py-1.5 text-right tabular-nums">{buff.uptime.toFixed(1)}%</td>
                 <td className="py-1.5 pl-3 text-right text-muted tabular-nums">

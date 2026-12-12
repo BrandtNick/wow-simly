@@ -1,5 +1,6 @@
 import type { OpenerStep } from 'shared'
 import { displayName } from '../format.ts'
+import { Meter } from '../ui.tsx'
 import { SpellLink } from './ItemLink.tsx'
 
 const seconds = (time: number) => `${time.toFixed(1)}s`
@@ -29,11 +30,7 @@ const Ribbon = ({ casts }: { casts: OpenerStep[] }) => (
 // How full the main resource is after a cast.
 const ResourceBar = ({ resource }: { resource: NonNullable<OpenerStep['resource']> }) => (
   <span className="flex items-center justify-end gap-2">
-    {resource.max > 0 && (
-      <span aria-hidden className="h-1.5 w-16 overflow-hidden rounded-full bg-raised">
-        <span className="block h-full rounded-full bg-chart" style={{ width: `${Math.min(resource.value / resource.max, 1) * 100}%` }} />
-      </span>
-    )}
+    {resource.max > 0 && <Meter fraction={resource.value / resource.max} className="h-1.5 w-16" />}
     <span className="w-8 text-right text-sm tabular-nums">{Math.round(resource.value)}</span>
   </span>
 )

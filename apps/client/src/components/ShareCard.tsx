@@ -6,7 +6,7 @@ import { jobTypeLabels } from 'shared/options'
 import { classColor } from '../classes.ts'
 import { displayName, formatNumber, formatPercent, formatTime, plural } from '../format.ts'
 import { Logo } from '../Logo.tsx'
-import { Button } from '../ui.tsx'
+import { Button, Meter } from '../ui.tsx'
 
 const TOP_ABILITIES = 5
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
@@ -58,9 +58,7 @@ const Card = ({ job, result }: { job: Job; result: QuickSimResult }) => {
         {top.map((ability) => (
           <div key={ability.name} className="grid grid-cols-[10rem_1fr_3.5rem] items-center gap-3">
             <span className="truncate">{displayName(ability.label)}</span>
-            <div className="h-2 rounded-full bg-raised">
-              <div className="h-full rounded-full bg-chart" style={{ width: formatPercent(ability.share / top[0]!.share) }} />
-            </div>
+            <Meter fraction={ability.share / top[0]!.share} className="h-2" />
             <span className="text-right text-muted tabular-nums">{formatPercent(ability.share)}</span>
           </div>
         ))}
