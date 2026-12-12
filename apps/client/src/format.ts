@@ -20,8 +20,7 @@ export const formatDecimal = (value: number) => oneDecimal.format(value)
 export const displayName = (label: string) => (label.includes('_') ? titleCase(label) : label)
 
 // Labels used by more than one row, e.g. three different "Voidfall" buffs.
-export const repeatedLabels = (rows: { label: string }[]) => {
-  const counts = new Map<string, number>()
-  for (const { label } of rows) counts.set(label, (counts.get(label) ?? 0) + 1)
-  return new Set([...counts].filter(([, count]) => count > 1).map(([label]) => label))
-}
+export const repeatedLabels = (rows: { label: string }[]) =>
+  new Set(
+    [...Map.groupBy(rows, (row) => row.label)].filter(([, group]) => group.length > 1).map(([label]) => label),
+  )
