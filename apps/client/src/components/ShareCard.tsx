@@ -83,7 +83,7 @@ export const ShareCard = ({ job, result }: { job: Job; result: QuickSimResult })
       if (!blob) throw new Error('No image')
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
-        toast.success('Image copied: paste it in Discord')
+        toast.success('Image copied to your clipboard')
       } catch {
         const link = Object.assign(document.createElement('a'), {
           href: URL.createObjectURL(blob),
