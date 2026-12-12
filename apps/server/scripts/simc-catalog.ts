@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { CatalogEnchant, CatalogGem, EnchantSlot, TierPiece, UpgradeTrack } from 'shared'
+import type { ServerCatalog } from '../src/catalog.ts'
 
 // The current expansion's gems and enchants (Midnight). Update with a new expansion:
 // its gems share one item level, and its enchants start at one enchant id.
@@ -38,17 +39,6 @@ const enchantSlotByType: [number, EnchantSlot][] = [
   [8, 'feet'],
   [11, 'finger'],
 ]
-
-export type ServerCatalog = {
-  gems: CatalogGem[]
-  enchants: CatalogEnchant[]
-  upgradeTracks: UpgradeTrack[]
-  tier: Record<string, Record<string, TierPiece>>
-  socketBonus: number | null
-  sockets: { items: Record<number, number>; bonuses: Record<number, number> }
-  twoHand: number[] // item ids of two-handed weapons
-  oneHand: number[] // item ids of one-handed weapons, shields and off-hand items
-}
 
 // { "Name", id, flags, flags, flags, level, req level, skill, skill level, quality, inventory type, class, subclass, ... { socket colors } ...
 // ... class mask, race mask, { socket colors }, x, y, item set, ...

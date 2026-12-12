@@ -2,10 +2,16 @@ import { readFileSync } from 'node:fs'
 import type { Catalog, Character, GearItem } from 'shared'
 import { itemBonusIds, itemOption } from 'shared/gear'
 import { z } from 'zod'
-import type { ServerCatalog } from '../scripts/simc-catalog.ts'
 
 // The SimC catalog (scripts/simc-catalog.ts): this season's gems and enchants,
 // socket counts and weapon types. Without it Top Gear has no gem or enchant options.
+
+// The catalog as the server keeps it: the public part plus what only the server needs.
+export type ServerCatalog = Catalog & {
+  sockets: { items: Record<number, number>; bonuses: Record<number, number> }
+  twoHand: number[] // item ids of two-handed weapons
+  oneHand: number[] // item ids of one-handed weapons, shields and off-hand items
+}
 
 const File = z.object({
   gems: z.array(z.object({ id: z.number(), name: z.string(), epic: z.boolean() })),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Character } from 'shared'
 import { emptyCatalog, socketCount, withItemData } from './catalog.ts'
-import type { ServerCatalog } from '../scripts/simc-catalog.ts'
+import type { ServerCatalog } from './catalog.ts'
 
 const catalog: ServerCatalog = {
   ...emptyCatalog,
