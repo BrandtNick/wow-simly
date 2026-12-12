@@ -132,6 +132,8 @@ const Json2 = z.object({
 
 type Player = z.infer<typeof Json2>['sim']['players'][number]
 
+const byDps = (a: { dps: number }, b: { dps: number }) => b.dps - a.dps
+
 // simc reports a 95% confidence interval as 1.96 standard errors.
 export const CONFIDENCE = 1.96
 const OTHER_MIN_SHARE = 0.005
@@ -172,7 +174,7 @@ const toAbility = (stat: StatJson, fightLength: number, playerDps: number): Abil
   const children = (stat.children ?? [])
     .filter(isDamage)
     .map((child) => toAbility(child, fightLength, playerDps))
-    .sort((a, b) => b.dps - a.dps)
+    .sort(byDps)
   // A lone child with the same name is the spell's own damage, not worth a row.
   const shown = children.length === 1 && children[0]!.label === label ? [] : children
   return {
@@ -287,26 +289,21 @@ export const parseQuickSimResult = (json: unknown): QuickSimResult => {
   const { fight_length, dps, timeline_dmg, buffed_stats, action_sequence } = player.collected_data
   const fightLength = fight_length.mean
 
-  const abilities = player.stats
-    .filter(isDamage)
-    .map((stat) => toAbility(stat, fightLength, dps.mean))
-    .sort((a, b) => b.dps - a.dps)
+  const own = player.stats.filter(isDamage).map((stat) => toAbility(stat, fightLength, dps.mean))
 
   // Each pet as one row, its abilities as the row's parts.
   const pets = Object.entries(player.stats_pets ?? {}).flatMap(([name, stats]): Ability[] => {
     const parts = stats.filter(isDamage).map((stat) => toAbility(stat, fightLength, dps.mean))
     const petDps = sum(parts.map((part) => part.dps))
     if (petDps <= 0) return []
-    return [{ name: `pet:${name}`, label: name, school: '', dps: petDps, share: petDps / dps.mean, pet: true, children: parts.sort((a, b) => b.dps - a.dps) }]
+    return [{ name: `pet:${name}`, label: name, school: '', dps: petDps, share: petDps / dps.mean, pet: true, children: parts.sort(byDps) }]
   })
-  abilities.push(...pets)
-  abilities.sort((a, b) => b.dps - a.dps)
+  const ranked = [...own, ...pets].sort(byDps)
 
   // Anything left (other actors, rounding) as one row.
-  const otherDps = dps.mean - sum(abilities.map((ability) => ability.dps))
-  if (otherDps / dps.mean > OTHER_MIN_SHARE) {
-    abilities.push({ name: 'other', label: 'Other', school: '', dps: otherDps, share: otherDps / dps.mean })
-  }
+  const otherDps = dps.mean - sum(ranked.map((ability) => ability.dps))
+  const other: Ability = { name: 'other', label: 'Other', school: '', dps: otherDps, share: otherDps / dps.mean }
+  const abilities = otherDps / dps.mean > OTHER_MIN_SHARE ? [...ranked, other] : ranked
 
   const { min, median, max, std_dev } = dps
   return {
