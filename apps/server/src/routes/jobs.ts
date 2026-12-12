@@ -25,11 +25,10 @@ import {
   type TopGearSetup,
 } from 'shared/gear'
 import { z } from 'zod'
-import { withItemData } from '../catalog.ts'
+import { consumableError, withItemData, type ServerCatalog } from '../catalog.ts'
 import { findInstance, type Instances } from '../gamedata.ts'
 import { cancelJob, countAhead, createJob, findJob, findSummaries, toJob, type Jobs } from '../jobs.ts'
 import { reportPath } from '../runner.ts'
-import type { ServerCatalog } from '../catalog.ts'
 import { parseAddonString } from '../simc/addon.ts'
 import { checkAdvanced } from '../simc/advanced.ts'
 import { dropCandidates } from '../simc/droptimizer.ts'
@@ -111,6 +110,8 @@ export const jobRoutes = ({ jobs, instances, settings, events, simcTag, reportsD
 
   app.post('/api/jobs', async (request, reply) => {
     const body = CreateJobBody.parse(request.body)
+    const unavailable = consumableError(catalog, body.options)
+    if (unavailable) return reply.code(400).send(apiError('INVALID_SELECTION', unavailable))
     const outcome = parseAddonString(body.text)
     if (!outcome.ok) return reply.code(400).send(apiError('INVALID_SIMC', outcome.error))
     const character = withItemData(catalog, outcome.character)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Character } from 'shared'
-import { emptyCatalog, socketCount, withItemData } from './catalog.ts'
+import { consumableError, emptyCatalog, socketCount, withItemData } from './catalog.ts'
 import type { ServerCatalog } from './catalog.ts'
 
 const catalog: ServerCatalog = {
@@ -31,5 +31,22 @@ describe('catalog', () => {
       { sockets: 0, hands: 1 },
       { sockets: 1, hands: undefined },
     ])
+  })
+})
+
+describe('consumableError', () => {
+  const withFlask: ServerCatalog = {
+    ...emptyCatalog,
+    consumables: { ...emptyCatalog.consumables, flask: [{ token: 'flask_of_the_magisters_2', name: 'Flask of the Magisters' }] },
+  }
+  const options = { fightStyle: 'Patchwerk', maxTime: 300, targets: 1, targetError: 0.2 } as const
+
+  it('accepts consumables the catalog offers, and none at all', () => {
+    expect(consumableError(withFlask, { ...options, consumables: { flask: 'flask_of_the_magisters_2' } })).toBeNull()
+    expect(consumableError(withFlask, options)).toBeNull()
+  })
+
+  it('names a consumable the catalog does not offer', () => {
+    expect(consumableError(withFlask, { ...options, consumables: { food: 'mystery_meat' } })).toBe('Food "mystery_meat" is not available')
   })
 })

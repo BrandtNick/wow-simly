@@ -18,10 +18,17 @@ export const optionLines = (options: SimOptions): string[] => [
   `target_error=${options.targetError}`,
 ]
 
+// The chosen consumables; simc uses its own default for any kind left out.
+// An oil goes on both hands: simc ignores it on a shield or held item.
+export const consumableLines = ({ consumables = {} }: SimOptions): string[] =>
+  Object.entries(consumables).map(([kind, token]) =>
+    kind === 'oil' ? `temporary_enchant=main_hand:${token}/off_hand:${token}` : `${kind}=${token}`,
+  )
+
 // Output options (json2, html, threads) are passed as arguments by the runner.
 // extra: lines for the sim type, e.g. scale factors or profilesets.
 export const buildProfile = (character: Character, options: SimOptions, extra: string[] = []): string =>
-  [...characterLines(character), ...optionLines(options), ...extra].join('\n') + '\n'
+  [...characterLines(character), ...consumableLines(options), ...optionLines(options), ...extra].join('\n') + '\n'
 
 // simc cannot unset a fight style, and a fight style replaces custom raid
 // events, so the form's one is left out when the input sets either.

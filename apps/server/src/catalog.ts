@@ -66,6 +66,14 @@ export const publicCatalog = ({ consumables, gems, enchants, upgradeTracks, tier
 
 const itemId = (item: string) => Number(itemOption(item, 'id') ?? 0)
 
+// A chosen consumable the catalog does not offer, as an error message; null when all are known.
+export const consumableError = (catalog: ServerCatalog, { consumables = {} }: SimOptions) => {
+  const unknown = Object.entries(consumables).find(
+    ([kind, token]) => !catalog.consumables[kind as ConsumableKind].some((consumable) => consumable.token === token),
+  )
+  return unknown ? `${consumableLabels[unknown[0] as ConsumableKind]} "${unknown[1]}" is not available` : null
+}
+
 // Sockets like SimC counts them: the base item's plus those its bonus ids add.
 export const socketCount = (catalog: ServerCatalog, item: string) =>
   (catalog.sockets.items[itemId(item)] ?? 0) + itemBonusIds(item).reduce((sum, bonus) => sum + (catalog.sockets.bonuses[bonus] ?? 0), 0)

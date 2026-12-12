@@ -36,6 +36,10 @@ describe('buildProfile', () => {
       ].join('\n'),
     )
   })
+  it('writes the chosen consumables after the character, an oil on both hands', () => {
+    const profile = buildProfile(character, { ...options, consumables: { flask: 'flask_of_the_magisters_2', oil: 'oil_of_dawn_2' } })
+    expect(profile).toContain('head=,id=1,bonus_id=2\nflask=flask_of_the_magisters_2\ntemporary_enchant=main_hand:oil_of_dawn_2/off_hand:oil_of_dawn_2\nfight_style=')
+  })
 })
 
 describe('advancedProfile', () => {
