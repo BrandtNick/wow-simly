@@ -28,7 +28,6 @@ export const armoryRoutes = ({ simcPath, apiKey }: Deps) => async (app: FastifyI
         cwd: dir,
         args: armoryArgs(body, apiKey),
         timeoutMs: IMPORT_TIMEOUT_MS,
-        onOutput: () => {},
       })
       if (!outcome.ok) {
         const message = armoryError(outcome.error, apiKey)

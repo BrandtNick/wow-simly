@@ -5,7 +5,7 @@ type RunOptions = {
   cwd: string
   args: string[]
   timeoutMs: number
-  onOutput: (text: string) => void
+  onOutput?: (text: string) => void
   signal?: AbortSignal // aborting kills simc (cancelled sims)
 }
 
@@ -33,7 +33,7 @@ export const runSimc = ({ simcPath, cwd, args, timeoutMs, onOutput, signal }: Ru
     const onData = (data: Buffer) => {
       const text = data.toString()
       tail = (tail + text).slice(-TAIL_LENGTH)
-      onOutput(text)
+      onOutput?.(text)
     }
     child.stdout.on('data', onData)
     child.stderr.on('data', onData)

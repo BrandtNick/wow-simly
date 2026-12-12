@@ -55,18 +55,16 @@ const runJob = async ({ jobs, events, config, catalog }: Deps, job: JobDoc, sign
     }
   }
 
+  // simc in the job's folder, stopped by the job's signal.
+  const runInDir = (args: string[], onOutput?: (text: string) => void) =>
+    runSimc({ simcPath: config.SIMC_PATH, cwd: dir, args, timeoutMs: config.SIMC_TIMEOUT_SEC * 1000, signal, onOutput })
+
   const sim: Sim = async (profile, stage) => {
     await writeFile(join(dir, 'input.simc'), profile)
-    const outcome = await runSimc({
-      simcPath: config.SIMC_PATH,
-      cwd: dir,
-      args: ['input.simc', 'json2=out.json', ...(stage.html ? ['html=report.html'] : []), `threads=${config.SIMC_THREADS}`],
-      timeoutMs: config.SIMC_TIMEOUT_SEC * 1000,
-      signal,
-      onOutput: (text) => {
-        const progress = parseProgress(text, stage.profilesets)
-        if (progress) report(toJobProgress(progress, stage))
-      },
+    const args = ['input.simc', 'json2=out.json', ...(stage.html ? ['html=report.html'] : []), `threads=${config.SIMC_THREADS}`]
+    const outcome = await runInDir(args, (text) => {
+      const progress = parseProgress(text, stage.profilesets)
+      if (progress) report(toJobProgress(progress, stage))
     })
     if (!outcome.ok) throw new Error(outcome.error)
     return JSON.parse(await readFile(join(dir, 'out.json'), 'utf8')) as unknown
@@ -78,15 +76,7 @@ const runJob = async ({ jobs, events, config, catalog }: Deps, job: JobDoc, sign
       config.SIMC_THREADS,
       async ({ profile, file }) => {
         await writeFile(join(dir, file), profile)
-        const outcome = await runSimc({
-          simcPath: config.SIMC_PATH,
-          cwd: dir,
-          args: [file, 'iterations=1', 'threads=1'],
-          timeoutMs: config.SIMC_TIMEOUT_SEC * 1000,
-          signal,
-          onOutput: () => {},
-        })
-        return outcome.ok
+        return (await runInDir([file, 'iterations=1', 'threads=1'])).ok
       },
     )
 
