@@ -1,12 +1,11 @@
 import type { Catalog, CatalogGem, Character } from 'shared'
 import { buildVariants, type TopGearSetup } from 'shared/gear'
 import { enchantSlotLabels, enchantSlots, type EnchantSlot } from 'shared/options'
+import { toggled } from '../list.ts'
 import { Field, Panel, ToggleChip, fieldClass } from '../ui.tsx'
 import { ItemLink } from './ItemLink.tsx'
 
 type Props = { catalog: Catalog; character: Character; setup: TopGearSetup; onChange: (setup: TopGearSetup) => void }
-
-const toggled = (list: number[], id: number) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id])
 
 // Enchant slot groups the character wears something in.
 const slotsWorn = (character: Character) => {

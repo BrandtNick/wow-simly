@@ -1,6 +1,7 @@
 import type { Catalog, GearItem } from 'shared'
 import { canAddSocket, gearGroups, groupItems, maxSingleChecks, tierPiece, upgradeTrack, type TopGearSetup } from 'shared/gear'
 import { formatNumber, plural } from '../format.ts'
+import { toggled } from '../list.ts'
 import { Panel, ToggleChip } from '../ui.tsx'
 import { itemId } from '../wowhead.ts'
 import { ItemLink } from './ItemLink.tsx'
@@ -37,7 +38,6 @@ const ItemChip = ({ item, active, pieces, onToggle }: ChipProps) => (
   </ToggleChip>
 )
 
-const toggled = (list: string[] = [], key: string) => (list.includes(key) ? list.filter((entry) => entry !== key) : [...list, key])
 
 const controlClass = 'h-7 rounded-md border border-border-strong bg-bg px-2 text-sm text-muted transition-colors hover:text-text'
 const toggleClass = (on: boolean) => `${controlClass} ${on ? 'border-accent text-accent' : ''}`

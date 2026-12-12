@@ -15,6 +15,7 @@ import { ItemPicker } from '../components/ItemPicker.tsx'
 import { TopGearOptions } from '../components/TopGearOptions.tsx'
 import { formatNumber, plural, titleCase } from '../format.ts'
 import { addToHistory } from '../history.ts'
+import { toggled } from '../list.ts'
 import { addRecent, readRecent } from '../recent.ts'
 import { Button, ErrorText, Field, Panel, Segmented, fieldClass } from '../ui.tsx'
 import { usePersistentState } from '../usePersistentState.ts'
@@ -165,8 +166,7 @@ export const Home = () => {
     setTopGear((current) => ({ ...current, upgrades: {}, addSockets: [], catalyst: [] }))
   }
   const setOption = (patch: Partial<SimOptions>) => setOptions((current) => ({ ...current, ...patch }))
-  const toggleItem = (key: string) =>
-    setPicked((current) => (current.includes(key) ? current.filter((other) => other !== key) : [...current, key]))
+  const toggleItem = (key: string) => setPicked((current) => toggled(current, key))
   type Setup = { text: string; options: SimOptions; picked: string[]; topGear: TopGearSetup; drops: DropChoice | null }
   const restore = (setup: Setup) => {
     setText(setup.text)
