@@ -3,7 +3,7 @@ import { canAddSocket, gearGroups, groupItems, maxSingleChecks, tierPiece, upgra
 import { formatNumber, plural } from '../format.ts'
 import { toggled } from '../list.ts'
 import { Panel, ToggleChip } from '../ui.tsx'
-import { itemId } from '../wowhead.ts'
+import { equippedPieces } from '../wowhead.ts'
 import { ItemLink } from './ItemLink.tsx'
 
 type Props = {
@@ -106,7 +106,7 @@ const ItemExtras = ({ item, setup, onSetupChange, catalog, characterClass }: Ext
 export const ItemPicker = ({ items, selected, onToggle, combos, singles, setup, onSetupChange, catalog, characterClass }: Props) => {
   // Every group shows: equipped items can be upgraded, socketed or turned into tier too.
   const groups = gearGroups.map((group) => ({ group, items: groupItems(items, group) })).filter(({ items }) => items.length > 0)
-  const pieces = items.filter((item) => item.source === 'equipped').map((item) => itemId(item.item))
+  const pieces = equippedPieces(items)
 
   return (
     <Panel

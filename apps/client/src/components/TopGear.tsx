@@ -2,7 +2,7 @@ import type { GearItem, TopGear as Result, TopGearCombo } from 'shared'
 import { canonicalSlot } from 'shared/gear'
 import { formatNumber, signed } from '../format.ts'
 import { Panel } from '../ui.tsx'
-import { itemId } from '../wowhead.ts'
+import { equippedPieces } from '../wowhead.ts'
 import { DeltaBar } from './DeltaBar.tsx'
 import { slotLabel, slotOrder } from './GearList.tsx'
 import { ItemLink } from './ItemLink.tsx'
@@ -125,7 +125,7 @@ export const TopGear = ({ combos, tried, smart, items }: Props) => {
   const lookups: Lookups = {
     byKey: new Map(items.map((item) => [item.key, item])),
     equipped: new Map(worn.map((item) => [canonicalSlot(item.slot), item])),
-    pieces: worn.map((item) => itemId(item.item)),
+    pieces: equippedPieces(items),
   }
   const baseline = combos.find(isEquipped)?.dps ?? 0
   const maxDelta = Math.max(...combos.map((combo) => Math.abs(combo.dps - baseline)))

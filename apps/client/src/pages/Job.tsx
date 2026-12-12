@@ -4,17 +4,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Link, useParams } from '@tanstack/react-router'
 import type { Job as JobData, JobEvent } from 'shared'
-import { jobTypeLabels } from 'shared/options'
+import { isActive, jobTypeLabels } from 'shared/options'
 import { cancelJob, getJob, jobEventsUrl } from '../api.ts'
-import { classColor, classLabels } from '../classes.ts'
+import { characterLine, classColor } from '../classes.ts'
 import { CharacterBanner } from '../components/CharacterBanner.tsx'
 import { JobContents } from '../components/JobContents.tsx'
 import { JobProgress, useFinishNotification, useJobTitle } from '../components/JobProgress.tsx'
 import { QuickSimResult } from '../components/QuickSimResult.tsx'
-import { formatDecimal, titleCase } from '../format.ts'
+import { formatDecimal } from '../format.ts'
 import { Button, ErrorText, Panel, Skeleton } from '../ui.tsx'
-
-const isActive = (job?: JobData) => job?.status === 'queued' || job?.status === 'running'
 
 // Streams progress into the Query cache; the page only reads useQuery.
 const useJobEvents = (jobId: string, active: boolean) => {
@@ -63,7 +61,6 @@ const JobTitle = ({ job }: { job: JobData }) => (
 
 // While it runs: who and what, the progress, then what is being simmed.
 const Progress = ({ job }: { job: JobData }) => {
-  const { level, race, spec, className } = job.character
   const facts = [
     { label: 'Fight', value: job.options.fightStyle },
     { label: 'Length', value: `${formatDecimal(job.options.maxTime / 60)} min` },
@@ -74,7 +71,7 @@ const Progress = ({ job }: { job: JobData }) => {
     <div className="flex flex-col gap-6">
       <CharacterBanner
         job={job}
-        subtitle={`${level} ${titleCase(race)} ${titleCase(spec)} ${classLabels[className] ?? titleCase(className)}`}
+        subtitle={characterLine(job.character)}
         facts={facts}
       />
       <JobProgress job={job} cancel={<CancelButton jobId={job.id} />} />
@@ -124,7 +121,7 @@ export const Job = () => {
     // No events arrive while queued, so the queue position is polled.
     refetchInterval: (query) => (query.state.data?.status === 'queued' ? 5000 : false),
   })
-  useJobEvents(jobId, isActive(job))
+  useJobEvents(jobId, job !== undefined && isActive(job.status))
   useJobTitle(job)
   useFinishNotification(job)
 

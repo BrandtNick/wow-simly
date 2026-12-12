@@ -2,6 +2,9 @@
 // Raidbots. A link's data-wowhead parameters make the tooltip match the exact
 // item: bonus IDs (item level, sockets), enchant, gems and crafted stats.
 
+import type { GearItem } from 'shared'
+import { itemOption } from 'shared/gear'
+
 declare global {
   interface Window {
     $WowheadPower?: { refreshLinks: () => void }
@@ -18,7 +21,10 @@ const params: [RegExp, string][] = [
   [/(?:^|,)ilevel=(\d+)/, 'ilvl'],
 ]
 
-export const itemId = (item: string) => Number(/(?:^|,)id=(\d+)/.exec(item)?.[1] ?? 0)
+export const itemId = (item: string) => Number(itemOption(item, 'id') ?? 0)
+
+// The ids of the equipped items, so tooltips can show set bonuses.
+export const equippedPieces = (items: GearItem[]) => items.filter((item) => item.source === 'equipped').map((item) => itemId(item.item))
 
 // pieces: ids of everything equipped, so set bonuses show as in game.
 export const wowheadData = (item: string, pieces: number[] = []) =>

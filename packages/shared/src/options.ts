@@ -1,5 +1,7 @@
 // Plain constants with no zod import, so the web bundle can use them cheaply.
 
+import type { JobStatus } from './index.ts'
+
 export const fightStyles = [
   'Patchwerk',
   'CastingPatchwerk',
@@ -65,3 +67,6 @@ export const enchantSlotLabels: Record<EnchantSlot, string> = {
 }
 
 export const primaryStats = ['strength', 'agility', 'intellect'] as const
+
+// Still to finish: waiting in the queue or simming.
+export const isActive = (status: JobStatus) => status === 'queued' || status === 'running'

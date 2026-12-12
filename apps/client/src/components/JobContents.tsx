@@ -4,8 +4,8 @@ import { countTopGear, defaultTopGearSetup } from 'shared/gear'
 import { difficultyLabels } from 'shared/options'
 import { formatNumber, plural } from '../format.ts'
 import { Panel } from '../ui.tsx'
-import { itemId } from '../wowhead.ts'
-import { GearList, slotLabel } from './GearList.tsx'
+import { equippedPieces, itemId } from '../wowhead.ts'
+import { GearList, equippedLevels, slotLabel } from './GearList.tsx'
 import { ItemLink } from './ItemLink.tsx'
 
 const columns = 'grid gap-x-4 gap-y-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
@@ -25,7 +25,7 @@ const TopGearContents = ({ job }: { job: Job }) => {
   const setup = job.topGear ?? defaultTopGearSetup
   const picked = new Set(job.items)
   const items = job.character.items.filter((item) => picked.has(item.key) || item.derived)
-  const pieces = job.character.items.filter((item) => item.source === 'equipped').map((item) => itemId(item.item))
+  const pieces = equippedPieces(job.character.items)
   const gems = setup.gems.length + setup.epicGems.length
   const enchants = Object.values(setup.enchants).flat().length
   const extras = [
@@ -77,12 +77,9 @@ export const JobContents = ({ job }: { job: Job }) => {
       </Panel>
     )
   }
-  const levels = Object.fromEntries(
-    job.character.items.filter((item) => item.source === 'equipped').map((item) => [item.slot, item.itemLevel]),
-  )
   return (
     <Panel title="Gear">
-      <GearList gear={job.character.gear} levels={levels} columnsClass="sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" />
+      <GearList gear={job.character.gear} levels={equippedLevels(job.character.items)} columnsClass="sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" />
     </Panel>
   )
 }

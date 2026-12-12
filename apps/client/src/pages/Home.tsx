@@ -7,13 +7,13 @@ import type { Character, SimOptions } from 'shared'
 import { countSingleChecks, countTopGear, defaultTopGearSetup, expandItems, maxCombos, maxSingleChecks, type TopGearSetup } from 'shared/gear'
 import { defaultSimOptions, fightStyles, jobTypeLabels, jobTypes, type FightStyle, type JobType } from 'shared/options'
 import { createJob, getCatalog, getSession, parseSimc } from '../api.ts'
-import { classColor, classLabels } from '../classes.ts'
+import { characterLine, classColor } from '../classes.ts'
 import { ArmoryImport } from '../components/ArmoryImport.tsx'
 import { DropPicker, type DropChoice } from '../components/DropPicker.tsx'
-import { GearList } from '../components/GearList.tsx'
+import { GearList, equippedLevels } from '../components/GearList.tsx'
 import { ItemPicker } from '../components/ItemPicker.tsx'
 import { TopGearOptions } from '../components/TopGearOptions.tsx'
-import { formatNumber, plural, titleCase } from '../format.ts'
+import { formatNumber, plural } from '../format.ts'
 import { addToHistory } from '../history.ts'
 import { toggled } from '../list.ts'
 import { addRecent, readRecent } from '../recent.ts'
@@ -105,9 +105,7 @@ const inputSummary = (text: string) => {
 }
 
 const CharacterPanel = ({ character, warnings, wide }: { character: Character; warnings: string[]; wide: boolean }) => {
-  const levels = Object.fromEntries(
-    character.items.filter((item) => item.source === 'equipped').map((item) => [item.slot, item.itemLevel]),
-  )
+  const levels = equippedLevels(character.items)
   return (
     <Panel
       title={
@@ -115,9 +113,7 @@ const CharacterPanel = ({ character, warnings, wide }: { character: Character; w
           {character.name}
         </span>
       }
-      aside={`${character.level} ${titleCase(character.race)} ${titleCase(character.spec)} ${
-        classLabels[character.className] ?? titleCase(character.className)
-      }`}
+      aside={characterLine(character)}
     >
       <div className="flex flex-col gap-4">
         <GearList gear={character.gear} levels={levels} columnsClass={wide ? 'sm:grid-cols-2 2xl:grid-cols-4' : 'sm:grid-cols-2'} />

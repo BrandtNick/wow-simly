@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import type { Job } from 'shared'
-import { jobTypeLabels } from 'shared/options'
+import { isActive, jobTypeLabels } from 'shared/options'
 import { formatCompact, formatTime, plural } from '../format.ts'
 import { Button, Panel } from '../ui.tsx'
 
@@ -131,7 +131,7 @@ export const useFinishNotification = (job?: Job) => {
   const wasActive = useRef(false)
   useEffect(() => {
     if (!job) return
-    const active = job.status === 'queued' || job.status === 'running'
+    const active = isActive(job.status)
     const ended = wasActive.current && !active
     wasActive.current = active
     if (!ended || !document.hidden || typeof Notification === 'undefined' || Notification.permission !== 'granted') return

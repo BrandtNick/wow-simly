@@ -1,3 +1,6 @@
+import type { Character } from 'shared'
+import { titleCase } from './format.ts'
+
 // Blizzard's class colors, as WoW shows them in the raid frames and chat.
 const classColors: Record<string, string> = {
   deathknight: '#C41E3A',
@@ -24,3 +27,7 @@ export const classLabels: Record<string, string> = {
   deathknight: 'Death Knight',
   demonhunter: 'Demon Hunter',
 }
+
+// "90 Night Elf Devourer Demon Hunter"
+export const characterLine = ({ level, race, spec, className }: Pick<Character, 'level' | 'race' | 'spec' | 'className'>) =>
+  `${level} ${titleCase(race)} ${titleCase(spec)} ${classLabels[className] ?? titleCase(className)}`

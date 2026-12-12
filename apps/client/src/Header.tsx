@@ -2,7 +2,7 @@ import { History, Settings, Swords, type LucideIcon } from 'lucide-react'
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { jobTypeLabels } from 'shared/options'
+import { isActive, jobTypeLabels } from 'shared/options'
 import { getJobSummaries } from './api.ts'
 import { useHealth, type HealthTone } from './health.ts'
 import { readHistory } from './history.ts'
@@ -31,9 +31,9 @@ const useActiveSim = (pathname: string) => {
     queryFn: () => getJobSummaries(ids),
     enabled: ids.length > 0,
     refetchInterval: (query) =>
-      query.state.data?.some((job) => job.status === 'queued' || job.status === 'running') ? 4000 : false,
+      query.state.data?.some((job) => isActive(job.status)) ? 4000 : false,
   })
-  return data?.find((job) => job.status === 'queued' || job.status === 'running')
+  return data?.find((job) => isActive(job.status))
 }
 
 const ActiveSim = ({ pathname }: { pathname: string }) => {

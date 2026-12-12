@@ -1,3 +1,4 @@
+import type { GearItem } from 'shared'
 import { canonicalSlot } from 'shared/gear'
 import { titleCase } from '../format.ts'
 import { itemId } from '../wowhead.ts'
@@ -31,6 +32,10 @@ const slotLabels: Record<string, string> = {
   off_hand: 'Off hand',
 }
 
+
+// Slot -> item level of the equipped items.
+export const equippedLevels = (items: GearItem[]) =>
+  Object.fromEntries(items.filter((item) => item.source === 'equipped').map((item) => [item.slot, item.itemLevel]))
 
 export const slotLabel = (slot: string) => slotLabels[canonicalSlot(slot)] ?? titleCase(canonicalSlot(slot))
 
