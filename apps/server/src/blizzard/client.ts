@@ -70,15 +70,17 @@ export const createBlizzard = ({
     const url = new URL(path, `https://${target}.api.blizzard.com`)
     url.searchParams.set('namespace', `${namespace}-${target}`)
     url.searchParams.set('locale', 'en_US')
-    for (let attempt = 1; ; attempt++) {
+    // Over the rate limit, waits as long as Blizzard asks (or longer each time) and tries again.
+    const request = async (attempt: number): Promise<T> => {
       const response = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken()}` } })
       if (response.status === 429 && attempt <= MAX_RETRIES) {
         await sleep(Number(response.headers.get('Retry-After')) * 1000 || RETRY_AFTER_MS * attempt)
-        continue
+        return request(attempt + 1)
       }
       if (!response.ok) throw Object.assign(new Error(`Blizzard API ${path} failed (${response.status})`), { status: response.status })
       return schema.parse(await response.json())
     }
+    return request(1)
   }
 
   return { get }
