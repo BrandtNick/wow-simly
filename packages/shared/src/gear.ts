@@ -203,8 +203,12 @@ export type Variant = { gem?: number; epicGem?: number; enchants: Partial<Record
 
 const withCurrent = <T>(choices: T[]): (T | undefined)[] => [undefined, ...choices]
 
+// The enchant slots with at least one enchant picked to try.
+const chosenEnchants = (setup: TopGearSetup) =>
+  Object.entries(setup.enchants).filter(([, ids]) => ids && ids.length > 0) as [EnchantSlot, number[]][]
+
 export const buildVariants = (setup: TopGearSetup): Variant[] => {
-  const enchantChoices = Object.entries(setup.enchants).filter(([, ids]) => ids && ids.length > 0) as [EnchantSlot, number[]][]
+  const enchantChoices = chosenEnchants(setup)
   const enchantSets = enchantChoices.reduce<Variant['enchants'][]>(
     (sets, [slot, ids]) => sets.flatMap((set) => withCurrent(ids).map((id) => (id === undefined ? set : { ...set, [slot]: id }))),
     [{}],
@@ -228,7 +232,7 @@ export const comboDimensions = (items: GearItem[], selected: ReadonlySet<string>
 
 export const variantDimensions = (setup: TopGearSetup): Variant[][] => {
   const current: Variant = { enchants: {} }
-  const enchantChoices = Object.entries(setup.enchants).filter(([, ids]) => ids && ids.length > 0) as [EnchantSlot, number[]][]
+  const enchantChoices = chosenEnchants(setup)
   return [
     [current, ...setup.gems.map((gem): Variant => ({ gem, enchants: {} }))],
     [current, ...setup.epicGems.map((epicGem): Variant => ({ epicGem, enchants: {} }))],
