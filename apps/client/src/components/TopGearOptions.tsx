@@ -1,4 +1,4 @@
-import type { Catalog, CatalogGem, Character } from 'shared'
+import type { Catalog, CatalogEnchant, CatalogGem, Character } from 'shared'
 import { buildVariants, type TopGearSetup } from 'shared/gear'
 import { enchantSlotLabels, enchantSlots, type EnchantSlot } from 'shared/options'
 import { toggled } from '../list.ts'
@@ -39,6 +39,27 @@ const GemChips = ({ gems, chosen, onToggle }: { gems: CatalogGem[]; chosen: numb
       </ToggleChip>
     ))}
   </div>
+)
+
+// An enchant to try, with its scroll's Wowhead tooltip when the server found it. A click toggles
+// the chip instead of opening Wowhead.
+const EnchantChip = ({ enchant, checked, onToggle }: { enchant: CatalogEnchant; checked: boolean; onToggle: () => void }) => (
+  <ToggleChip checked={checked} onToggle={onToggle}>
+    {enchant.itemId ? (
+      <ItemLink
+        item={`,id=${enchant.itemId}`}
+        name={enchant.name}
+        icon="tiny"
+        tabIndex={-1}
+        onClick={(event) => {
+          event.preventDefault()
+          onToggle()
+        }}
+      />
+    ) : (
+      enchant.name
+    )}
+  </ToggleChip>
 )
 
 const Section = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
@@ -116,13 +137,12 @@ export const TopGearOptions = ({ catalog, character, setup, onChange }: Props) =
                       {catalog.enchants
                         .filter((enchant) => enchant.slot === slot)
                         .map((enchant) => (
-                          <ToggleChip
+                          <EnchantChip
                             key={enchant.id}
+                            enchant={enchant}
                             checked={chosen.includes(enchant.id)}
                             onToggle={() => set({ enchants: { ...setup.enchants, [slot]: toggled(chosen, enchant.id) } })}
-                          >
-                            {enchant.name}
-                          </ToggleChip>
+                          />
                         ))}
                     </div>
                   </div>

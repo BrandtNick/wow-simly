@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query'
 import type { GearItem, TopGear as Result, TopGearCombo } from 'shared'
 import { canonicalSlot } from 'shared/gear'
+import { getCatalog } from '../api.ts'
 import { formatNumber, signed } from '../format.ts'
 import { Panel } from '../ui.tsx'
 import { equippedPieces } from '../wowhead.ts'
@@ -55,16 +57,31 @@ const Swap = ({ change, byKey, equipped, pieces }: { change: Change } & Lookups)
   )
 }
 
+// A gem or enchant the set also tries, e.g. "Ring: Thalassian Haste", with the Wowhead tooltip
+// of the gem or of the enchant's scroll when the catalog knows it.
+const Extra = ({ label }: { label: string }) => {
+  const { data: catalog } = useQuery({ queryKey: ['catalog'], queryFn: getCatalog, staleTime: Infinity })
+  const [kind, name] = label.split(': ')
+  const itemId = name && (catalog?.gems.find((gem) => gem.name === name)?.id ?? catalog?.enchants.find((enchant) => enchant.name === name)?.itemId)
+  return (
+    <li className="w-fit rounded-md bg-raised px-2 py-0.5 text-sm text-muted">
+      {itemId ? (
+        <>
+          {kind}: <ItemLink item={`,id=${itemId}`} name={name} icon="tiny" />
+        </>
+      ) : (
+        label
+      )}
+    </li>
+  )
+}
+
 const Swaps = ({ combo, ...lookups }: { combo: TopGearCombo } & Lookups) => (
   <ul className="flex flex-col gap-1">
     {combo.changes.map((change) => (
       <Swap key={change.slot} change={change} {...lookups} />
     ))}
-    {combo.extras?.map((extra) => (
-      <li key={extra} className="w-fit rounded-md bg-raised px-2 py-0.5 text-sm text-muted">
-        {extra}
-      </li>
-    ))}
+    {combo.extras?.map((extra) => <Extra key={extra} label={extra} />)}
   </ul>
 )
 
