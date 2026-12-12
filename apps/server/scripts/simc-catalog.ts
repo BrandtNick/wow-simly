@@ -4,8 +4,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { CatalogEnchant, CatalogGem, Consumable, ConsumableKind, EnchantSlot, TierPiece, UpgradeTrack } from 'shared'
-import type { ServerCatalog } from '../src/catalog.ts'
+import type { CatalogGem, Consumable, ConsumableKind, EnchantSlot, TierPiece, UpgradeTrack } from 'shared'
+import type { ServerCatalog, ServerEnchant } from '../src/catalog.ts'
 
 // The current expansion's gems and enchants (Midnight). Update with a new expansion:
 // its gems share one item level, and its enchants start at one enchant id.
@@ -183,14 +183,32 @@ export const parseUpgradeTracks = (text: string): UpgradeTrack[] => {
   })
 }
 
-export const parseEnchants = (text: string): CatalogEnchant[] =>
+// { enchant id, ..., "display name |A:quality icon|a" }
+const enchantNamePattern = /^\s*\{\s*(\d+),.*"((?:[^"\\]|\\.)*)"\s*\},?\s*$/
+
+// Enchant id -> its name in game ("Enchant Ring - Thalassian Haste"), without the quality icon.
+export const parseEnchantNames = (text: string) =>
+  new Map(
+    text.split('\n').flatMap((line): [number, string][] => {
+      const match = enchantNamePattern.exec(line)
+      return match ? [[Number(match[1]), match[2]!.replace(/\s*\|A:.*$/, '').trim()]] : []
+    }),
+  )
+
+// lookup: the name of the item that applies the enchant, to find it on the Blizzard API. Kits and
+// spellthreads have a stat formula as their enchant name ("+$k1 Intellect"), so their token is used.
+export const parseEnchants = (text: string, names: Map<number, string> = new Map()): ServerEnchant[] =>
   text.split('\n').flatMap((line) => {
     const match = enchantPattern.exec(line)
     if (!match) return []
     const [, id, rank, itemClass, mask, token] = match
     const slot = enchantSlot(Number(itemClass), Number.parseInt(mask!, 16))
     if (Number(id) < FIRST_ENCHANT_ID || Number(rank) !== BEST_ENCHANT_RANK || !slot) return []
-    return [{ id: Number(id), name: enchantName(token!), slot }]
+    // The name in game keeps apostrophes ("Akil'zon's Swiftness"); a stat formula falls back to the token.
+    const display = names.get(Number(id))
+    const named = display && !display.includes('$') ? display : null
+    const name = named ? named.replace(/^Enchant [\w ]+ - /, '') : enchantName(token!)
+    return [{ id: Number(id), name, slot, token: token!, lookup: named ?? token!.replace(/_+/g, ' ') }]
   })
 
 // "Smuggler's Enchanted Edge" -> "smugglers_enchanted_edge", "Fel-Kissed Filet" -> "felkissed_filet",
@@ -295,7 +313,7 @@ export const buildCatalog = (dir: string): ServerCatalog => {
   return {
     consumables: parseConsumables(items.consumables, texts, read('temporary_enchant.inc')),
     gems: items.gems,
-    enchants: parseEnchants(read('permanent_enchant.inc')),
+    enchants: parseEnchants(read('permanent_enchant.inc'), parseEnchantNames(read('spell_item_enchantment.inc'))),
     upgradeTracks: parseUpgradeTracks(bonusText),
     tier: items.tier,
     socketBonus: socketBonuses[SOCKET_BONUS_ID] === 1 ? SOCKET_BONUS_ID : null,

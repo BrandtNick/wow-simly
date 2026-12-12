@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   enchantName,
   parseConsumables,
+  parseEnchantNames,
   parseEnchants,
   parseItemTexts,
   parseItems,
@@ -66,9 +67,21 @@ describe('simc catalog', () => {
       '  { 8003,  2, 19, 0x20000000, 0x0000001f, "enchant_tool__haranir_finesse"     },',
       '  { 6616,  3,  4, 0x00100020, 0x0000001f, "accelerated_agility"               },',
     ]
-    expect(parseEnchants(enchants.join('\n'))).toEqual([
-      { id: 8021, name: 'Thalassian Haste', slot: 'finger' },
-      { id: 8041, name: 'Arcane Mastery', slot: 'weapon' },
+    // Names from spell_item_enchantment.inc: a display name, or a stat formula for kits and threads.
+    const names = parseEnchantNames(
+      [
+        '  { 8021,      0, -7,   0,  80, 120, 0,   0,   0, {   5,   0,   0 }, {    0,    0,    0 }, {     36,      0,      0 }, {  0.7136f,  0.0000f,  0.0000f },       0, "Enchant Ring - Thalassian Haste |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a" },',
+        '  { 8041,      0, -7,   0,  80, 120, 0,   0,   0, {   5,   3,   0 }, {    0,    0,    0 }, {      5, 1229452,      0 }, {  1.2191f,  0.0000f,  0.0000f }, 1229454, "+$k1 Intellect & +$457616s1% Mana |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a" },',
+      ].join('\n'),
+    )
+    expect(parseEnchants(enchants.join('\n'), names)).toEqual([
+      { id: 8021, name: 'Thalassian Haste', slot: 'finger', token: 'enchant_ring__thalassian_haste', lookup: 'Enchant Ring - Thalassian Haste' },
+      { id: 8041, name: 'Arcane Mastery', slot: 'weapon', token: 'enchant_weapon__arcane_mastery', lookup: 'enchant weapon arcane mastery' },
+    ])
+    // An apostrophe in the name in game is kept.
+    const rage = parseEnchantNames('  { 7983,      0,  0,   0,  80, 120, 0,   0,   0, {   3,   0,   0 }, {    0,    0,    0 }, { 1236728,      0,      0 }, {  0.0000f,  0.0000f,  0.0000f },       0, "Enchant Weapon - Berserker\'s Rage |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a" },')
+    expect(parseEnchants('  { 7983,  2,  2, 0x00000000, 0x00000000, "enchant_weapon__berserkers_rage"   },', rage)).toEqual([
+      { id: 7983, name: "Berserker's Rage", slot: 'weapon', token: 'enchant_weapon__berserkers_rage', lookup: "Enchant Weapon - Berserker's Rage" },
     ])
   })
 

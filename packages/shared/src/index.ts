@@ -290,7 +290,8 @@ export type JobSummary = {
 
 // This season's gems and enchants, from the SimC build's own data (see apps/server/scripts).
 export type CatalogGem = { id: number; name: string; epic: boolean } // epic: unique, one per character
-export type CatalogEnchant = { id: number; name: string; slot: EnchantSlot }
+// itemId: the scroll, kit or spellthread that applies it, for its Wowhead tooltip (when known).
+export type CatalogEnchant = { id: number; name: string; slot: EnchantSlot; itemId?: number }
 // An upgrade track (e.g. Hero): the bonus id of each rank, rank 1 first.
 export type UpgradeTrack = { name: string; ranks: number[] }
 export type TierPiece = { id: number; name: string }

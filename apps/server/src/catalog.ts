@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import type { Catalog, Character, GearItem, SimOptions } from 'shared'
+import type { Catalog, CatalogEnchant, Character, GearItem, SimOptions } from 'shared'
 import { itemBonusIds, itemOption } from 'shared/gear'
 import { consumableLabels, noConsumables, type ConsumableKind } from 'shared/options'
 import { z } from 'zod'
@@ -8,7 +8,12 @@ import { z } from 'zod'
 // socket counts and weapon types. Without it Top Gear has no gem or enchant options.
 
 // The catalog as the server keeps it: the public part plus what only the server needs.
-export type ServerCatalog = Catalog & {
+// The server's enchants also keep simc's token and the name of the item that applies them,
+// to look that item up on the Blizzard API (enchantItems.ts).
+export type ServerEnchant = CatalogEnchant & { token?: string; lookup?: string }
+
+export type ServerCatalog = Omit<Catalog, 'enchants'> & {
+  enchants: ServerEnchant[]
   sockets: { items: Record<number, number>; bonuses: Record<number, number> }
   twoHand: number[] // item ids of two-handed weapons
   oneHand: number[] // item ids of one-handed weapons, shields and off-hand items
@@ -26,7 +31,15 @@ const File = z.object({
   // Catalogs built before consumables existed have none.
   consumables: z.object({ flask: z.array(Consumable), potion: z.array(Consumable), food: z.array(Consumable), augmentation: z.array(Consumable), oil: z.array(Consumable) }).default(noConsumables),
   gems: z.array(z.object({ id: z.number(), name: z.string(), epic: z.boolean() })),
-  enchants: z.array(z.object({ id: z.number(), name: z.string(), slot: z.enum(['head', 'shoulder', 'chest', 'legs', 'feet', 'finger', 'weapon']) })),
+  enchants: z.array(
+    z.object({
+      id: z.number(),
+      name: z.string(),
+      slot: z.enum(['head', 'shoulder', 'chest', 'legs', 'feet', 'finger', 'weapon']),
+      token: z.string().optional(),
+      lookup: z.string().optional(),
+    }),
+  ),
   upgradeTracks: z.array(z.object({ name: z.string(), ranks: z.array(z.number()) })),
   tier: z.record(z.string(), z.record(z.string(), z.object({ id: z.number(), name: z.string() }))),
   socketBonus: z.number().nullable(),
@@ -55,10 +68,14 @@ export const loadCatalog = (path: string): ServerCatalog | null => {
   }
 }
 
-export const publicCatalog = ({ consumables, gems, enchants, upgradeTracks, tier, socketBonus }: ServerCatalog): Catalog => ({
+// What the web app gets. itemIds: enchant id -> the item that applies it, where known.
+export const publicCatalog = (
+  { consumables, gems, enchants, upgradeTracks, tier, socketBonus }: ServerCatalog,
+  itemIds: Record<number, number> = {},
+): Catalog => ({
   consumables,
   gems,
-  enchants,
+  enchants: enchants.map(({ id, name, slot }) => ({ id, name, slot, ...(itemIds[id] ? { itemId: itemIds[id] } : {}) })),
   upgradeTracks,
   tier,
   socketBonus,
