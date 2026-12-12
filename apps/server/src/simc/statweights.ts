@@ -1,7 +1,6 @@
 import { z } from 'zod'
-import type { Character, Stat, StatWeights } from 'shared'
+import type { Character, PrimaryStat, Stat, StatWeights } from 'shared'
 
-type Primary = 'strength' | 'agility' | 'intellect'
 
 const strengthClasses = new Set(['warrior', 'deathknight'])
 const intellectClasses = new Set(['mage', 'warlock', 'priest', 'evoker'])
@@ -10,7 +9,7 @@ const intellectSpecs = new Set([
   'druid:balance', 'druid:restoration', 'demonhunter:devourer',
 ])
 
-export const primaryStat = ({ className, spec }: Pick<Character, 'className' | 'spec'>): Primary => {
+export const primaryStat = ({ className, spec }: Pick<Character, 'className' | 'spec'>): PrimaryStat => {
   if (strengthClasses.has(className) || (className === 'paladin' && spec !== 'holy')) return 'strength'
   if (intellectClasses.has(className) || intellectSpecs.has(`${className}:${spec}`)) return 'intellect'
   return 'agility'
@@ -27,7 +26,7 @@ const statKeys: Record<string, Stat> = {
   Crit: 'Crit', Haste: 'Haste', Mastery: 'Mastery', Vers: 'Versatility',
 }
 
-const primaryName: Record<Primary, Stat> = { strength: 'Strength', agility: 'Agility', intellect: 'Intellect' }
+const primaryName: Record<PrimaryStat, Stat> = { strength: 'Strength', agility: 'Agility', intellect: 'Intellect' }
 
 const pawnStat: Record<Stat, string> = {
   Strength: 'Strength', Agility: 'Agility', Intellect: 'Intellect',

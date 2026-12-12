@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defaultSimOptions, difficulties, fightStyles, jobTypes, regions, type Difficulty, type JobType, enchantSlots, type EnchantSlot } from './options.ts'
+import { defaultSimOptions, difficulties, fightStyles, jobTypes, primaryStats, regions, type Difficulty, type JobType, enchantSlots, type EnchantSlot } from './options.ts'
 
 import type { GearItem, TopGearSetup } from './gear.ts'
 
@@ -194,7 +194,7 @@ export type QuickSimResult = {
   droptimizer?: Droptimizer
 }
 
-export type PrimaryStat = 'strength' | 'agility' | 'intellect'
+export type PrimaryStat = (typeof primaryStats)[number]
 export type ArmorType = 'cloth' | 'leather' | 'mail' | 'plate'
 
 // A boss drop, normalized from the Blizzard API by the server's game data sync.

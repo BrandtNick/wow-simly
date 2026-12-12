@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import type { ArmorType, DropItem, Encounter, Instance, InstanceKind, PrimaryStat } from 'shared'
+import type { ArmorType, DropItem, Encounter, Instance, InstanceKind } from 'shared'
+import { primaryStats } from 'shared/options'
 import { mapLimit } from '../limit.ts'
 import type { Blizzard } from './client.ts'
 
@@ -30,7 +31,6 @@ const armorBySubclass: Record<number, ArmorType> = { 1: 'cloth', 2: 'leather', 3
 
 // Stat types like "INTELLECT" or "AGILITY_OR_STRENGTH"; armor lists every
 // primary stat it can have, the active one depends on the wearer's spec.
-const primaryStats: PrimaryStat[] = ['strength', 'agility', 'intellect']
 
 export const toDropItem = (item: Item): DropItem | null => {
   if (!equippable.has(item.inventory_type.type)) return null

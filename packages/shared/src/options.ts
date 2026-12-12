@@ -63,3 +63,5 @@ export const enchantSlotLabels: Record<EnchantSlot, string> = {
   finger: 'Rings',
   weapon: 'Weapon',
 }
+
+export const primaryStats = ['strength', 'agility', 'intellect'] as const

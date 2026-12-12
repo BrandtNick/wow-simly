@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { canonicalSlot } from 'shared/gear'
+import { primaryStats } from 'shared/options'
 import type {
   Ability,
   BuffUptime,
@@ -136,7 +137,6 @@ const CONFIDENCE = 1.96
 const OTHER_MIN_SHARE = 0.005
 const MAX_BUFFS = 30
 const OPENER_SECONDS = 20
-const PRIMARY = ['strength', 'agility', 'intellect']
 
 // WoW counts a two-hander twice when there is no off hand.
 const averageItemLevel = (gear: Record<string, { ilevel: number }>): number => {
@@ -228,7 +228,7 @@ const toResources = (player: Player): Resource[] =>
     })
 
 const toStats = ({ attribute, stats }: { attribute: Record<string, number>; stats: Record<string, number> }): CharacterStats => {
-  const primary = PRIMARY.map((name) => ({ name, value: attribute[name] ?? 0 })).sort((a, b) => b.value - a.value)[0]!
+  const primary = primaryStats.map((name) => ({ name, value: attribute[name] ?? 0 })).sort((a, b) => b.value - a.value)[0]!
   const crit = Math.max(stats.spell_crit ?? 0, stats.attack_crit ?? 0)
   // simc stores haste as a speed multiplier: 1 / (1 + haste).
   const haste = 1 / Math.min(stats.spell_haste ?? 1, stats.attack_haste ?? 1) - 1
