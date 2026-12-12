@@ -243,15 +243,7 @@ const toStats = ({ attribute, stats }: { attribute: Record<string, number>; stat
   }
 }
 
-type SequenceStep = {
-  time: number
-  id?: number
-  name?: string
-  spell_name?: string
-  wait?: number
-  resources?: Record<string, number>
-  resources_max?: Record<string, number>
-}
+type SequenceStep = NonNullable<Player['collected_data']['action_sequence']>[number]
 
 // The resource a rotation spends: rage, fury, focus and the like before mana, which hybrids also have.
 const mainResource = (resources: Record<string, number> = {}) =>
